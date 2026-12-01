@@ -626,7 +626,7 @@ export default [
     name: 'selffreeze',
     aliases: ['selfunfreeze', 'freezeall', 'dmfreeze', 'ghostdm'],
     category: 'owner',
-    desc: 'Make ALL incoming DMs (never groups) act undelivered with a single grey tick (✓) until you click/open the DM to trigger two blue ticks (✓✓)',
+    desc: 'Make the bot appear OFFLINE for ALL incoming DMs (never groups): no delivery receipt is sent, so senders are stuck on a single grey tick (✓) exactly like a block or a switched-off phone — while messages are still received and stored.',
     usage: '.self freeze [on | off | status]',
     ownerOnly: true,
     react: '❄️',
@@ -658,6 +658,10 @@ export default [
 
       const updated = setSelfFreeze(slotId, targetState);
       await botRuntime?.syncFreezePresence?.();
+      // Lifting self-freeze must restore normal delivery (✓✓) to every held chat.
+      if (!updated.selfFreeze) {
+        await botRuntime?.releaseFrozenChat?.('').catch(() => 0);
+      }
 
       return sendStealthFreezeReply(
         sock,
@@ -668,8 +672,9 @@ export default [
             ? [
                 `✅ *${toCyberCaps('status')}:* ON — SINGLE GREY TICK (✓)`,
                 `📩 *${toCyberCaps('scope')}:* All Incoming DMs (Groups Excluded)`,
-                `👻 *${toCyberCaps('delivery')}:* Senders see 1 grey tick (✓) even while both online`,
-                `💎 *${toCyberCaps('blue tick')}:* Senders get 2 blue ticks (✓✓) the moment YOU click/open their DM`,
+                `👻 *${toCyberCaps('delivery')}:* No receipt is ever sent — bot looks OFFLINE (blocked / phone-off)`,
+                `💎 *${toCyberCaps('tick')}:* Sender is locked to 1 grey tick (✓) — never ✓✓, never blue`,
+                `📥 *${toCyberCaps('messages')}:* Still received and stored for you silently`,
                 `🔓 *Disable anytime:* *${prefix}self freeze off*`
               ]
             : [
@@ -685,7 +690,7 @@ export default [
     name: 'userfreeze',
     aliases: ['userunfreeze', 'freezeuser', 'freeze'],
     category: 'owner',
-    desc: 'Make a specific person/user DM act undelivered with a single grey tick (✓) until you click/open their DM to trigger two blue ticks (✓✓)',
+    desc: 'Make the bot appear OFFLINE to one specific user: their DMs get no delivery receipt, so they stay on a single grey tick (✓) like a block — while their messages are still received and stored.',
     usage: '.user freeze <@user | phone | reply | list | clear>',
     ownerOnly: true,
     react: '🧊',
@@ -722,6 +727,7 @@ export default [
       if (firstArg === 'clear' || firstArg === 'reset') {
         const res = removeFrozenUser(slotId, 'all');
         await botRuntime?.syncFreezePresence?.();
+        await botRuntime?.releaseFrozenChat?.('').catch(() => 0);
         return sendStealthFreezeReply(
           sock,
           m,
@@ -761,11 +767,8 @@ export default [
         const remKey = target.number || target.lid || target.jid;
         const res = removeFrozenUser(slotId, remKey);
         await botRuntime?.syncFreezePresence?.();
-        // Flush any pending read receipts if requested
-        if (target.jid) {
-          const queued = consumeFrozenMessageKeys(slotId, target.jid);
-          if (queued.length > 0) sock.readMessages(queued).catch(() => {});
-        }
+        // Restore real delivery (✓✓) for that chat by replaying held stanzas.
+        if (target.jid) await botRuntime?.releaseFrozenChat?.(target.jid).catch(() => 0);
         return sendStealthFreezeReply(
           sock,
           m,
@@ -805,9 +808,10 @@ export default [
         m,
         sciFiCard('USER FREEZE // ACTIVATED 🧊', [
           `👤 *${toCyberCaps('target')}:* ${added.entry.label}`,
-          `✅ *${toCyberCaps('tick mode')}:* SINGLE GREY TICK (✓ UNDELIVERED)`,
+          `✅ *${toCyberCaps('tick mode')}:* SINGLE GREY TICK (✓) — looks offline / blocked`,
           `📩 *${toCyberCaps('scope')}:* Direct Messages from this user only (Not Groups)`,
-          `💎 *${toCyberCaps('blue tick')}:* Notifies sender with 2 blue ticks (✓✓) the moment YOU click/open their DM`,
+          `💎 *${toCyberCaps('receipts')}:* Zero receipts sent — sender never sees ✓✓ or blue`,
+          `📥 *${toCyberCaps('messages')}:* Still received and stored for you silently`,
           `🔓 *Unfreeze:* *${prefix}unfreeze ${added.entry.number || ''}*`
         ])
       );
@@ -828,6 +832,7 @@ export default [
       if (sub === 'self') {
         setSelfFreeze(slotId, false);
         await botRuntime?.syncFreezePresence?.();
+        await botRuntime?.releaseFrozenChat?.('').catch(() => 0);
         return sendStealthFreezeReply(
           sock,
           m,
@@ -841,6 +846,7 @@ export default [
         setSelfFreeze(slotId, false);
         const res = removeFrozenUser(slotId, 'all');
         await botRuntime?.syncFreezePresence?.();
+        await botRuntime?.releaseFrozenChat?.('').catch(() => 0);
         return sendStealthFreezeReply(
           sock,
           m,
@@ -861,6 +867,7 @@ export default [
       const remKey = target.number || target.lid || target.jid;
       const res = removeFrozenUser(slotId, remKey);
       await botRuntime?.syncFreezePresence?.();
+      await botRuntime?.releaseFrozenChat?.(target.jid || '').catch(() => 0);
       return sendStealthFreezeReply(
         sock,
         m,
@@ -891,7 +898,7 @@ export default [
         sock,
         m,
         sciFiCard('FREEZE SHIELD // OVERVIEW ❄️', [
-          `❄️ *${toCyberCaps('self freeze (all dms)')}:* ${st.selfFreeze ? 'ON (Single Grey Tick ✓)' : 'OFF'}`,
+          `❄️ *${toCyberCaps('self freeze (all dms)')}:* ${st.selfFreeze ? 'ON — appears OFFLINE to everyone (1 grey tick ✓)' : 'OFF'}`,
           `🧊 *${toCyberCaps('frozen users')}:* ${st.frozenUsers.length}`,
           ...userLines,
           `💡 *Commands:* *${prefix}self freeze* · *${prefix}user freeze <user>* · *${prefix}unfreeze all*`

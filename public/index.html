@@ -681,7 +681,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
             <span class="tag dark" id="freezeSlotBadge">SRV-1</span>
           </div>
           <p style="font-size:.74rem;color:var(--muted);line-height:1.45;margin:0 0 10px;">
-            Makes incoming DMs act undelivered (<strong style="color:#fff;">1 grey tick ✓</strong> instead of 2 grey ticks ✓✓ even while online) until you click/open the DM to trigger <strong style="color:#38bdf8;">2 blue ticks ✓✓</strong>.
+            The bot stays <strong style="color:#fff;">online and still receives</strong> every DM, but frozen senders are never told so: no delivery receipt is ever transmitted, so their chat shows <strong style="color:#fff;">1 grey tick ✓</strong> — never 2 grey ticks ✓✓ and never blue — exactly like a switched-off phone or a block. Messages still patch in for you. Delivery (✓✓) resumes only when you lift the freeze.
           </p>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
             <button class="btn small" id="toggleSelfFreezeBtn" type="button">❄️ Self Freeze (All DMs): OFF</button>
@@ -1867,7 +1867,7 @@ $('toggleSelfFreezeBtn')?.addEventListener('click', async () => {
     const d = await safeJson(r);
     if (!d.ok) throw new Error(d.error || 'Failed to toggle Self Freeze');
     renderFreezeShield(d.freeze, selectedSlotId);
-    toast(d.freeze.selfFreeze ? 'Self Freeze ON — All DMs stay on 1 grey tick (✓)!' : 'Self Freeze OFF — Normal DM delivery restored.');
+    toast(d.freeze.selfFreeze ? 'Self Freeze ON — bot appears offline, all DMs held at 1 grey tick (✓)!' : 'Self Freeze OFF — Normal DM delivery restored (✓✓).');
     logVault(`[${selectedSlotId.toUpperCase()}] Self Freeze set to ${d.freeze.selfFreeze ? 'ON' : 'OFF'}.`);
   } catch (e) {
     toast(e.message);
@@ -1887,7 +1887,7 @@ $('addUserFreezeBtn')?.addEventListener('click', async () => {
     if (!d.ok) throw new Error(d.error || 'Could not freeze user');
     $('freezeUserPhoneInput').value = '';
     renderFreezeShield(d.freeze, selectedSlotId);
-    toast(`Frozen ${d.entry?.label || phone} — Single grey tick (✓) active!`);
+    toast(`Frozen ${d.entry?.label || phone} — bot now appears offline to them (1 grey tick ✓).`);
     logVault(`[${selectedSlotId.toUpperCase()}] User Freeze enabled for ${d.entry?.label || phone}.`);
   } catch (e) {
     toast(e.message);

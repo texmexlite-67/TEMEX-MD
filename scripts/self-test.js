@@ -212,11 +212,6 @@ async function runSelfTests() {
     const readFlushed = [];
     const evBus = new EventEmitter();
     const wsBus = new EventEmitter();
-    let onlineReceiptFlag = true;
-    evBus.on('connection.update', ({ isOnline }) => {
-      if (typeof isOnline === 'boolean') onlineReceiptFlag = isOnline;
-    });
-
     const mockSock = {
       slotId: testSlot,
       user: { id: '254715442684:1@s.whatsapp.net', lid: '998877@lid', name: 'TEXMEX' },
@@ -285,13 +280,43 @@ async function runSelfTests() {
       'WhatsApp Groups (@g.us) must NEVER be frozen under self freeze'
     );
 
-    // Stanza check: DM frame sets isOnline=false (type="inactive" single grey tick ✓), Group frame sets isOnline=true
-    wsBus.emit('CB:message', { attrs: { from: '254700112233@s.whatsapp.net', id: 'DM_FRAME_1' } });
-    assert.equal(onlineReceiptFlag, false, 'Frozen DM stanza must switch Baileys to inactive single-grey-tick receipt');
-    wsBus.emit('CB:message', { attrs: { from: '1203630499999@g.us', participant: '254700112233@s.whatsapp.net', id: 'GRP_FRAME_1' } });
-    assert.equal(onlineReceiptFlag, true, 'Group stanza must preserve active receipt handling');
+    // Stanza check: a frozen DM must be SWALLOWED — no receipt, no ack, so the
+    // sender never advances past a single grey tick (✓). Groups pass through.
+    const settle = () => new Promise((r) => setTimeout(r, 25));
+    const stanzasOut = [];
+    mockSock.sendNode = async (node) => { stanzasOut.push(node); };
 
-    // Queue an incoming frozen DM, then simulate owner clicking/opening the DM (chats.update unreadCount: 0) -> 2 blue ticks!
+    // Simulate Baileys' own CB:message handler, which is exactly what emits
+    // <receipt> and <ack class="message">. If these fire, the sender gets ✓✓.
+    wsBus.on('CB:message', async (st) => {
+      if (!st?.tag || st.tag !== 'message') return;
+      await mockSock.sendNode({ tag: 'receipt', attrs: { id: st.attrs.id } });
+      await mockSock.sendNode({ tag: 'ack', attrs: { id: st.attrs.id } });
+    });
+
+    stanzasOut.length = 0;
+    wsBus.emit('CB:message', { tag: 'message', attrs: { from: '254700112233@s.whatsapp.net', id: 'DM_FRAME_1' } });
+    await settle();
+    assert.equal(
+      stanzasOut.filter((n) => n.tag === 'receipt').length,
+      0,
+      'Frozen DM must transmit ZERO receipts — an "inactive" receipt is still a delivery receipt (✓✓ bug)'
+    );
+    assert.equal(
+      stanzasOut.filter((n) => n.tag === 'ack').length,
+      0,
+      'Frozen DM must transmit ZERO message acks'
+    );
+
+    stanzasOut.length = 0;
+    wsBus.emit('CB:message', {
+      tag: 'message',
+      attrs: { from: '1203630499999@g.us', participant: '254700112233@s.whatsapp.net', id: 'GRP_FRAME_1' }
+    });
+    await settle();
+    assert.equal(stanzasOut.length, 2, 'Group stanza must always keep normal receipt + ack');
+
+    // Frozen DM must never auto-read (a read receipt reveals delivery / presence)
     await handleMessagesUpsert(
       mockSock,
       {
@@ -305,11 +330,14 @@ async function runSelfTests() {
       },
       mockEngine
     );
-    assert.equal(readFlushed.length, 0, 'Frozen DM must NOT auto-read before owner clicks the DM');
+    assert.equal(readFlushed.length, 0, 'Frozen DM must NOT auto-read — no receipt may leak');
     evBus.emit('chats.update', [{ id: '254700112233@s.whatsapp.net', unreadCount: 0 }]);
-    await new Promise((r) => setTimeout(r, 20));
-    assert.equal(readFlushed.length, 1, 'Clicking/opening the DM must immediately flush read receipt (2 blue ticks ✓✓)');
-    assert.equal(readFlushed[0].id, 'FROZEN_IN_1');
+    await new Promise((r) => setTimeout(r, 25));
+    assert.equal(
+      readFlushed.length,
+      0,
+      'Opening the chat must NOT flush a read receipt — the bot must stay "offline" to the frozen sender'
+    );
 
     // 7c. Turn `.self freeze off` and test `.user freeze 254799887766` (specific person + LID mapping!)
     setSelfFreeze(testSlot, false);
@@ -328,10 +356,15 @@ async function runSelfTests() {
     );
     assert.equal(getFreezeState(testSlot).frozenUsers.length, 1, '.user freeze must register target user');
     // Frozen user over PN AND over Baileys v7 @lid envelope must freeze; non-frozen user must NOT freeze!
-    wsBus.emit('CB:message', { attrs: { from: '55443322@lid', sender_pn: '254799887766@s.whatsapp.net', id: 'LID_FRAME_1' } });
-    assert.equal(onlineReceiptFlag, false, 'LID-addressed DM from frozen user must stay on single grey tick (✓)');
-    wsBus.emit('CB:message', { attrs: { from: '254711111111@s.whatsapp.net', id: 'OTHER_DM_1' } });
-    assert.equal(onlineReceiptFlag, true, 'Non-frozen user DM must receive normal two grey ticks (✓✓)');
+    stanzasOut.length = 0;
+    wsBus.emit('CB:message', { tag: 'message', attrs: { from: '55443322@lid', sender_pn: '254799887766@s.whatsapp.net', id: 'LID_FRAME_1' } });
+    await settle();
+    assert.equal(stanzasOut.length, 0, 'LID-addressed DM from frozen user must stay on single grey tick (✓)');
+
+    stanzasOut.length = 0;
+    wsBus.emit('CB:message', { tag: 'message', attrs: { from: '254711111111@s.whatsapp.net', id: 'OTHER_DM_1' } });
+    await settle();
+    assert.equal(stanzasOut.length, 2, 'Non-frozen user DM must receive normal two grey ticks (✓✓)');
 
     // Clean up test slot state
     setSelfFreeze(testSlot, false);
