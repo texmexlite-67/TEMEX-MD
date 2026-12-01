@@ -1,0 +1,52 @@
+{
+  "slug": "pumzi-cycle",
+  "title": "KIFUKO / THE PUMZI CYCLE",
+  "subtitle": "Book One",
+  "premise": "Two centuries after the sky set like resin, the last forty-two thousand humans survive by becoming the lungs of a sixty-kilometre breathing machine, sealing its rusting seams with their own living, tattooed skin.",
+  "visual_thesis": "The only warm light in the world comes through people.",
+  "genre": "biomechanical post-human epic",
+  "tone": ["elegiac", "sacred", "industrial", "tender-horrific"],
+  "engine": "TEXMEXLITE NEXUS REALITY ENGINE v1.0.0",
+  "created": "2026-12-01",
+  "status": "world bible locked · art direction locked · production ready for blockout",
+  "deliverables": {
+    "world_bible": "01-world-bible.md",
+    "art_direction": "02-art-direction.md",
+    "hero_character": "03-hero-character.md",
+    "environment": "04-environment-architecture.md",
+    "image_prompts": "05-image-prompt-pack.md",
+    "materials": "06-material-specifications.md",
+    "blender_blueprint": "07-blender-production-blueprint.md",
+    "quality_gates": "08-quality-gates.md",
+    "blender_seed_script": "blender/build_kifuko.py"
+  },
+  "canon": {
+    "era": "A187",
+    "population": 42117,
+    "machine_length_m": 60000,
+    "span_m": 1.72,
+    "panel_m": 20.64,
+    "bay_m": [247.68, 61.92, 144.48],
+    "breath_cycle_frames": 240,
+    "fps": 24,
+    "lamp_void_mm": 700,
+    "breath_debt": "9 palm-strips of living dermis by age 50"
+  },
+  "master_laws": [
+    "One warm hue: amber-rose backlit dermis, plus cochineal Orra red.",
+    "Skin bulges outward/into the room, convex, never flat and never concave.",
+    "Measure in bodies: every dimension is a multiple of the 1.72 m span.",
+    "The ten-second breath quantises all motion (240 frames @ 24 fps)."
+  ],
+  "hero": "Tisa Kilele, 34, Span-Setter of the Stitch Order, called Seam-Ninth",
+  "antagonist": "Amani wa Nje, Deacon of the Dry Ministry",
+  "reference_frames": [
+    "reference/kifuko_p02_hero_portrait.jpg",
+    "reference/kifuko_p03_main_lung.jpg"
+  ],
+  "honesty": {
+    "validated_printable_assets": 0,
+    "note": "No 3D asset in this project has been executed in Blender, checked for manifold geometry, or printed. build_kifuko.py is syntax- and logic-tested against a bpy stub only.",
+    "reference_images": "Both frames are AI-generated design intent, not modelling references; see the continuity ledger in 08-quality-gates.md for recorded deviations."
+  }
+}

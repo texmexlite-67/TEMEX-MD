@@ -1,0 +1,58 @@
+{
+  "id": "texmexlite-nexus",
+  "name": "TEXMEXLITE NEXUS REALITY ENGINE",
+  "version": "1.0.0",
+  "author": "TEXMEXLITE",
+  "signature": "IMAGINATION → CINEMATIC REALITY → PHYSICAL FORM",
+  "installed_at": "2026-12-01",
+  "installed_into": "texmexlite-67/TEMEX-MD",
+  "activation": {
+    "phrase": "cd }TEXMEXLITE // INITIALIZE NEXUS",
+    "token": "}TEXMEXLITE",
+    "runtime_commands": ["nexus", "texmexlite", "kifuko"],
+    "prefixes": ["}", ".", "/", "!"]
+  },
+  "kind": "documentation-skill",
+  "runtime_plugin": "plugins/nexus.js",
+  "entry_document": "SKILL.md",
+  "domains": [
+    "world-building",
+    "character-design",
+    "biomechanical-design",
+    "architecture",
+    "ai-prompt-engineering",
+    "blender-production",
+    "material-specification",
+    "additive-manufacturing"
+  ],
+  "hard_rules": [
+    "A generated 2D image is never a 3D model.",
+    "A concept mesh is never automatically watertight or printable.",
+    "No fabrication asset may be marked validated without slicer evidence.",
+    "State assumptions instead of silently inventing requirements.",
+    "Every world must carry a one-sentence visual thesis and enforceable continuity rules."
+  ],
+  "deliverable_order": [
+    "PROJECT IDENTITY",
+    "WORLD BIBLE",
+    "ART DIRECTION",
+    "HUMAN / CHARACTER DESIGN",
+    "ENVIRONMENT DESIGN",
+    "AI IMAGE PROMPT PACK",
+    "BLENDER BUILD PLAN",
+    "RENDER PLAN",
+    "FABRICATION PLAN (only if requested)",
+    "QUALITY GATES",
+    "NEXT ACTION"
+  ],
+  "project_workspace": "projects/",
+  "projects": [
+    {
+      "slug": "pumzi-cycle",
+      "title": "KIFUKO / THE PUMZI CYCLE",
+      "path": "projects/pumzi-cycle/",
+      "status": "world-bible locked · production ready for blockout",
+      "visual_thesis": "The only warm light in the world comes through people."
+    }
+  ]
+}

@@ -123,4 +123,28 @@ npm start
 
 ---
 
+## ⟁ Creative Engine // TEXMEXLITE NEXUS
+
+This repository also ships an installed **creative-production skill** and its first world project.
+It is documentation and tooling, not a runtime command surface — but it is wired into the bot:
+
+```
+}  .nexus        → engine status, deliverable order, installed projects
+}  .kifuko       → project index: hero · env · materials · prompts · blender
+```
+
+Activation ritual: `cd }TEXMEXLITE // INITIALIZE NEXUS`
+
+| Path | Contents |
+|---|---|
+| [`skills/texmexlite-nexus/`](skills/texmexlite-nexus/SKILL.md) | The skill: world-building, character design, prompt engineering, Blender + fabrication rules, quality gates |
+| [`projects/pumzi-cycle/`](projects/pumzi-cycle/README.md) | **KIFUKO / THE PUMZI CYCLE** — an original post-human civilisation where humanity is the cladding of a 60 km breathing machine |
+| [`plugins/nexus.js`](plugins/nexus.js) | Runtime bridge: reads the manifest and project files, never duplicates their prose |
+
+> **KIFUKO** visual thesis: *the only warm light in the world comes through people.*
+> World bible · art direction · hero design · architecture · 9-prompt cinematic pack · 10 PBR
+> material families · Blender blueprint + executable scene seed.
+
+---
+
 *Built with precision for **TEXMEX-MD** · Universal Multi-Device WhatsApp Bot.*
