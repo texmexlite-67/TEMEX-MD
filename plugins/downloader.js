@@ -6,6 +6,12 @@ import { execSync } from 'node:child_process';
 import axios from 'axios';
 import yts from 'yt-search';
 import { downloadYouTube } from '@hiudyy/ytdl';
+import {
+  downloadVideo as stDownloadVideo,
+  downloadAudio as stDownloadAudio,
+  cleanup as stCleanup,
+  searchYouTube as stSearch
+} from '../lib/snaptube.js';
 import ruhend from 'ruhend-scraper';
 import * as sdl from 'social-dl';
 import { sciFiCard, sciFiHeader, DEV_SIGNATURE } from '../lib/style.js';
@@ -158,7 +164,27 @@ async function resolveYouTubeTarget(queryOrUrl) {
     }
   }
 
-  // Search query path
+  // ── Search path: SnapTube-style InnerTube search (no yt-search crash) ────
+  try {
+    const hits = await stSearch(input, 5);
+    const top = hits[0];
+    if (top?.id) {
+      return {
+        videoId: top.id,
+        url: `https://www.youtube.com/watch?v=${top.id}`,
+        title: top.title,
+        duration: top.duration || 'N/A',
+        seconds: top.seconds || 0,
+        views: 'N/A',
+        author: top.author || 'YouTube',
+        thumbnail: top.thumb || `https://i.ytimg.com/vi/${top.id}/hqdefault.jpg`
+      };
+    }
+  } catch {
+    // fall through to legacy search
+  }
+
+  // Legacy search (kept as a safety net)
   try {
     const search = await Promise.race([
       yts(input),
@@ -354,6 +380,18 @@ async function fetchYouTubeMp4(videoUrl) {
   const videoId = videoUrl.match(YT_URL_REGEX)?.[1];
   if (!videoId) throw new Error('Invalid YouTube video URL.');
 
+  // ── TIER 0: SnapTube-style engine (yt-dlp standalone binary) ─────────────
+  try {
+    const dl = await stDownloadVideo(`https://www.youtube.com/watch?v=${videoId}`, { maxHeight: 480 });
+    const buf = fs.readFileSync(dl.file);
+    await stCleanup(dl.file);
+    if (buf.length > 20000) {
+      return { type: 'buffer', buffer: buf, quality: dl.quality || '480p' };
+    }
+  } catch {
+    // fall through to the legacy ladder
+  }
+
   // Tier 1: Direct SaveTube Multi-CDN (360p / 480p / 720p)
   const t1 = await extractViaDirectSaveTube(videoId, 'video', [360, 480, 720]);
   if (t1) return t1;
@@ -387,6 +425,20 @@ async function fetchYouTubeMp4(videoUrl) {
 async function fetchYouTubeMp3(videoUrl) {
   const videoId = videoUrl.match(YT_URL_REGEX)?.[1];
   if (!videoId) throw new Error('Invalid YouTube video URL.');
+
+  // ── TIER 0: SnapTube-style engine (yt-dlp standalone binary) ─────────────
+  // This is the reliable path now that every InnerTube player client answers
+  // LOGIN_REQUIRED to datacenter IPs. Tried first, then all legacy tiers.
+  try {
+    const dl = await stDownloadAudio(`https://www.youtube.com/watch?v=${videoId}`);
+    const buf = fs.readFileSync(dl.file);
+    await stCleanup(dl.file);
+    if (buf.length > 20000) {
+      return { type: 'buffer', buffer: buf, ext: dl.ext === 'webm' ? 'webm' : 'm4a', bytes: buf.length };
+    }
+  } catch {
+    // fall through to the legacy ladder
+  }
 
   // Tier 1: Direct SaveTube Multi-CDN (128kbps / 92kbps)
   const t1 = await extractViaDirectSaveTube(videoId, 'audio', [128, 92]);
@@ -550,6 +602,7 @@ export default [
           `📡 *Status:* Downloading MP4 stream...`
         ])
       );
+      // path continues below using the SnapTube-style yt-dlp engine
 
       const media = await fetchYouTubeMp4(meta.url);
       const caption = sciFiCard('YOUTUBE MP4 READY', [

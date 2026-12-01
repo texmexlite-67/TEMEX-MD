@@ -624,7 +624,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
     <section class="section-block" id="sec-commands">
       <div class="panel"><div class="inner">
         <div class="section-title">
-          <h3><span id="cmdTotalCount">170</span> commands, <em style="font-style:italic;color:var(--acc)">interlinked</em></h3>
+          <h3><span id="cmdTotalCount">178</span> commands, <em style="font-style:italic;color:var(--acc)">interlinked</em></h3>
           <span class="tag dark">CLICK TO COPY · ⟶ TO JUMP</span>
         </div>
         <p style="color:var(--muted);font-size:.86rem;line-height:1.6;margin:0 0 16px;max-width:70ch;">
@@ -637,7 +637,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 
         <!-- live search -->
         <div class="search-row" style="grid-template-columns:1fr;">
-          <input id="cmdSearchInput" type="search" placeholder="Search 170 commands — try .settings, .theme, .music, .speedtest, .tostatusvideo…">
+          <input id="cmdSearchInput" type="search" placeholder="Search 178 commands — try .music, .hypertext, .theme, .settings, .speedtest…">
         </div>
 
         <div class="cmd-grid" id="cmdGrid"></div>
@@ -1473,7 +1473,15 @@ const MANUAL_LINKS = {
   pushstatus: ['tostatusvideo','statusaudience','autostatuspush','tickpush'],
   // core
   ping:       ['menu','speedtest','settings'],
-  menu:       ['settings','theme','ping']
+  menu:       ['settings','theme','ping'],
+  // hyper text cluster
+  hypertext:  ['theme','tostatusvideo','music','settings'],
+  // theme scopes
+  chattheme:  ['theme','settings','menu'],
+  // music now rides the SnapTube engine
+  song:       ['music','ytmp3','hypertext'],
+  play:       ['music','ytmp3','ytmp4'],
+  yta:        ['ytmp3','music','ytmp4']
 };
 
 // reuses `allCommands` declared above

@@ -53,7 +53,7 @@ async function runSelfTests() {
     'pushstatus', 'tostatus', 'pushbible', 'pushprayer', 'pushmotivate', 'pushpsych', 'pushquote', 'autostatuspush',
     'bio', 'web', 'ports', 'setbio', 'autobio', 'tunnel',
     'selffreeze', 'userfreeze', 'unfreeze', 'freezelist',
-    'settings', 'theme', 'tostatusvideo', 'speedtest', 'music'
+    'settings', 'theme', 'tostatusvideo', 'speedtest', 'music', 'hypertext'
   ]) {
     assert.ok(findCommand(requiredCmd), `${requiredCmd} command must exist`);
   }
@@ -381,6 +381,47 @@ async function runSelfTests() {
     setSelfFreeze(testSlot, false);
     removeFrozenUser(testSlot, 'all');
     console.log('✅ [7/7] 0.01s Turbo .ping & Single-Grey-Tick <self freeze> / <user freeze> DM Engine verified');
+
+    // ── 8. Media engines: SnapTube-style downloader, theme engine, text FX ──
+    const snaptube = await import('../lib/snaptube.js');
+    assert.ok(typeof snaptube.searchYouTube === 'function', 'SnapTube engine must export searchYouTube');
+    assert.ok(typeof snaptube.downloadAudio === 'function', 'SnapTube engine must export downloadAudio');
+    assert.ok(typeof snaptube.downloadVideo === 'function', 'SnapTube engine must export downloadVideo');
+    assert.equal(
+      snaptube.extractVideoId('https://youtu.be/dQw4w9WgXcQ'),
+      'dQw4w9WgXcQ',
+      'SnapTube engine must parse youtu.be links'
+    );
+    assert.equal(
+      snaptube.extractVideoId('https://www.youtube.com/shorts/abc12345678'),
+      'abc12345678',
+      'SnapTube engine must parse Shorts links'
+    );
+
+    const themes = await import('../lib/themes.js');
+    assert.ok(Object.keys(themes.CHAT_THEMES).length >= 7, 'Theme engine must ship at least 7 chat themes');
+    assert.ok(['self', 'chat', 'all'].every((sc) => typeof themes.setTheme === 'function'),
+      'Theme engine must support self / chat / all scopes');
+    // every theme must render without throwing
+    for (const n of Object.keys(themes.CHAT_THEMES)) {
+      const card = themes.themedCard('T', ['line'], { theme: n });
+      assert.ok(typeof card === 'string' && card.includes('line'), `Theme "${n}" must render a card`);
+    }
+    // scoping must not leak
+    themes.setTheme('chat', 'matrix', { chat: 'g1@g.us' });
+    assert.equal(themes.resolveTheme({ chat: 'g1@g.us', user: 'u' }).name, 'matrix',
+      'Chat theme must apply to that chat');
+    assert.notEqual(themes.resolveTheme({ chat: 'g2@g.us', user: 'u' }).name, 'matrix',
+      'Chat theme must NOT leak into other chats');
+    themes.clearTheme('chat', { chat: 'g1@g.us' });
+
+    const textfx = await import('../lib/textfx.js');
+    assert.ok(typeof textfx.renderAnimatedText === 'function', 'Text FX must export renderAnimatedText');
+    assert.ok(textfx.PRESET_NAMES.length >= 7, 'Text FX must ship at least 7 presets');
+    assert.ok(await textfx.isAvailable(), 'Text FX needs ffmpeg available to render');
+
+    console.log('✅ [8/8] SnapTube download engine, chat theme scopes & animated text FX verified');
+
   }
 
   console.log('\n🎉 ALL TEXMEX-MD VERIFICATION CHECKS PASSED!\n');

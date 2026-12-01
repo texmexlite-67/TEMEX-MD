@@ -9,8 +9,8 @@
 <a href="https://github.com/texmexlite-67/TEMEX-MD">
   <img src="https://img.shields.io/badge/VERSION-2.0.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
 </a>
-<img src="https://img.shields.io/badge/COMMANDS-177-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
-<img src="https://img.shields.io/badge/ALIASES-365-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
+<img src="https://img.shields.io/badge/COMMANDS-178-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
+<img src="https://img.shields.io/badge/ALIASES-372-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
 <img src="https://img.shields.io/badge/NODE-%E2%89%A520-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="node" />
 
 <br><br>
@@ -45,7 +45,7 @@
 ---
 
 > ⚡ **TEXMEX-MD** — a self-hosted, environment-adaptive Multi-Device WhatsApp engine.
-> **177 commands** across **12 modules**, a Nothi-style web control room, and a
+> **178 commands** across **12 modules**, a Nothi-style web control room, and a
 > single-grey-tick DM freeze shield. Deploy anywhere you control the box.
 
 
@@ -181,16 +181,96 @@ links to its relatives, so you can walk the graph instead of reading a list.
 
 | Category | What's inside | Start here |
 |---|---|---|
-| **Core** | menu, ping, settings, theme, servers | `.settings` |
+| **Core** | menu, ping, settings, theme, hypertext, servers | `.settings` |
 | **Downloader** | music, ytmp3, ytmp4, tiktok, instagram, facebook | `.music` |
 | **Status** | tostatusvideo, pushstatus, statusaudience, autostatuspush | `.tostatusvideo` |
 | **Group** | antilink, antispam, kick, add, tag, pin, welcome | `.gsettings` |
 | **Media** | sticker, emoji, viewonce | `.sticker` |
-| **Tools** | speedtest, math, qr, bio, tunnel | `.speedtest` |
+| **Tools** | speedtest, hypertext, math, qr, bio, tunnel | `.hypertext` |
 | **AI** | ai, imagine, animeai, chatbot | `.ai` |
 | **Mind & Spirit** | bible, prayer, motivate, psychology | `.bible` |
 | **Voice** | tts, voice, bibleaudio | `.voice` |
 | **Owner** | selffreeze, userfreeze, broadcast, restart | `.selffreeze` |
+
+---
+
+
+## 🚀 Media Engines (v2.1)
+
+The download path was rebuilt after YouTube began enforcing its PO Token wall.
+Every InnerTube *player* client now answers `LOGIN_REQUIRED` to datacenter IPs,
+and `yt-search` crashes outright on the new `lockupViewModel` layout.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🎧 SnapTube-style downloader
+```
+.ytmp3 Burna Boy Last Last
+.ytmp4 <youtube-url>
+.music Sauti Sol
+.music 2
+```
+
+**Why it works now**
+
+| Stage | Engine |
+|---|---|
+| Search | InnerTube `ANDROID_VR` |
+| Fetch | bundled `yt-dlp` binary |
+
+No `python3` needed — the bot bootstraps a standalone
+PyInstaller build on first use.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎨 Chat themes — self, chat, everyone
+```
+.theme                       # list all 7
+.theme matrix self           # only you
+.theme neon chat             # everyone here
+.theme gold all              # every chat (owner)
+.theme status                # what's active
+.theme reset chat|self|all
+```
+
+Themes are scoped and isolated: a group theme never
+leaks into a DM, and a self theme never affects others.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ✨ Animated HD text
+```
+.hypertext TEXMEX               # to this chat
+.hypertext GOOD MORNING --group
+.hypertext BIG NEWS --status
+.hypertext HELLO --preset fire --size square
+```
+
+Renders real HD video (up to 1080×1920) with 7 styles:
+`neon` `glitch` `chrome` `fire` `frost` `gold` `rainbow`
+
+</td>
+<td width="50%" valign="top">
+
+### 🧭 Scoping model
+```
+self  →  only you see it
+chat  →  everyone in this chat
+all   →  every chat (owner only)
+```
+
+`.theme status` shows which layer is winning and
+`.theme reset <scope>` peels it back.
+
+</td>
+</tr>
+</table>
 
 ---
 
@@ -204,7 +284,7 @@ instance** — run it yourself and point your own domain at it.
 | `GET` | `/` | Nothi-style control room |
 | `GET` | `/health` | Liveness probe for your host |
 | `GET` | `/api/status` | Full engine + cluster state |
-| `GET` | `/api/plugins` | 177 commands, grouped by category |
+| `GET` | `/api/plugins` | 178 commands, grouped by category |
 | `GET` | `/api/freeze` | Current freeze state |
 | `POST` | `/api/freeze/self` | Toggle self-freeze |
 | `POST` | `/api/freeze/user` | Freeze one number |

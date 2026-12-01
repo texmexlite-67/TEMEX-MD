@@ -175,19 +175,19 @@ async function measureUpload(bytes = 1_500_000) {
 const mbps = (n) => (Number.isFinite(n) ? `${n.toFixed(2)} Mbps` : 'unavailable');
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MUSIC — search via yt-search then stream a short preview / full audio
+// MUSIC — SnapTube-style search (InnerTube) + yt-dlp fetch
 // ─────────────────────────────────────────────────────────────────────────────
 async function searchMusic(query, limit = 6) {
-  const yts = (await import('yt-search')).default;
-  const res = await yts(query);
-  return (res.videos || []).slice(0, limit).map((v) => ({
+  const { searchYouTube } = await import('../lib/snaptube.js');
+  const hits = await searchYouTube(query, limit);
+  return hits.map((v) => ({
     title: v.title,
-    author: v.author?.name || v.author || '',
+    author: v.author || '',
     url: v.url,
+    id: v.id,
     seconds: v.seconds,
-    timestamp: v.timestamp,
-    views: v.views,
-    thumbnail: v.thumbnail
+    timestamp: v.duration,
+    thumbnail: v.thumb
   }));
 }
 
@@ -317,43 +317,131 @@ export default [
   // ───────────────────────────────────────────────────────────────────────────
   {
     name: 'theme',
-    aliases: ['themes', 'skins', 'settheme'],
+    aliases: ['themes', 'skins', 'settheme', 'chattheme'],
     category: 'core',
-    desc: 'Change the bot reply theme (6 presets)',
-    usage: '.theme [name]',
+    desc: 'Change the bot reply theme — for yourself, this chat, or everyone',
+    usage: '.theme [name] [self|chat|all] | .theme status | .theme reset [self|chat|all]',
     react: '🎨',
     async execute({ m, args, prefix }) {
-      const wanted = (args[0] || '').toLowerCase();
-      const current = getSettings().theme || 'nothi';
+      const {
+        CHAT_THEMES, THEME_NAMES, setTheme, clearTheme, themeState, themedCard
+      } = await import('../lib/themes.js');
 
-      if (!wanted) {
-        const lines = Object.entries(THEMES).map(([k, t]) => {
-          const mark = k === current ? ' ●' : '  ';
-          return `${mark} ${t.emoji} *${k}* — ${t.label} · ${t.desc}`;
-        });
-        lines.push('', `Apply  *${prefix}theme <name>*`, `Now    *${current}*`);
-        await m.reply(sciFiCard('THEME // PICK A LOOK 🎨', lines));
-        return;
-      }
+      const first = (args[0] || '').toLowerCase();
+      const second = (args[1] || '').toLowerCase();
 
-      if (!THEMES[wanted]) {
+      // ── .theme status ────────────────────────────────────────────────────
+      if (first === 'status' || first === 'now') {
+        const st = themeState({ chat: m.chat, user: m.sender });
+        const active = CHAT_THEMES[st.resolved] || CHAT_THEMES.nothi;
         await m.reply(
-          `⚠️ Unknown theme *${wanted}*. Options: ${Object.keys(THEMES).join(', ')}`
+          themedCard('THEME STATUS 🎨', [
+            `Active here  *${active.label}* (${active.emoji})`,
+            `Because      ${st.source === 'default' ? 'default setting' : st.source + ' override'}`,
+            '',
+            `Everyone     ${st.global ? '*' + st.global + '*' : '_default_'}`,
+            `This chat    ${st.thisChat ? '*' + st.thisChat + '*' : '_follows everyone_'}`,
+            `You (self)   ${st.thisUser ? '*' + st.thisUser + '*' : '_follows everyone_'}`,
+            '',
+            `Change  *${prefix}theme <name> self|chat|all*`
+          ], { theme: st.resolved })
         );
         return;
       }
 
-      updateSettings({ theme: wanted });
-      const t = THEMES[wanted];
+      // ── .theme reset <scope> ─────────────────────────────────────────────
+      if (first === 'reset' || first === 'clear' || first === 'default') {
+        const scope = ['self', 'me', 'chat', 'group', 'all', 'everyone'].includes(second)
+          ? second
+          : 'chat';
+
+        if (scope === 'all' || scope === 'everyone') clearTheme('all');
+        else if (scope === 'self' || scope === 'me') clearTheme('self', { user: m.sender });
+        else clearTheme('chat', { chat: m.chat });
+
+        const st = themeState({ chat: m.chat, user: m.sender });
+        await m.reply(
+          themedCard('THEME // RESET 🎨', [
+            `Cleared the *${scope}* override.`,
+            `Now using *${st.resolved}*`
+          ], { theme: st.resolved })
+        );
+        return;
+      }
+
+      // ── .theme  (no name) → list ─────────────────────────────────────────
+      if (!first) {
+        const st = themeState({ chat: m.chat, user: m.sender });
+        const lines = Object.entries(CHAT_THEMES).map(([k, t]) => {
+          const mark = k === st.resolved ? '●' : ' ';
+          return `${mark} ${t.emoji} *${k}* — ${t.label}\n     ${t.desc}`;
+        });
+        lines.push(
+          '',
+          '*Apply*',
+          `  ${prefix}theme <name> self   → only you see it`,
+          `  ${prefix}theme <name> chat   → this chat (everyone here)`,
+          `  ${prefix}theme <name> all    → every chat the bot is in`,
+          '',
+          `*Status*  ${prefix}theme status`,
+          `*Reset*   ${prefix}theme reset chat|self|all`
+        );
+        await m.reply(themedCard('THEME // PICK A LOOK 🎨', lines, { theme: st.resolved }));
+        return;
+      }
+
+      // ── .theme <name> [scope] → apply ────────────────────────────────────
+      if (!CHAT_THEMES[first]) {
+        const guess = THEME_NAMES.find((n) => n.startsWith(first.slice(0, 2)));
+        await m.reply(
+          `⚠️ No theme called *${first}*.\n` +
+            `Available: ${THEME_NAMES.join(', ')}` +
+            (guess ? `\nDid you mean *${guess}*?` : '') +
+            `\n\nUsage: *${prefix}theme <name> self|chat|all*`
+        );
+        return;
+      }
+
+      const wanted = first;
+      const scope =
+        second === 'self' || second === 'me'
+          ? 'self'
+          : second === 'all' || second === 'everyone' || second === 'global'
+            ? 'all'
+            : 'chat'; // default: this chat
+
+      // "all" reaches every chat, so gate it behind owner
+      const ownerOnly = scope === 'all';
+      if (ownerOnly && !m.isOwner) {
+        await m.reply(
+          `🔒 *${prefix}theme ${wanted} all* affects every chat the bot is in, so it is owner-only.\n` +
+            `You can still use *${prefix}theme ${wanted} self* or *${prefix}theme ${wanted} chat*.`
+        );
+        return;
+      }
+
+      setTheme(scope, wanted, { chat: m.chat, user: m.sender });
+
+      const t = CHAT_THEMES[wanted];
+      const scopeLabel =
+        scope === 'self'
+          ? 'only you'
+          : scope === 'all'
+            ? 'everyone, every chat'
+            : 'everyone in this chat';
+
       await m.reply(
-        sciFiCard('THEME // APPLIED 🎨', [
+        themedCard('THEME // APPLIED 🎨', [
           `${t.emoji} *${t.label}*`,
           t.desc,
-          `Accent ${t.accent}`,
           '',
-          t.head('Headers now look like this'),
-          `${t.bullet} and bullets look like this`
-        ])
+          `Scope  *${scopeLabel}*`,
+          '',
+          '_Preview:_',
+          ...themedCard('SAMPLE REPLY', ['Bullets look like this', 'Cards look like this'], {
+            theme: wanted
+          }).split('\n')
+        ], { theme: wanted })
       );
     }
   },
@@ -503,34 +591,46 @@ export default [
           return;
         }
         await m.reply(`🎵 Downloading *${target.title}*…`);
+        let dlFile = null;
         try {
-          const { default: ytdl } = await import('@hiudyy/ytdl').catch(() => ({ default: null }));
-          let buf = null;
-          if (ytdl?.youtube) {
-            const res = await ytdl.youtube(target.url);
-            const b64 = res?.dl || res?.download || res?.buffer;
-            if (b64) buf = Buffer.from(b64, 'base64');
-          }
+          const { downloadAudio, cleanup, fmtBytes } = await import('../lib/snaptube.js');
+          const dl = await downloadAudio(target.url, { maxBytes: 100 * 1048576 });
+          dlFile = dl.file;
+          const buf = await fsp.readFile(dl.file);
+
           if (!buf || buf.byteLength < 20000) {
             await m.reply(
               `⚠️ Could not fetch audio for *${target.title}*.\nTry *${prefix}ytmp3 ${target.url}*`
             );
             return;
           }
+
+          const safeName = target.title.replace(/[^\w\s-]/g, '').trim().slice(0, 60) || 'track';
+          const isWebm = /webm|opus/i.test(dl.ext || '') || /webm|opus/i.test(String(buf.subarray?.(0, 64)));
+
           await sock.sendMessage(
             m.chat,
             {
               audio: buf,
-              mimetype: 'audio/mp4',
+              mimetype: isWebm ? 'audio/webm' : 'audio/mp4',
               ptt: false,
-              fileName: `${target.title.replace(/[^\w\s-]/g, '').slice(0, 60)}.m4a`
+              fileName: `${safeName}.${isWebm ? 'webm' : 'm4a'}`
             },
             { quoted: m.raw }
           );
+
+          await m.reply(`✅ Sent *${safeName}* · ${fmtBytes(dl.bytes)}`);
           return;
         } catch (err) {
-          await m.reply(`⚠️ Download failed: ${err.message}`);
+          await m.reply(
+            `⚠️ Download failed: ${String(err.message).slice(0, 120)}\nTry *${prefix}ytmp3 ${target.url}*`
+          );
           return;
+        } finally {
+          if (dlFile) {
+            const { cleanup } = await import('../lib/snaptube.js').catch(() => ({}));
+            await cleanup?.(dlFile);
+          }
         }
       }
 
@@ -556,5 +656,169 @@ export default [
         await m.reply(`⚠️ Music search failed: ${err.message}`);
       }
     }
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  {
+    name: 'hypertext',
+    aliases: ['htext', 'animatedtext', 'textfx', 'hype', 'neontext', 'atxt'],
+    category: 'tools',
+    desc: 'Generate hyper-cool animated HD text — send to yourself, a group, or your Status',
+    usage:
+      '.hypertext <text> | .hypertext <text> --status | --group | --dm | --preset fire --size portrait',
+    react: '✨',
+    async execute({ sock, m, args, prefix }) {
+      const { PRESETS, PRESET_NAMES, renderAnimatedText, cleanup, fmtBytes } = await import(
+        '../lib/textfx.js'
+      );
+
+      // ── parse flags ──────────────────────────────────────────────────────
+      let preset = 'neon';
+      let size = '';
+      let target = ''; // '', 'status', 'group', 'dm'
+      let seconds = 4;
+      const words = [];
+
+      for (let i = 0; i < args.length; i++) {
+        const a = String(args[i] || '');
+        const low = a.toLowerCase();
+
+        if ((low === '--preset' || low === '-p') && args[i + 1]) {
+          preset = String(args[++i]).toLowerCase();
+          continue;
+        }
+        if ((low === '--size' || low === '-s') && args[i + 1]) {
+          size = String(args[++i]).toLowerCase();
+          continue;
+        }
+        if ((low === '--seconds' || low === '-t') && args[i + 1]) {
+          seconds = Number(args[++i]) || 4;
+          continue;
+        }
+        if (low === '--status' || low === 'status' || low === '-st') { target = 'status'; continue; }
+        if (low === '--group' || low === 'group' || low === '-g') { target = 'group'; continue; }
+        if (low === '--dm' || low === '--self' || low === 'dm' || low === 'self') { target = 'dm'; continue; }
+        if (low === '--list' || low === 'presets' || low === 'styles') { target = '__list'; continue; }
+
+        words.push(a);
+      }
+
+      const text = words.join(' ').trim();
+
+      // ── preset catalogue ─────────────────────────────────────────────────
+      if (target === '__list' || (!text && !target)) {
+        const lines = Object.entries(PRESETS).map(
+          ([k, v]) => `${v.emoji} *${k}* — ${v.label}`
+        );
+        lines.push(
+          '',
+          '*Make one*',
+          `  ${prefix}hypertext YOUR TEXT`,
+          `  ${prefix}hypertext YOUR TEXT --status`,
+          `  ${prefix}hypertext YOUR TEXT --group`,
+          '',
+          '*Options*',
+          `  --preset <name>   pick a style`,
+          `  --size portrait   portrait (1080x1920, default)`,
+          `  --size landscape  1280x720`,
+          `  --size square     1080x1080`,
+          `  --seconds <n>     2 to 12`,
+          '',
+          `_Styles: ${PRESET_NAMES.join(', ')}_`
+        );
+        await m.reply(sciFiCard('HYPER TEXT // PICK A STYLE ✨', lines));
+        return;
+      }
+
+      if (!text) {
+        await m.reply(
+          `✨ Usage: *${prefix}hypertext <your text>*\n` +
+            `Add *--status*, *--group* or *--dm* to choose where it goes.\n` +
+            `See styles: *${prefix}hypertext --list*`
+        );
+        return;
+      }
+
+      if (text.length > 220) {
+        await m.reply('⚠️ Keep it under 220 characters so it stays readable.');
+        return;
+      }
+
+      if (!PRESETS[preset]) {
+        await m.reply(
+          `⚠️ No style called *${preset}*.\nStyles: ${PRESET_NAMES.join(', ')}`
+        );
+        return;
+      }
+
+      // ── decide the destination ───────────────────────────────────────────
+      // "group" only makes sense inside a group; otherwise treat it as a DM.
+      if (target === 'group' && !m.isGroup) {
+        await m.reply('ℹ️ You are not in a group, so I will send it here instead.');
+        target = 'dm';
+      }
+
+      const isStatus = target === 'status';
+      // Status posts are portrait; everything else is landscape by default
+      const frameSize = size || (isStatus ? 'status' : 'landscape');
+
+      await sock.sendMessage(m.chat, {
+        react: { text: '✨', key: m.key }
+      }).catch(() => {});
+
+      let out = null;
+      try {
+        out = await renderAnimatedText(text, { preset, size: frameSize, seconds });
+
+        if (isStatus) {
+          await sock.sendMessage('status@broadcast', {
+            video: { url: out.file },
+            mimetype: 'video/mp4',
+            caption: '',
+            fileName: 'hypertext.mp4',
+            ...(globalThis.__texmexStatusAudience
+              ? { statusJidList: globalThis.__texmexStatusAudience }
+              : {})
+          });
+          await m.reply(
+            sciFiCard('HYPER TEXT // POSTED ✨', [
+              `Style  *${PRESETS[preset].label}*`,
+              `Size   *${out.width}x${out.height}*`,
+              `Where  *your Status*`,
+              '',
+              `Make another  *${prefix}hypertext <text> --status*`
+            ])
+          );
+          return;
+        }
+
+        // DM or group — same send, the chat id already decides
+        const caption = sciFiCard('HYPER TEXT ✨', [
+          `Style  *${PRESETS[preset].label}* ${PRESETS[preset].emoji}`,
+          `Size   *${out.width}x${out.height}* · ${out.seconds}s`,
+          `Weight ${fmtBytes(out.bytes)}`
+        ]);
+
+        await sock.sendMessage(
+          m.chat,
+          {
+            video: { url: out.file },
+            mimetype: 'video/mp4',
+            caption,
+            fileName: 'hypertext.mp4',
+            gifPlayback: false
+          },
+          { quoted: m.raw }
+        );
+      } catch (err) {
+        await m.reply(
+          `⚠️ Could not render that: *${String(err.message).slice(0, 140)}*\n` +
+            `Try a shorter line or a different style.`
+        );
+      } finally {
+        if (out?.file) await cleanup(out.file);
+      }
+    }
   }
 ];
+
