@@ -350,7 +350,7 @@ export default [
           `🔗 *Git Clone:* ${config.repoUrl}`,
           `🌐 *Web URL:* ${config.repoWebUrl}`,
           `⚙️ *CI/CD:* GitHub Actions + Universal Multi-Platform Docker`,
-          `☁️ *Platforms:* Heroku · Render · Koyeb · Railway · Docker · Panels · VPS · Termux`
+          `☁️ *Platforms:* Heroku · Koyeb · Railway · Docker · Panels · VPS · Termux`
         ])
       );
     }

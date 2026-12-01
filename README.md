@@ -1,24 +1,59 @@
-# ⟁ 𝗧𝗘𝗫𝗠𝗘𝗫-𝗠𝗗 // 𝗖𝗬𝗕𝗘𝗥-𝗠𝗗 𝗡𝗘𝗫𝗨𝗦 ⟁
+<div align="center">
 
-> **Bot Name:** `TEXMEX-MD` · **Owner:** `TEXMEX-MD` · **Live Web:** [`https://temex-md.onrender.com/`](https://temex-md.onrender.com/) · **Repo:** [`https://github.com/texmexlite-67/TEMEX-MD.git`](https://github.com/texmexlite-67/TEMEX-MD.git)  
-> ⚡ **Developed by TEXMEX with ❤️ · 🌐 https://temex-md.onrender.com/**
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--                    ANIMATED SCI-FI CAP BANNER                         -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
 
-[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/texmexlite-67/TEMEX-MD)
+<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&duration=2600&pause=800&color=E9DFC9&center=true&vCenter=true&multiline=true&width=900&height=140&lines=%E2%9A%A1+TEXMEX-MD+%2F%2F+CYBER-MD+NEXUS+%E2%9A%A1;MULTI-DEVICE+WHATSAPP+ENGINE" alt="TEXMEX-MD" />
 
-**TEXMEX-MD** is an all-in-one, environment-adaptive Multi-Device WhatsApp Bot engineered to run out-of-the-box on **every major cloud, container, panel, and local runtime**:
+<a href="https://github.com/texmexlite-67/TEMEX-MD">
+  <img src="https://img.shields.io/badge/VERSION-2.0.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
+</a>
+<img src="https://img.shields.io/badge/COMMANDS-177-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
+<img src="https://img.shields.io/badge/ALIASES-365-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
+<img src="https://img.shields.io/badge/NODE-%E2%89%A520-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="node" />
 
-- **PaaS Clouds:** Heroku (`Procfile` + `app.json`), Render (`render.yaml`), Koyeb (`koyeb.yaml`), Railway (`railway.json`), Fly.io
-- **Containers & AI Spaces:** Docker (`Dockerfile` + `docker-compose.yml`), Hugging Face Spaces (auto-detects port `7860` & non-root permissions), Coolify
-- **Bot & Game Panels:** Pterodactyl, Katabump, Bot-Hosting (auto-detects `SERVER_PORT` and loads both `config.env` and `.env`)
-- **VPS & Local:** Ubuntu/Debian VPS with PM2 (`ecosystem.config.cjs`), Windows/macOS/Linux, Android **Termux**
+<br><br>
+
+```
+╔══════════════════════════════════════════════════════════════════════════╗
+║                                                                          ║
+║     ████████╗███████╗██╗  ██╗███╗   ███╗███████╗██╗  ██╗                ║
+║     ╚══██╔══╝██╔════╝╚██╗██╔╝████╗ ████║██╔════╝╚██╗██╔╝                ║
+║        ██║   █████╗   ╚███╔╝ ██╔████╔██║█████╗   ╚███╔╝                 ║
+║        ██║   ██╔══╝   ██╔██╗ ██║╚██╔╝██║██╔══╝   ██╔██╗                 ║
+║        ██║   ███████╗██╔╝ ██╗██║ ╚═╝ ██║███████╗██╔╝ ██╗                ║
+║        ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝╚═╝  ╚═╝                ║
+║                                                                          ║
+║               ⟁  C Y B E R - M D   N E X U S  ⟁                         ║
+║                                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+```
+
+### **`OWNER`** ⟶ `TEXMEX-MD` &nbsp;·&nbsp; **`REPO`** ⟶ [`github.com/texmexlite-67/TEMEX-MD`](https://github.com/texmexlite-67/TEMEX-MD)
+
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=16&duration=3000&pause=1000&color=9B968C&center=true&vCenter=true&width=760&lines=Self-hosted.+No+cloud+vendor+lock-in.;Settings+explorer+%C2%B7+6+themes+%C2%B7+speedtest+%C2%B7+music+%C2%B7+video+status;Single-grey-tick+DM+freeze+shield+%C2%B7+177+commands" alt="tagline" />
+
+<br>
+
+<a href="#-quick-start"><img src="https://img.shields.io/badge/GET_STARTED-E9DFC9?style=for-the-badge&labelColor=0C0C0B" /></a>
+<a href="#-command-getting-around"><img src="https://img.shields.io/badge/EXPLORE_COMMANDS-E9DFC9?style=for-the-badge&labelColor=0C0C0B" /></a>
+<a href="#-new-in-v200"><img src="https://img.shields.io/badge/WHAT'S_NEW-E9DFC9?style=for-the-badge&labelColor=0C0C0B" /></a>
+
+</div>
 
 ---
+
+> ⚡ **TEXMEX-MD** — a self-hosted, environment-adaptive Multi-Device WhatsApp engine.
+> **177 commands** across **12 modules**, a Nothi-style web control room, and a
+> single-grey-tick DM freeze shield. Deploy anywhere you control the box.
+
 
 ## ✨ Key Capabilities
 
 1. **4-Way Authentication & Portable Sessions**
    - **Web Pairing Dashboard (`/`):** Generate an 8-character WhatsApp Phone Pairing Code (including branded `TEXM-EXMD` code!), scan live auto-refreshing QR codes, toggle bot settings, view live logs, and export/import `TEXMEX-MD~...` sessions directly in your browser.
-   - **Portable `SESSION_ID` (`TEXMEX-MD~...`):** Compressed gzip+base64 credential string so stateless hosts (Heroku, Render, Koyeb, Railway) restore your session instantly on every restart.
+   - **Portable `SESSION_ID` (`TEXMEX-MD~...`):** Compressed gzip+base64 credential string so stateless hosts (Heroku, Koyeb, Railway) restore your session instantly on every restart.
    - **Headless ENV Pairing (`PAIRING_NUMBER`):** Set `PAIRING_NUMBER=2547XXXXXXXX` in env vars to print your 8-digit pairing code directly in server logs.
    - **Terminal QR:** Compact UTF-8 QR code rendered in console logs.
 2. **Adaptive Runtime Engine (`lib/env.js`)**
@@ -42,6 +77,151 @@
    - Automatically runs `npm run doctor` & `npm test`, builds and pushes multi-platform container images (`ghcr.io/texmexlite-67/temex-md:latest`), and triggers optional cloud deploy webhooks (`DEPLOY_WEBHOOK_URL`) on every push to `main`.
 
 ---
+
+## ✨ New in v2.0.0
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⚙️ Settings Explorer
+One command to see and change every setting.
+
+```bash
+.settings                    # full control panel
+.settings prefix !           # change the prefix
+.settings mode private       # public | private | group
+.settings autoRead on        # toggle behaviour
+.settings theme nothi        # switch look
+```
+
+Reads, validates, and writes 16+ live config values
+without touching a file.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎨 6 Reply Themes
+```bash
+.theme              # list all presets
+.theme nothi        # cream on ink
+.theme cyber        # default sci-fi
+.theme neon         # synthwave pink
+.theme matrix       # terminal green
+.theme sky          # soft blue
+.theme ember        # warm amber
+```
+Changes how every bot reply renders.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 📶 WiFi Speed Test
+```bash
+.speedtest
+```
+Live latency, download and upload against
+Cloudflare's speed endpoint, with a grade.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎵 Music Hub
+```bash
+.music lofi beats
+.music 2              # download result #2
+```
+Search, preview and download audio tracks
+straight to the chat.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🎬 Video → Status
+```bash
+.tostatusvideo                     # reply to a video
+.tostatusvideo https://… My caption
+```
+Push any video straight to your WhatsApp
+Status with a caption.
+
+</td>
+<td width="50%" valign="top">
+
+### ❄️ Single-Grey-Tick Freeze
+```bash
+.self freeze on      # all DMs appear undelivered
+.user freeze 2547…   # one specific person
+.freezelist          # who is frozen
+.unfreeze all        # restore normal ✓✓
+```
+The bot stays online but frozen senders never
+receive a delivery receipt — they sit on **✓**
+exactly like a block or a powered-off phone.
+Groups are never affected.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🧭 Command Getting-Around
+
+The web control room now has an **interlinked command explorer** — every command
+links to its relatives, so you can walk the graph instead of reading a list.
+
+<div align="center">
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=15&duration=2800&pause=900&color=E9DFC9&center=true&vCenter=true&width=720&lines=.settings+%E2%9F%B6+.theme+%E2%9F%B6+.menu;.music+%E2%9F%B6+.ytmp3+%E2%9F%B6+.voice;.selffreeze+%E2%9F%B6+.userfreeze+%E2%9F%B6+.freezelist" alt="interlinked" />
+</div>
+
+| Category | What's inside | Start here |
+|---|---|---|
+| **Core** | menu, ping, settings, theme, servers | `.settings` |
+| **Downloader** | music, ytmp3, ytmp4, tiktok, instagram, facebook | `.music` |
+| **Status** | tostatusvideo, pushstatus, statusaudience, autostatuspush | `.tostatusvideo` |
+| **Group** | antilink, antispam, kick, add, tag, pin, welcome | `.gsettings` |
+| **Media** | sticker, emoji, viewonce | `.sticker` |
+| **Tools** | speedtest, math, qr, bio, tunnel | `.speedtest` |
+| **AI** | ai, imagine, animeai, chatbot | `.ai` |
+| **Mind & Spirit** | bible, prayer, motivate, psychology | `.bible` |
+| **Voice** | tts, voice, bibleaudio | `.voice` |
+| **Owner** | selffreeze, userfreeze, broadcast, restart | `.selffreeze` |
+
+---
+
+## 🌐 Endpoints
+
+All endpoints are served by the embedded control room. There is **no hosted
+instance** — run it yourself and point your own domain at it.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/` | Nothi-style control room |
+| `GET` | `/health` | Liveness probe for your host |
+| `GET` | `/api/status` | Full engine + cluster state |
+| `GET` | `/api/plugins` | 177 commands, grouped by category |
+| `GET` | `/api/freeze` | Current freeze state |
+| `POST` | `/api/freeze/self` | Toggle self-freeze |
+| `POST` | `/api/freeze/user` | Freeze one number |
+| `POST` | `/api/freeze/unfreeze` | Lift freezes |
+| `POST` | `/api/pair` | Request pairing code |
+| `GET` | `/api/session` | Export session ID |
+| `POST` | `/api/session/import` | Import session ID |
+| `GET` | `/api/logs` | Live runtime stream |
+
+<div align="center">
+
+**`TEXMEX-MD`** · [`GitHub`](https://github.com/texmexlite-67/TEMEX-MD) · self-hosted, no vendor lock-in
+
+<sub>⚡ Developed by TEXMEX with ❤️</sub>
+
+</div>
+
 
 ## 🚀 Quick Start (Local / VPS / Termux)
 
@@ -70,9 +250,9 @@ Open **`http://localhost:3000`** in your browser to generate an 8-digit Pairing 
 - First pair locally or on the live Heroku Web URL (`https://<your-app>.herokuapp.com`), click **Export SESSION_ID** (or run `.getsession` in WhatsApp), and paste the `TEXMEX-MD~...` value into Heroku **Config Vars → `SESSION_ID`**.
 
 ### 2. Render / Koyeb / Railway
-- Connect your repository — `render.yaml`, `koyeb.yaml`, and `railway.json` auto-configure the Docker runtime and `/health` endpoint.
+- Connect your repository — `koyeb.yaml` and `railway.json` auto-configure the Docker runtime and `/health` endpoint.
 - Set `SESSION_ID`, `OWNER_NUMBER`, and optional `DASHBOARD_KEY` in Environment Variables.
-- Set `KEEP_ALIVE_URL=https://your-service-url.onrender.com` (or attach UptimeRobot to `/health`) to keep free tiers awake 24/7.
+- Set `KEEP_ALIVE_URL=https://your-own-domain.example` (or attach UptimeRobot to `/health`) to keep the process warm.
 
 ### 3. Pterodactyl / Katabump / Bot Panels
 - Upload the project files to your panel server.

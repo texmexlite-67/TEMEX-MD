@@ -280,7 +280,7 @@ export default [
     name: 'pushqr',
     aliases: ['qrstatus', 'webqr', 'statusqr', 'shareqr'],
     category: 'status',
-    desc: 'Generate a branded Sci-Fi QR Code poster for https://temex-md.onrender.com/ (or any URL) and push it directly to your WhatsApp Status',
+    desc: 'Generate a branded Sci-Fi QR Code poster for https://github.com/texmexlite-67/TEMEX-MD (or any URL) and push it directly to your WhatsApp Status',
     usage: '.pushqr [optional url]',
     ownerOnly: true,
     react: '📲',

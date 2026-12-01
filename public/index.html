@@ -5,58 +5,107 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TEXMEX-MD // NEXUS COMM — Multi-Server Pairing & Signal Command</title>
 <style>
+/* ── NOTHI LABS DESIGN SYSTEM · cream on ink ───────────────────────────── */
 :root{
-  --bg:#070707; --bg2:#0f0f0f; --panel:#121212; --panel2:#181818; --line:#2a2a2a;
-  --yellow:#F5C400; --yellow2:#ffe06a; --white:#f5f5f2; --muted:#a8a8a0; --danger:#ff5c5c; --ok:#7dff9a; --cyan:#38bdf8;
-  --shadow:0 0 0 1px rgba(245,196,0,.18), 0 12px 40px rgba(0,0,0,.45);
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  /* surfaces */
+  --bg:#0C0C0B; --bg2:#121211; --panel:#141413; --panel2:#1B1B19;
+  --line:rgba(237,230,214,.085); --line2:rgba(237,230,214,.15); --line3:rgba(237,230,214,.3);
+  /* text */
+  --white:#EDE8DE; --muted:#9B968C; --dim:#66625B;
+  /* accent = the colour of the look */
+  --acc:#E9DFC9; --accHi:#F4ECDB; --onAcc:#12110F; --accText:#E3D5B8;
+  /* semantic */
+  --danger:#E08B7A; --ok:#8FD3A8; --cyan:#A8D1F4;
+  /* legacy aliases so existing rules keep working */
+  --yellow:var(--acc); --yellow2:var(--accHi);
+  /* glass */
+  --glass:rgba(24,23,21,.42); --glass2:rgba(30,29,26,.55);
+  --glassLine:rgba(237,230,214,.1); --glassHi:rgba(255,248,232,.07);
+  /* type */
+  --disp:'Archivo','Inter',-apple-system,'Segoe UI',sans-serif;
+  --sans:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JBMono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  /* motion */
+  --ease:cubic-bezier(.22,1,.36,1); --ease2:cubic-bezier(.65,0,.35,1);
+  --shadow:0 0 0 1px rgba(237,230,214,.06), 0 18px 50px rgba(0,0,0,.5);
+  --radius:2px;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--white);font-family:var(--sans);min-height:100%;scroll-behavior:smooth}
 body{overflow-x:hidden;background:
- radial-gradient(ellipse at top, rgba(245,196,0,.13), transparent 46%),
- linear-gradient(180deg,#0a0a0a 0%, #050505 100%);}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:
- linear-gradient(rgba(245,196,0,.08) 1px, transparent 1px),linear-gradient(90deg, rgba(245,196,0,.08) 1px, transparent 1px);
- background-size:32px 32px;mask-image:linear-gradient(to bottom, rgba(0,0,0,.9), transparent 85%);}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom, rgba(255,255,255,.02) 0, rgba(255,255,255,.02) 1px, transparent 2px, transparent 4px);opacity:.15;}
+ radial-gradient(ellipse 90% 60% at 50% -10%, rgba(233,223,201,.055), transparent 60%),
+ linear-gradient(180deg, #0C0C0B 0%, #0A0A09 100%);
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+/* subtle dot grid, like nothilabs.com */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+ background-image:radial-gradient(circle, rgba(237,230,214,.16) 1px, transparent 1px);
+ background-size:26px 26px;opacity:.5;
+ mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 78%);}
+/* film grain */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.035;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");}
 a{color:inherit;text-decoration:none}
 .wrap{width:min(1420px, calc(100% - 32px));margin:0 auto;position:relative;z-index:1}
 
 /* TOPBAR */
-.topbar{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);background:rgba(7,7,7,.82);border-bottom:1px solid rgba(245,196,0,.22)}
+.topbar{position:sticky;top:0;z-index:30;backdrop-filter:blur(18px) saturate(140%);background:rgba(12,12,11,.78);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--mono);letter-spacing:.08em}
-.logo{width:42px;height:42px;border:1px solid var(--yellow);display:grid;place-items:center;background:linear-gradient(135deg, rgba(245,196,0,.22), rgba(245,196,0,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.05), 0 0 24px rgba(245,196,0,.14);position:relative;flex-shrink:0}
-.logo::before,.logo::after{content:"";position:absolute;width:8px;height:8px;border-color:var(--yellow);border-style:solid}
-.logo::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.logo::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
-.brand h1{margin:0;font-size:1rem;font-weight:800}.brand span{display:block;color:var(--muted);font-size:.66rem;letter-spacing:.18em;margin-top:2px}
-.nav-links{display:flex;gap:6px;flex-wrap:wrap}
-.nav-links a{font-family:var(--mono);font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;padding:8px 11px;border:1px solid #262626;color:var(--muted);background:rgba(255,255,255,.02);transition:.16s}
-.nav-links a:hover{border-color:rgba(245,196,0,.5);color:var(--yellow)}
-.status-pill{display:flex;align-items:center;gap:12px;padding:9px 14px;border:1px solid var(--line);background:rgba(255,255,255,.025);font-family:var(--mono);font-size:.71rem;color:var(--muted)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.8s infinite;display:inline-block}
+.logo{width:42px;height:42px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;background:var(--glass);color:var(--acc);position:relative;flex-shrink:0;transition:.5s var(--ease)}
+.topbar:hover .logo{border-color:var(--line3);box-shadow:0 0 0 6px rgba(233,223,201,.04)}
+.brand h1{margin:0;font-family:var(--disp);font-size:1rem;font-weight:600;letter-spacing:-.01em}
+.brand span{display:block;color:var(--dim);font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;margin-top:3px;text-transform:uppercase}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap}
+.nav-links a{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:7px 12px;border:1px solid transparent;border-radius:999px;color:var(--muted);background:transparent;transition:.4s var(--ease)}
+.nav-links a:hover{border-color:var(--line2);color:var(--white);background:var(--glass)}
+.status-pill{display:flex;align-items:center;gap:12px;padding:8px 15px;border:1px solid var(--line);border-radius:999px;background:var(--glass);font-family:var(--mono);font-size:.68rem;color:var(--muted);backdrop-filter:blur(10px)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(143,211,168,.14);animation:pulse 2.4s var(--ease) infinite;display:inline-block}
 .dot.warn{background:var(--yellow);box-shadow:0 0 10px var(--yellow)}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.5}}
 
+/* ── COMMAND EXPLORER · interlinked ──────────────────────────────────────── */
+.cmd-rail{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cmd-rail button{appearance:none;font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--muted);cursor:pointer;transition:.4s var(--ease)}
+.cmd-rail button:hover{border-color:var(--line3);color:var(--white);transform:translateY(-1px)}
+.cmd-rail button.active{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:600}
+.cmd-card{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:var(--glass);padding:14px 15px;cursor:pointer;transition:.45s var(--ease);overflow:hidden}
+.cmd-card::after{content:"";position:absolute;inset:0;background:radial-gradient(120px 60px at 100% 0%, rgba(233,223,201,.09), transparent 70%);opacity:0;transition:.5s var(--ease);pointer-events:none}
+.cmd-card:hover{border-color:var(--line3);transform:translateY(-2px);background:var(--glass2)}
+.cmd-card:hover::after{opacity:1}
+.cmd-card .cmd-name{font-family:var(--mono);font-size:.8rem;color:var(--acc);letter-spacing:.02em;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.cmd-card .cmd-desc{font-size:.76rem;color:var(--muted);line-height:1.5}
+.cmd-card .cmd-links{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.cmd-card .cmd-links span{font-family:var(--mono);font-size:.6rem;letter-spacing:.05em;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);transition:.35s var(--ease)}
+.cmd-card:hover .cmd-links span{border-color:var(--line2);color:var(--accText)}
+.cmd-detail{margin-top:16px;border:1px solid var(--line2);border-radius:var(--radius);background:var(--glass2);padding:18px}
+.cmd-detail h4{margin:0 0 10px;font-family:var(--disp);font-size:1.05rem;font-weight:600}
+.cmd-detail .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 14px;font-size:.8rem;margin-bottom:14px}
+.cmd-detail .kv b{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:500}
+.cmd-detail .kv span{color:var(--muted)}
+.cmd-detail .rel{display:flex;gap:6px;flex-wrap:wrap}
+.cmd-detail .rel button{appearance:none;font-family:var(--mono);font-size:.68rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--accText);cursor:pointer;transition:.4s var(--ease)}
+.cmd-detail .rel button:hover{background:var(--acc);border-color:var(--acc);color:var(--onAcc)}
+
 /* PANELS & BUTTONS */
 .hero{padding:28px 0 16px;display:grid;grid-template-columns:1.38fr 1fr;gap:20px;align-items:stretch}
-.panel{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
-.panel::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg, transparent, var(--yellow), transparent);opacity:.85}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);position:relative;overflow:hidden;backdrop-filter:blur(14px) saturate(120%);transition:.55s var(--ease)}
+.panel:hover{border-color:var(--line2);background:var(--glass2)}
+.panel::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg, transparent, var(--line3), transparent);opacity:.7}
 .panel .inner{padding:22px}
-.kicker{font-family:var(--mono);color:var(--yellow);font-size:.71rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px}
-.hero h2{margin:0;font-size:clamp(1.9rem,4.6vw,3.35rem);line-height:.96;letter-spacing:-.03em;text-transform:uppercase}
-.hero h2 .y{color:var(--yellow);text-shadow:0 0 24px rgba(245,196,0,.22)}
+.kicker{font-family:var(--mono);color:var(--accText);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;margin-bottom:12px}
+.hero h2{margin:0;font-family:var(--disp);font-size:clamp(1.9rem,4.6vw,3.35rem);line-height:1.02;letter-spacing:-.035em;font-weight:600;text-transform:none}
+.hero h2 .y{color:var(--acc);font-style:italic;font-weight:400}
 .hero p{color:var(--muted);max-width:66ch;line-height:1.62;margin:14px 0 0;font-size:.94rem}
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.btn{appearance:none;border:1px solid var(--yellow);background:var(--yellow);color:#111;padding:11px 15px;font-family:var(--mono);font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 0 0 1px rgba(245,196,0,.3), 0 8px 25px rgba(245,196,0,.18)}
-.btn:disabled{opacity:.48;cursor:not-allowed}
-.btn.ghost{background:transparent;color:var(--yellow)}
-.btn.ghost:hover:not(:disabled){background:rgba(245,196,0,.09)}
-.btn.danger{border-color:var(--danger);background:transparent;color:var(--danger)}
-.btn.danger:hover:not(:disabled){background:rgba(255,92,92,.12)}
+.btn{appearance:none;border:1px solid var(--acc);background:var(--acc);color:var(--onAcc);padding:11px 18px;border-radius:999px;font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:.45s var(--ease);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover:not(:disabled){transform:translateY(-2px);background:var(--accHi);box-shadow:0 10px 30px rgba(233,223,201,.12)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.985)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accText);border-color:var(--line2)}
+.btn.ghost:hover:not(:disabled){background:var(--glassHi);border-color:var(--line3);color:var(--white)}
+.btn.danger{border-color:rgba(224,139,122,.45);background:transparent;color:var(--danger)}
+.btn.danger:hover:not(:disabled){background:rgba(224,139,122,.1);border-color:var(--danger)}
 .btn.ok{border-color:var(--ok);background:var(--ok);color:#08150c}
 .btn.small{padding:8px 11px;font-size:.68rem}
 
@@ -74,14 +123,14 @@ a{color:inherit;text-decoration:none}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .section-title h3{margin:0;font-family:var(--mono);font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;color:var(--white)}
 .tag{font-family:var(--mono);font-size:.65rem;color:#111;background:var(--yellow);padding:4px 8px;letter-spacing:.08em;font-weight:700;text-transform:uppercase}
-.tag.dark{background:transparent;color:var(--yellow);border:1px solid rgba(245,196,0,.38)}
+.tag.dark{background:transparent;color:var(--yellow);border:1px solid rgba(233,223,201,.38)}
 .tag.ok{background:rgba(125,255,154,.14);color:var(--ok);border:1px solid rgba(125,255,154,.4)}
 
 /* MULTI-SERVER CLUSTER GRID */
 .server-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
 .srv-card{border:1px solid var(--line);background:#0b0b0b;padding:14px;cursor:pointer;transition:.16s;position:relative;display:flex;flex-direction:column;gap:8px}
-.srv-card:hover{border-color:rgba(245,196,0,.55);transform:translateY(-1px)}
-.srv-card.selected{border-color:var(--yellow);background:linear-gradient(180deg, rgba(245,196,0,.12), rgba(245,196,0,.03));box-shadow:0 0 0 1px rgba(245,196,0,.35)}
+.srv-card:hover{border-color:rgba(233,223,201,.55);transform:translateY(-1px)}
+.srv-card.selected{border-color:var(--yellow);background:linear-gradient(180deg, rgba(233,223,201,.12), rgba(233,223,201,.03));box-shadow:0 0 0 1px rgba(233,223,201,.35)}
 .srv-card.occupied{border-left:3px solid var(--ok)}
 .srv-card.free{border-left:3px solid var(--yellow)}
 .srv-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -98,24 +147,24 @@ a{color:inherit;text-decoration:none}
 .field label,.mini-label{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
 input,select,textarea{width:100%;background:#0b0b0b;color:var(--white);border:1px solid #333;padding:11px 12px;font:inherit;font-size:.88rem;outline:none;transition:.15s}
 textarea{resize:vertical;min-height:66px}
-input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(245,196,0,.12)}
+input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(233,223,201,.12)}
 .search-row{display:grid;grid-template-columns:1fr 170px;gap:10px;margin-bottom:10px}
 .country-list{max-height:205px;overflow:auto;border:1px solid var(--line);background:#0a0a0a}
 .country-item{display:grid;grid-template-columns:62px 1fr auto;gap:10px;padding:9px 12px;border-bottom:1px solid #1a1a1a;cursor:pointer;align-items:center;font-size:.86rem}
-.country-item:hover{background:rgba(245,196,0,.06)}
-.country-item.active{background:rgba(245,196,0,.13);outline:1px inset rgba(245,196,0,.4)}
+.country-item:hover{background:rgba(233,223,201,.06)}
+.country-item.active{background:rgba(233,223,201,.13);outline:1px inset rgba(233,223,201,.4)}
 .country-item .dial{font-family:var(--mono);color:var(--yellow);font-size:.78rem;font-weight:700}
 .country-item .code{font-family:var(--mono);color:var(--muted);font-size:.71rem}
 
-.endpoint{margin-top:13px;padding:16px;border:1px dashed rgba(245,196,0,.48);background:rgba(245,196,0,.04)}
+.endpoint{margin-top:13px;padding:16px;border:1px dashed rgba(233,223,201,.48);background:rgba(233,223,201,.04)}
 .phone-dial-row{display:grid;grid-template-columns:105px 1fr;gap:8px;margin-top:8px}
-.dial-pill{background:#141414;border:1px solid rgba(245,196,0,.45);color:var(--yellow);font-family:var(--mono);font-weight:800;font-size:1rem;display:grid;place-items:center;padding:0 10px}
+.dial-pill{background:#141414;border:1px solid rgba(233,223,201,.45);color:var(--yellow);font-family:var(--mono);font-weight:800;font-size:1rem;display:grid;place-items:center;padding:0 10px}
 .pair-result-box{margin-top:14px;padding:16px;border:1px solid var(--yellow);background:#090909;display:none;text-align:center}
-.pair-code-big{font-family:var(--mono);font-size:clamp(1.65rem,4vw,2.45rem);font-weight:900;letter-spacing:.14em;color:var(--yellow);text-shadow:0 0 24px rgba(245,196,0,.35);margin:8px 0}
-.qr-wrap-box{margin-top:14px;padding:16px;border:1px solid rgba(245,196,0,.45);background:#090909;display:none;text-align:center}
-.qr-wrap-box img{width:230px;height:230px;border:2px solid var(--yellow);padding:6px;background:#F5C400}
+.pair-code-big{font-family:var(--mono);font-size:clamp(1.65rem,4vw,2.45rem);font-weight:900;letter-spacing:.14em;color:var(--yellow);text-shadow:0 0 24px rgba(233,223,201,.35);margin:8px 0}
+.qr-wrap-box{margin-top:14px;padding:16px;border:1px solid rgba(233,223,201,.45);background:#090909;display:none;text-align:center}
+.qr-wrap-box img{width:230px;height:230px;border:2px solid var(--yellow);padding:6px;background:#E9DFC9}
 
-.notice{margin-top:13px;padding:11px 13px;border-left:3px solid var(--yellow);background:rgba(245,196,0,.06);color:#ddd;font-size:.79rem;line-height:1.55}
+.notice{margin-top:13px;padding:11px 13px;border-left:3px solid var(--yellow);background:rgba(233,223,201,.06);color:#ddd;font-size:.79rem;line-height:1.55}
 .notice strong{color:var(--yellow)}
 
 /* VAULT */
@@ -132,18 +181,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 /* BEGINNER TICK-BOX PUSH WORKFLOW */
 .cat-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
 .cat-tab{appearance:none;border:1px solid #2d2d2d;background:#0c0c0c;color:var(--muted);padding:8px 12px;font-family:var(--mono);font-size:.69rem;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;transition:.15s}
-.cat-tab:hover{border-color:rgba(245,196,0,.45);color:var(--white)}
+.cat-tab:hover{border-color:rgba(233,223,201,.45);color:var(--white)}
 .cat-tab.active{background:var(--yellow);color:#111;border-color:var(--yellow);font-weight:800}
 
 .tick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;max-height:430px;overflow:auto;padding:4px 2px}
 .tick-card{border:1px solid #262626;background:#0b0b0b;padding:12px 13px;cursor:pointer;display:grid;grid-template-columns:26px 1fr;gap:11px;align-items:flex-start;transition:.15s;user-select:none}
-.tick-card:hover{border-color:rgba(245,196,0,.45);background:#101010}
-.tick-card.checked{border-color:var(--yellow);background:linear-gradient(180deg, rgba(245,196,0,.11), rgba(245,196,0,.03))}
-.tick-box{width:22px;height:22px;border:2px solid #555;background:#070707;display:grid;place-items:center;font-family:var(--mono);font-size:.82rem;font-weight:900;color:transparent;margin-top:1px;transition:.14s}
-.tick-card.checked .tick-box{border-color:var(--yellow);background:var(--yellow);color:#111;box-shadow:0 0 12px rgba(245,196,0,.3)}
+.tick-card:hover{border-color:rgba(233,223,201,.45);background:#101010}
+.tick-card.checked{border-color:var(--yellow);background:linear-gradient(180deg, rgba(233,223,201,.11), rgba(233,223,201,.03))}
+.tick-box{width:22px;height:22px;border:2px solid #555;background:#0C0C0B;display:grid;place-items:center;font-family:var(--mono);font-size:.82rem;font-weight:900;color:transparent;margin-top:1px;transition:.14s}
+.tick-card.checked .tick-box{border-color:var(--yellow);background:var(--yellow);color:#111;box-shadow:0 0 12px rgba(233,223,201,.3)}
 .tick-head{display:flex;justify-content:space-between;gap:6px;align-items:center}
 .tick-title{font-size:.86rem;font-weight:700;color:var(--white)}
-.tick-tag{font-family:var(--mono);font-size:.59rem;padding:2px 6px;border:1px solid rgba(245,196,0,.35);color:var(--yellow);white-space:nowrap}
+.tick-tag{font-family:var(--mono);font-size:.59rem;padding:2px 6px;border:1px solid rgba(233,223,201,.35);color:var(--yellow);white-space:nowrap}
 .tick-desc{font-size:.76rem;color:var(--muted);line-height:1.42;margin-top:4px}
 
 .dest-checks{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
@@ -172,8 +221,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 .services{padding:10px 0 34px}
 .service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .service{padding:18px;border:1px solid var(--line);background:linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,.01));cursor:pointer;transition:.18s;position:relative;min-height:158px}
-.service:hover{border-color:rgba(245,196,0,.5);transform:translateY(-2px);background:rgba(245,196,0,.035)}
-.service .icon{width:40px;height:40px;border:1px solid rgba(245,196,0,.45);display:grid;place-items:center;color:var(--yellow);margin-bottom:12px;font-family:var(--mono);font-weight:800;font-size:.82rem}
+.service:hover{border-color:rgba(233,223,201,.5);transform:translateY(-2px);background:rgba(233,223,201,.035)}
+.service .icon{width:40px;height:40px;border:1px solid rgba(233,223,201,.45);display:grid;place-items:center;color:var(--yellow);margin-bottom:12px;font-family:var(--mono);font-weight:800;font-size:.82rem}
 .service h4{margin:0 0 7px;font-size:.94rem}
 .service p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.52}
 .service .foot{margin-top:13px;font-family:var(--mono);font-size:.66rem;color:var(--yellow);letter-spacing:.1em;text-transform:uppercase}
@@ -191,7 +240,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
     <div class="wrap">
       <div class="brand">
         <div class="logo" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 5h16v4H9v2h10v4H9v4H4V5z" stroke="#F5C400" stroke-width="1.8"/><path d="M15 15l4 4" stroke="#F5C400" stroke-width="1.8"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 5h16v4H9v2h10v4H9v4H4V5z" stroke="#E9DFC9" stroke-width="1.8"/><path d="M15 15l4 4" stroke="#E9DFC9" stroke-width="1.8"/></svg>
         </div>
         <div>
           <h1>TEXMEX-MD // NEXUS COMM</h1>
@@ -203,7 +252,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
         <a href="#sec-servers">Open Servers</a>
         <a href="#sec-pairing">Global Pairing</a>
         <a href="#sec-tickpush">Tick-Box Push</a>
-        <a href="#sec-phonk">AI Phonk Studio</a>
+        <a href="#sec-commands">Commands</a>
         <a href="#sec-commands">Commands</a>
       </nav>
 
@@ -223,11 +272,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
       <div class="panel"><div class="inner">
         <div class="kicker">// Live Multi-Server Bot Cluster &amp; Studio</div>
         <h2>Command Your <span class="y">Signal Grid</span></h2>
-        <p>Welcome to <strong>TEXMEX-MD v2.0</strong>. Multiple isolated Bot Servers are open simultaneously — if <strong>SRV-01</strong> is already connected, clients and members can immediately grab <strong>SRV-02 … SRV-10+</strong> (or spawn a fresh server) without ever logging anyone else out. Pair with any global number, tick your Status Push sub-categories, or produce 160s+ AI Phonk tracks.</p>
+        <p>Welcome to <strong>TEXMEX-MD v2.0</strong>. Multiple isolated Bot Servers are open simultaneously — if <strong>SRV-01</strong> is already connected, clients and members can immediately grab <strong>SRV-02 … SRV-10+</strong> (or spawn a fresh server) without ever logging anyone else out. Pair with any global number, tick your Status Push sub-categories, or explore all 170+ commands.</p>
         <div class="hero-actions">
           <button class="btn" id="heroGrabFreeBtn">⚡ Auto-Grab Free Server &amp; Pair</button>
           <a class="btn ghost" href="#sec-tickpush">☑️ Beginner Tick-Box Push</a>
-          <a class="btn ghost" href="#sec-phonk">🎵 160s+ AI Phonk Studio</a>
+          <a class="btn ghost" href="#sec-commands">🧭 Explore Commands</a>
           <a class="btn ghost" href="#sec-commands">📖 168 Commands</a>
         </div>
       </div></div>
@@ -483,142 +532,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
       </div></div>
     </section>
 
-    <!-- SECTION 4: 160s+ AI PHONK & "NO BATIDÃO" STUDIO + NEURAL VOICE / AI ORACLE -->
-    <section class="grid" id="sec-phonk" data-studio="bh-phonk">
-      <!-- AI PHONK & ANIME VISUALIZER STUDIO -->
-      <div class="panel"><div class="inner">
-        <div class="section-title">
-          <h3>🎵 160s+ AI Phonk &amp; "No Batidão" Studio</h3>
-          <span class="tag">MP3 + ANIME MP4</span>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;">
-          <div class="field">
-            <label for="phonkGenreSelect">1. Beat / Genre Kit</label>
-            <select id="phonkGenreSelect">
-              <option value="brazilian_funk" data-bpm="130" selected>🇧🇷 2020s Brazilian Funk ("No Batidão")</option>
-              <option value="drift_phonk" data-bpm="156">🏎️ Cowbell Drift Phonk</option>
-              <option value="phonk" data-bpm="145">💀 Classic Memphis Phonk</option>
-              <option value="favela" data-bpm="134">🔥 Favela Baile Tamborzão</option>
-              <option value="trap" data-bpm="142">🌑 Dark 808 Hard Trap</option>
-              <option value="jumpstyle" data-bpm="148">⚡ Hard Jumpstyle Rave</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="phonkMoodSelect">2. Mood (Incl. Hypnotic)</label>
-            <select id="phonkMoodSelect">
-              <option value="hypnotic" selected>🌀 Hypnotic (Midnight Trance)</option>
-              <option value="energetic">⚡ Energetic (Club Peak)</option>
-              <option value="aggressive">🔥 Aggressive (Gym / Drift)</option>
-              <option value="dark">💀 Dark Underground</option>
-              <option value="drift">🏎️ Midnight Street Drift</option>
-              <option value="favela_heat">🇧🇷 Favela Street Heat</option>
-              <option value="euphoric">✨ Euphoric Neon Rave</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="phonkTypeSelect">3. Type (Incl. Crushed)</label>
-            <select id="phonkTypeSelect">
-              <option value="no_batidao_cd" selected>💿 YouTube "No Batidão" CD Master</option>
-              <option value="crushed">💥 Crushed (Bitcrushed Krushclub)</option>
-              <option value="automotivo">🔊 Automotivo Trio Sub-Wall</option>
-              <option value="memphis_tape">📼 Raw Memphis Tape Saturation</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="phonkEffectSelect">4. Effect (Incl. Slowed)</label>
-            <select id="phonkEffectSelect">
-              <option value="none" selected>⚡ Original Studio Pitch</option>
-              <option value="slowed">🌊 Slowed + Reverb (0.84×)</option>
-              <option value="sped_up">🚀 Nightcore Sped-Up (1.14×)</option>
-              <option value="bass_boost">🔊 Extreme Sub-Bass Boost</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 140px 160px;gap:10px;margin-top:10px;align-items:end;">
-          <div class="field">
-            <label>5. Tempo Slider (<span id="phonkBpmBadge" style="color:var(--yellow);">130 BPM</span>)</label>
-            <input type="range" id="phonkBpmRange" min="85" max="195" value="130" style="padding:0;height:36px;accent-color:var(--yellow);" />
-          </div>
-          <div class="field">
-            <label for="phonkBpmInput">Exact BPM</label>
-            <input type="number" id="phonkBpmInput" min="85" max="195" value="130" />
-          </div>
-          <div class="field">
-            <label for="phonkDurationSelect">Song Length</label>
-            <select id="phonkDurationSelect">
-              <option value="165" selected>⏱️ 165s (2m 45s)</option>
-              <option value="185">⏱️ 185s (3m 05s)</option>
-              <option value="210">⏱️ 210s (3m 30s)</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
-          <div class="field">
-            <label for="phonkVocalModeSelect">6. Smart Vocal Alignment / "No Batidão" Gate</label>
-            <select id="phonkVocalModeSelect">
-              <option value="auto_aligned" selected>🎯 Auto Beat-Align (Ignore Unaligned → CD No Batidão)</option>
-              <option value="force_alt_vocal">🎙️ Force Alternative Vocal Generator</option>
-              <option value="cd_no_batidao">💿 Pure YouTube "No Batidão" CD Instrumental</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="phonkVocalInput">Optional Short Beat Chant</label>
-            <input id="phonkVocalInput" placeholder="Leave blank for AI beat-locked hook..." />
-          </div>
-        </div>
-
-        <div class="field" style="margin-top:10px;">
-          <label for="phonkPromptInput">7. Music &amp; Anime Visualizer Theme Prompt</label>
-          <textarea id="phonkPromptInput" placeholder="Describe vibe & anime theme (e.g. Hypnotic midnight street drift in Rio in YouTube No Batidão style with deep 2020s Brazilian bass melodies)..."></textarea>
-        </div>
-
-        <div id="phonkBlueprintBox" class="notice" style="display:none;"></div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-          <button class="btn ghost small" id="phonkEnhanceBtn">✨ AI Enhance Prompt</button>
-          <button class="btn" id="phonkGenerateBtn" style="flex:1;">🎵 Generate 160s+ Song + Anime Visualizer</button>
-          <button class="btn ghost small" id="phonkGenPushBtn">📡 Generate &amp; Push to Status</button>
-        </div>
-
-        <div id="phonkProgressLine" style="display:none;margin-top:10px;font-family:var(--mono);font-size:.74rem;color:var(--yellow);"></div>
-
-        <!-- POST-CREATION VISUALIZER STAGE -->
-        <div id="phonkStageCard" style="display:none;margin-top:14px;padding:14px;border:1px solid var(--yellow);background:#080808;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <div>
-              <div id="phonkOutTitle" style="font-weight:800;color:var(--yellow);font-size:.95rem;">TRACK READY</div>
-              <div id="phonkOutMeta" style="font-family:var(--mono);font-size:.69rem;color:var(--muted);margin-top:2px;"></div>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn small" id="visModeCanvasBtn">🎛️ Live Visualizer</button>
-              <button class="btn small ghost" id="visModeVideoBtn">🎬 MP4 Video</button>
-            </div>
-          </div>
-
-          <div style="position:relative;width:100%;aspect-ratio:16/9;border:1px solid #2b2b2b;background:#040404;overflow:hidden;">
-            <canvas id="phonkVisCanvas" width="1280" height="720" style="width:100%;height:100%;display:block;"></canvas>
-            <video id="phonkVideoEl" controls playsinline style="width:100%;height:100%;display:none;object-fit:cover;background:#000;"></video>
-          </div>
-
-          <div id="phonkAudioBar" style="margin-top:10px;">
-            <audio id="phonkAudioEl" controls preload="auto" style="width:100%;height:38px;"></audio>
-          </div>
-
-          <div id="phonkOutDetails" style="margin-top:8px;font-size:.78rem;color:#d6d6ce;line-height:1.5;"></div>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-            <button class="btn small" id="exportConsistentBothBtn">💾 Save Both (MP4 + MP3)</button>
-            <a class="btn small ghost" id="dlPhonkMp3Link" href="#" download>🎵 Download MP3</a>
-            <a class="btn small ghost" id="dlPhonkMp4Link" href="#" download>🎬 Download MP4</a>
-            <a class="btn small ghost" id="dlPhonkThemeLink" href="#" download>🖼️ Anime Theme (.jpg)</a>
-          </div>
-        </div>
-      </div></div>
-
-      <!-- AI ORACLE, BIBLE PRAYER & NEURAL VOICE CONSOLE -->
+    <!-- SECTION: LIVE SIGNAL STREAM -->
+    <section class="section-block" id="sec-signal">
       <div class="panel"><div class="inner" style="display:flex;flex-direction:column;gap:14px;">
         <div class="section-title">
           <h3>🎙️ AI Neural Voice, Prayer &amp; Oracle</h3>
@@ -705,20 +620,28 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
       </div></div>
     </section>
 
-    <!-- SECTION 5: 168+ COMMAND EXPLORER -->
+    <!-- SECTION 5: INTERLINKED COMMAND EXPLORER -->
     <section class="section-block" id="sec-commands">
       <div class="panel"><div class="inner">
         <div class="section-title">
-          <h3>⚡ Command Registry Explorer (<span id="cmdTotalCount">168</span> Commands)</h3>
-          <span class="tag dark">CLICK ANY COMMAND TO COPY</span>
+          <h3><span id="cmdTotalCount">170</span> commands, <em style="font-style:italic;color:var(--acc)">interlinked</em></h3>
+          <span class="tag dark">CLICK TO COPY · ⟶ TO JUMP</span>
         </div>
-        <div class="search-row" style="grid-template-columns:1fr 220px;">
-          <input id="cmdSearchInput" type="search" placeholder="Search commands (.ping, .selffreeze, .userfreeze, .ytmp3, .phonk, .tickpush, .servers)...">
-          <select id="cmdCatSelect">
-            <option value="all">All Categories</option>
-          </select>
+        <p style="color:var(--muted);font-size:.86rem;line-height:1.6;margin:0 0 16px;max-width:70ch;">
+          Every command links to its relatives. Pick a category, follow a related command,
+          and copy what you need — no manual to read.
+        </p>
+
+        <!-- category rail -->
+        <div class="cmd-rail" id="cmdRail"></div>
+
+        <!-- live search -->
+        <div class="search-row" style="grid-template-columns:1fr;">
+          <input id="cmdSearchInput" type="search" placeholder="Search 170 commands — try .settings, .theme, .music, .speedtest, .tostatusvideo…">
         </div>
+
         <div class="cmd-grid" id="cmdGrid"></div>
+        <div id="cmdDetail" class="cmd-detail" hidden></div>
       </div></div>
     </section>
 
@@ -796,9 +719,9 @@ const SERVICES = [
   {icon:"MS", title:"Multi-Server Cluster", body:"Grab any open client server slot (SRV-02..SRV-25) so multiple members stay paired simultaneously without logging anyone out.", target:"#sec-servers"},
   {icon:"BP", title:"Global E.164 Pairing", body:"Select any of 204 country prefixes and generate a live 8-digit WhatsApp Pairing Code or scannable QR code in seconds.", target:"#sec-pairing"},
   {icon:"TP", title:"Tick-Box Status Push", body:"Beginner-friendly checklist of 24 sub-categories (Faith, Hustle, Psychology, HD Voice, QR Invite) with instant & scheduled auto-push.", target:"#sec-tickpush"},
-  {icon:"PK", title:"160s+ AI Phonk Studio", body:"Produce full 8-act 2020s Brazilian Funk ('No Batidão') & Drift Phonk songs with live 60fps Anime Visualizer, MP3 & MP4 export.", target:"#sec-phonk"},
+  {icon:"ST", title:"Settings Explorer", body:"One panel for every bot setting — prefix, mode, themes, auto-read, anti-delete, AI chatbot and 16+ live config values you can change from chat.", target:"#sec-commands"},
   {icon:"YT", title:"4-Tier Cloud Downloader", body:"Cloud-IP-proof YouTube MP3/MP4 (.play, .ytmp3, .ytmp4), TikTok, Instagram & Facebook media extractors.", target:"#sec-commands"},
-  {icon:"NV", title:"Neural Voice & Oracle", body:"Synthesize natural Edge Neural voiceovers, topical KJV/WEB Scripture prayers, and conversational NEXUS AI responses.", target:"#sec-phonk"}
+  {icon:"NV", title:"Neural Voice & Oracle", body:"Synthesize natural Edge Neural voiceovers, topical KJV/WEB Scripture prayers, and conversational NEXUS AI responses.", target:"#sec-commands"}
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -1453,260 +1376,6 @@ $('enableScheduleBtn').onclick = () => updateAutoSchedule(true);
 $('stopScheduleBtn').onclick = () => updateAutoSchedule(false);
 
 // =========================================================
-// 6. 160s+ AI PHONK & ANIME VISUALIZER STUDIO
-// =========================================================
-let currentPhonkTrack = null;
-let visCtx = null, visAnalyser = null, visSource = null, visRaf = null;
-const visBgImg = new Image();
-
-const syncPhonkBpm = (val) => {
-  const b = Math.max(85, Math.min(195, Number(val) || 130));
-  $('phonkBpmRange').value = b;
-  $('phonkBpmInput').value = b;
-  $('phonkBpmBadge').textContent = `${b} BPM`;
-};
-$('phonkBpmRange').oninput = (e) => syncPhonkBpm(e.target.value);
-$('phonkBpmInput').onchange = (e) => syncPhonkBpm(e.target.value);
-$('phonkGenreSelect').onchange = (e) => {
-  const opt = e.target.selectedOptions[0];
-  if (opt?.dataset?.bpm) syncPhonkBpm(opt.dataset.bpm);
-};
-
-function ensureVisAnalyser() {
-  const aud = $('phonkAudioEl');
-  if (!visCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    try {
-      visCtx = new AC();
-      visAnalyser = visCtx.createAnalyser();
-      visAnalyser.fftSize = 256;
-      visAnalyser.smoothingTimeConstant = 0.78;
-      visSource = visCtx.createMediaElementSource(aud);
-      visSource.connect(visAnalyser);
-      visAnalyser.connect(visCtx.destination);
-    } catch {
-      visCtx = null;
-      visAnalyser = null;
-      return null;
-    }
-  }
-  if (visCtx && visCtx.state === 'suspended') visCtx.resume().catch(() => {});
-  return visAnalyser;
-}
-
-$('phonkAudioEl')?.addEventListener('play', () => {
-  if (visCtx && visCtx.state === 'suspended') visCtx.resume().catch(() => {});
-});
-
-function switchVisMode(mode) {
-  const c = $('phonkVisCanvas'), v = $('phonkVideoEl'), audBar = $('phonkAudioBar');
-  if (mode === 'video') {
-    c.style.display = 'none';
-    v.style.display = 'block';
-    audBar.style.display = 'none';
-    $('phonkAudioEl').pause();
-    $('visModeVideoBtn').classList.remove('ghost');
-    $('visModeCanvasBtn').classList.add('ghost');
-    v.play().catch(() => {});
-  } else {
-    v.pause();
-    v.style.display = 'none';
-    c.style.display = 'block';
-    audBar.style.display = 'block';
-    $('visModeCanvasBtn').classList.remove('ghost');
-    $('visModeVideoBtn').classList.add('ghost');
-  }
-}
-$('visModeCanvasBtn').onclick = () => switchVisMode('canvas');
-$('visModeVideoBtn').onclick = () => switchVisMode('video');
-
-function startLiveCanvasVisualizer() {
-  const canvas = $('phonkVisCanvas');
-  const ctx = canvas.getContext('2d');
-  if (visRaf) cancelAnimationFrame(visRaf);
-  const freq = new Uint8Array(128);
-
-  const draw = () => {
-    visRaf = requestAnimationFrame(draw);
-    const w = canvas.width, h = canvas.height;
-    if (visAnalyser) visAnalyser.getByteFrequencyData(freq);
-    let bass = 0;
-    for (let i = 0; i < 10; i++) bass += freq[i] || 0;
-    const pulse = 1 + (bass / 2550) * 0.055;
-
-    ctx.fillStyle = '#050505';
-    ctx.fillRect(0, 0, w, h);
-    if (visBgImg.complete && visBgImg.naturalWidth > 0) {
-      ctx.save();
-      ctx.translate(w / 2, h / 2);
-      ctx.scale(pulse, pulse);
-      ctx.drawImage(visBgImg, -w / 2, -h / 2, w, h);
-      ctx.restore();
-    }
-
-    const grad = ctx.createLinearGradient(0, h * 0.45, 0, h);
-    grad.addColorStop(0, 'rgba(5,5,5,0.15)');
-    grad.addColorStop(1, 'rgba(5,5,5,0.88)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.fillStyle = '#F5C400';
-    ctx.font = 'bold 28px monospace';
-    ctx.fillText(currentPhonkTrack?.title || 'TEXMEX-MD // AI PHONK STUDIO', 56, 72);
-
-    const bars = 64;
-    const bw = (w - 112) / bars;
-    for (let i = 0; i < bars; i++) {
-      const val = (freq[i] || 0) / 255;
-      const bh = Math.max(6, val * 220);
-      ctx.fillStyle = i % 2 === 0 ? '#F5C400' : '#ffe06a';
-      ctx.fillRect(56 + i * bw, h - 58 - bh, bw - 4, bh);
-    }
-  };
-  draw();
-}
-
-$('phonkEnhanceBtn').onclick = async () => {
-  toast('AI Producer enhancing prompt & bassline...');
-  try {
-    const r = await fetch('./api/phonk/enhance', {
-      method: 'POST',
-      headers: dashHeaders(),
-      body: JSON.stringify({
-        prompt: $('phonkPromptInput').value.trim(),
-        bpm: Number($('phonkBpmInput').value || 130),
-        genre: $('phonkGenreSelect').value,
-        mood: $('phonkMoodSelect').value,
-        type: $('phonkTypeSelect').value,
-        effect: $('phonkEffectSelect').value,
-        customVocals: $('phonkVocalInput').value.trim()
-      })
-    });
-    const d = await safeJson(r);
-    if (!d.ok) throw new Error(d.error);
-    const bp = d.blueprint;
-    $('phonkPromptInput').value = bp.enhancedPrompt;
-    const box = $('phonkBlueprintBox');
-    box.style.display = 'block';
-    box.innerHTML = `<strong>✨ AI Blueprint Ready:</strong> ${escHtml(bp.title)} · ${bp.bpm} BPM · ${escHtml(bp.genreLabel)} · Hook: "${escHtml(bp.vocalScript)}"`;
-    toast('Prompt enhanced!');
-  } catch (err) {
-    toast(err.message);
-  }
-};
-
-function populatePhonkStage(tr, { mp4Ready = true } = {}) {
-  currentPhonkTrack = tr;
-  const mins = Math.floor(tr.durationSec / 60);
-  const secs = String(Math.round(tr.durationSec % 60)).padStart(2, '0');
-  const toRel = (u) => (u && u.startsWith('/') ? `.${u}` : u);
-
-  $('phonkStageCard').style.display = 'block';
-  $('phonkOutTitle').textContent = `🎵 ${tr.title} (${tr.durationSec}s / 0${mins}:${secs})`;
-  $('phonkOutMeta').textContent = `${tr.album} · ${tr.effectiveBpm || tr.bpm} BPM · ${tr.genreLabel} · ${tr.moodLabel} · ${tr.typeLabel} · ${tr.effectLabel}`;
-  $('phonkOutDetails').innerHTML = `<strong>🎙️ Vocal / Synth Engine:</strong> ${escHtml(tr.vocalModeUsed)}`;
-
-  $('dlPhonkMp3Link').href = toRel(tr.urls.mp3Download);
-  $('dlPhonkMp3Link').download = `${tr.slug}.mp3`;
-  $('dlPhonkThemeLink').href = toRel(tr.urls.themeDownload);
-  $('dlPhonkThemeLink').download = `${tr.slug}-anime-theme.jpg`;
-
-  if (mp4Ready && tr.urls.mp4Download) {
-    $('dlPhonkMp4Link').href = toRel(tr.urls.mp4Download);
-    $('dlPhonkMp4Link').download = `${tr.slug}-visualizer.mp4`;
-    $('dlPhonkMp4Link').textContent = '🎬 Download MP4';
-    $('visModeVideoBtn').disabled = false;
-    $('phonkVideoEl').src = toRel(tr.urls.mp4Stream);
-  } else {
-    $('dlPhonkMp4Link').textContent = '⏳ Encoding MP4...';
-    $('visModeVideoBtn').disabled = true;
-  }
-
-  const aud = $('phonkAudioEl');
-  if (aud.dataset.trackId !== tr.trackId) {
-    aud.dataset.trackId = tr.trackId;
-    visBgImg.src = `${toRel(tr.urls.themeImage)}?t=${Date.now()}`;
-    aud.src = toRel(tr.urls.mp3Stream);
-    aud.load();
-    switchVisMode('canvas');
-    startLiveCanvasVisualizer();
-    if (visCtx && visCtx.state === 'suspended') visCtx.resume().catch(() => {});
-    aud.play().catch(() => {});
-  }
-}
-
-async function runPhonkStudio(pushToStatus = false) {
-  ensureVisAnalyser();
-  const prog = $('phonkProgressLine');
-  prog.style.display = 'block';
-  const reqDur = Number($('phonkDurationSelect').value || 165);
-  const vocalMode = $('phonkVocalModeSelect').value || 'auto_aligned';
-  prog.textContent = `⏳ [5%] Booting AI Phonk Studio (${reqDur}s+ 8-act master)...`;
-  $('phonkGenerateBtn').disabled = true;
-  $('phonkGenPushBtn').disabled = true;
-
-  try {
-    const r = await fetch('./api/phonk/generate', {
-      method: 'POST',
-      headers: dashHeaders(),
-      body: JSON.stringify({
-        asyncJob: true,
-        slotId: selectedSlotId,
-        prompt: $('phonkPromptInput').value.trim(),
-        bpm: Number($('phonkBpmInput').value || 130),
-        genre: $('phonkGenreSelect').value,
-        mood: $('phonkMoodSelect').value,
-        type: $('phonkTypeSelect').value,
-        effect: $('phonkEffectSelect').value,
-        durationSec: reqDur,
-        vocalMode,
-        includeVocals: vocalMode !== 'cd_no_batidao',
-        customVocals: $('phonkVocalInput').value.trim(),
-        pushToStatus
-      })
-    });
-    const startData = await safeJson(r);
-    if (!startData.ok) throw new Error(startData.error || 'Generation failed');
-
-    let earlyPlayed = false;
-    for (let poll = 0; poll < 160; poll++) {
-      await new Promise((res) => setTimeout(res, 1250));
-      const jr = await fetch(`./api/phonk/job/${encodeURIComponent(startData.jobId)}`, { headers: dashHeaders() });
-      const jd = await safeJson(jr);
-      if (!jd.ok || jd.status === 'error') throw new Error(jd.error || 'Phonk job failed');
-
-      prog.textContent = `⏳ [${jd.percent || 25}%] ${jd.phase || 'Synthesizing...'}`;
-      if (jd.mp3Ready && jd.partialTrack && !earlyPlayed) {
-        earlyPlayed = true;
-        populatePhonkStage(jd.partialTrack, { mp4Ready: false });
-        toast(`🎵 Playing ${jd.partialTrack.durationSec}s song while MP4 finalizes!`);
-      }
-      if (jd.status === 'done' && jd.track) {
-        populatePhonkStage(jd.track, { mp4Ready: true });
-        prog.textContent = `✅ Ready: "${jd.track.title}" (${jd.track.durationSec}s · ${jd.track.effectiveBpm} BPM)${jd.pushedToStatus ? ' · Pushed to Status!' : ''}`;
-        toast(`Full MP3 + MP4 Visualizer ready!`);
-        return;
-      }
-    }
-  } catch (err) {
-    prog.textContent = `⚠️ ${err.message}`;
-    toast(err.message);
-  } finally {
-    $('phonkGenerateBtn').disabled = false;
-    $('phonkGenPushBtn').disabled = false;
-  }
-}
-
-$('phonkGenerateBtn').onclick = () => runPhonkStudio(false);
-$('phonkGenPushBtn').onclick = () => runPhonkStudio(true);
-$('exportConsistentBothBtn').onclick = () => {
-  if (!currentPhonkTrack) return;
-  $('dlPhonkMp3Link').click();
-  setTimeout(() => $('dlPhonkMp4Link').click(), 650);
-};
-
-// =========================================================
 // 7. NEURAL VOICE & AI ORACLE
 // =========================================================
 async function runTts(pushToStatus = false) {
@@ -1766,48 +1435,203 @@ $('runOracleBtn').onclick = async () => {
 // =========================================================
 // 8. COMMAND EXPLORER, LOG STREAM & STATUS REFRESH
 // =========================================================
-async function loadCommands() {
+// ── INTERLINKED COMMAND EXPLORER ───────────────────────────────────────────
+// Every command knows its neighbours, so you can walk the graph instead of
+// scrolling a flat list.
+
+const CATEGORY_META = {
+  core:     { label:'Core & Telemetry', icon:'⚡' },
+  download: { label:'Downloader Hub',   icon:'📥' },
+  group:    { label:'Group Controller', icon:'🛡️' },
+  status:   { label:'Push To Status',   icon:'📡' },
+  media:    { label:'Stickers & Media', icon:'🎨' },
+  tools:    { label:'Cyber Utilities',  icon:'🧰' },
+  ai:       { label:'AI & Anime',       icon:'🤖' },
+  mind:     { label:'Mind & Spirit',    icon:'🧠' },
+  voice:    { label:'AI Voice & TTS',   icon:'🎙️' },
+  owner:    { label:'Owner Matrix',     icon:'👑' }
+};
+
+// Curated links between commands. Anything not listed still gets
+// automatic sibling links from its own category.
+const MANUAL_LINKS = {
+  // settings cluster
+  settings:   ['theme','setprefix','menu','freezelist','speedtest'],
+  theme:      ['settings','menu','music'],
+  speedtest:  ['ping','settings','menu'],
+  music:      ['ytmp3','tts','settings','theme'],
+  tostatusvideo:['pushstatus','statusaudience','pushvoice','tickpush'],
+  // freeze cluster
+  selffreeze: ['userfreeze','freezelist','unfreeze','settings'],
+  userfreeze: ['selffreeze','freezelist','unfreeze','settings'],
+  freezelist: ['selffreeze','userfreeze','unfreeze'],
+  unfreeze:   ['selffreeze','userfreeze','freezelist'],
+  // downloader cluster
+  ytmp3:      ['ytmp4','music','tts','voiceai'],
+  ytmp4:      ['ytmp3','music','tts'],
+  // status cluster
+  pushstatus: ['tostatusvideo','statusaudience','autostatuspush','tickpush'],
+  // core
+  ping:       ['menu','speedtest','settings'],
+  menu:       ['settings','theme','ping']
+};
+
+// reuses `allCommands` declared above
+let cmdIndex = new Map();
+let activeCat = 'all';
+
+function buildCmdIndex(){
+  cmdIndex = new Map(allCommands.map(c => [String(c.name).toLowerCase(), c]));
+}
+
+/** Resolve related commands: curated links first, then category siblings. */
+function relatedTo(cmd, limit = 6){
+  const self = String(cmd.name).toLowerCase();
+  const out = [];
+  const seen = new Set([self]);
+
+  const push = (name) => {
+    const k = String(name).toLowerCase();
+    if (seen.has(k)) return;
+    const hit = cmdIndex.get(k);
+    if (hit) { seen.add(k); out.push(hit); }
+  };
+
+  (MANUAL_LINKS[self] || []).forEach(push);
+  // fill from the same category
+  if (out.length < limit) {
+    allCommands
+      .filter(c => c.category === cmd.category)
+      .forEach(c => { if (out.length < limit) push(c.name); });
+  }
+  return out.slice(0, limit);
+}
+
+function renderRail(){
+  const cats = [...new Set(allCommands.map(c => c.category))].sort();
+  const total = allCommands.length;
+  $('cmdRail').innerHTML =
+    `<button data-cat="all" class="${activeCat==='all'?'active':''}">All ${total}</button>` +
+    cats.map(c => {
+      const n = allCommands.filter(x => x.category === c).length;
+      const meta = CATEGORY_META[c] || { label:c, icon:'▸' };
+      return `<button data-cat="${escHtml(c)}" class="${activeCat===c?'active':''}">${meta.icon} ${escHtml(meta.label)} ${n}</button>`;
+    }).join('');
+}
+
+function renderCommands(){
+  const q = $('cmdSearchInput').value.trim().toLowerCase();
+  const filtered = allCommands.filter(c => {
+    const mCat = activeCat === 'all' || c.category === activeCat;
+    const mQ = !q
+      || String(c.name).toLowerCase().includes(q)
+      || (c.desc||'').toLowerCase().includes(q)
+      || (c.aliases||[]).some(a => String(a).toLowerCase().includes(q));
+    return mCat && mQ;
+  });
+
+  renderRail();
+
+  if (!filtered.length){
+    $('cmdGrid').innerHTML = `<div style="grid-column:1/-1;padding:26px;text-align:center;color:var(--dim);font-family:var(--mono);font-size:.78rem;">No command matches “${escHtml(q)}”</div>`;
+    return;
+  }
+
+  $('cmdGrid').innerHTML = filtered.slice(0, 120).map(c => {
+    const rel = relatedTo(c, 3);
+    const links = rel.length
+      ? `<div class="cmd-links">${rel.map(r=>`<span data-jump="${escHtml(r.name)}">⟶ .${escHtml(r.name)}</span>`).join('')}</div>`
+      : '';
+    return `
+      <div class="cmd-card" data-cmd=".${escHtml(c.name)}" tabindex="0">
+        <div class="cmd-name">⚡ .${escHtml(c.name)}</div>
+        <div class="cmd-desc">${escHtml(c.desc || '')}</div>
+        ${links}
+      </div>`;
+  }).join('');
+}
+
+function showCmdDetail(name){
+  const cmd = cmdIndex.get(String(name).toLowerCase());
+  if (!cmd) return;
+  const rel = relatedTo(cmd, 8);
+  const meta = CATEGORY_META[cmd.category] || { label: cmd.category, icon:'▸' };
+  const aliases = (cmd.aliases || []).filter(Boolean);
+
+  $('cmdDetail').hidden = false;
+  $('cmdDetail').innerHTML = `
+    <h4>${meta.icon} .${escHtml(cmd.name)}</h4>
+    <div class="kv">
+      <b>What it does</b><span>${escHtml(cmd.desc || '—')}</span>
+      <b>Category</b><span>${escHtml(meta.label)}</span>
+      <b>Usage</b><span>${escHtml(cmd.usage || '.' + cmd.name)}</span>
+      ${aliases.length ? `<b>Aliases</b><span>${aliases.map(a=>'.'+escHtml(a)).join(' · ')}</span>` : ''}
+    </div>
+    ${rel.length ? `<div style="font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;">Jump to a related command</div>
+    <div class="rel">${rel.map(r=>`<button data-jump="${escHtml(r.name)}">.${escHtml(r.name)}</button>`).join('')}</div>` : ''}
+  `;
+  $('cmdDetail').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+async function loadCommands(){
   try {
     const r = await fetch('./api/plugins');
     const d = await safeJson(r);
     if (!d.ok) return;
-    allCommands = d.commands || [];
+    // /api/plugins groups by category — flatten to a single list
+    allCommands = Array.isArray(d.commands)
+      ? d.commands
+      : (d.categories || []).flatMap(g =>
+          (g.commands || []).map(c => ({ ...c, category: c.category || g.category }))
+        );
+    window.allCommands = allCommands;
+    buildCmdIndex();
     $('cmdTotalCount').textContent = d.totalCommands || allCommands.length;
-    $('statCoreSub').textContent = `E.164 prefixes · ${d.totalCommands || allCommands.length} cmds`;
-
-    const cats = [...new Set(allCommands.map(c => c.category))].sort();
-    $('cmdCatSelect').innerHTML = `<option value="all">All Categories (${allCommands.length})</option>` +
-      cats.map(c => `<option value="${escHtml(c)}">${escHtml(c.toUpperCase())}</option>`).join('');
+    const statEl = $('statCoreSub');
+    if (statEl) statEl.textContent = `E.164 prefixes · ${d.totalCommands || allCommands.length} cmds`;
     renderCommands();
   } catch {}
 }
 
-function renderCommands() {
-  const q = $('cmdSearchInput').value.trim().toLowerCase();
-  const cat = $('cmdCatSelect').value;
-  const filtered = allCommands.filter(c => {
-    const mCat = cat === 'all' || c.category === cat;
-    const mQ = !q || c.name.includes(q) || (c.desc || '').toLowerCase().includes(q) || (c.aliases || []).some(a => a.includes(q));
-    return mCat && mQ;
-  });
+// category rail
+$('cmdRail').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-cat]');
+  if (!btn) return;
+  activeCat = btn.dataset.cat;
+  renderCommands();
+});
 
-  $('cmdGrid').innerHTML = filtered.slice(0, 90).map(c => `
-    <div class="cmd-card" data-cmd=".${escHtml(c.name)}">
-      <div style="display:flex;justify-content:space-between;gap:6px;">
-        <span class="cname">.${escHtml(c.name)}</span>
-        <span class="chip">${escHtml(c.category)}</span>
-      </div>
-      <div class="cdesc">${escHtml(c.desc || '')}</div>
-    </div>
-  `).join('');
-}
+// search
 $('cmdSearchInput').addEventListener('input', renderCommands);
-$('cmdCatSelect').addEventListener('change', renderCommands);
+
+// card click: copy, unless the user clicked a related-command chip
 $('cmdGrid').addEventListener('click', (e) => {
+  const jump = e.target.closest('[data-jump]');
+  if (jump) {
+    e.stopPropagation();
+    const name = jump.dataset.jump;
+    activeCat = 'all';
+    $('cmdSearchInput').value = name;
+    renderCommands();
+    showCmdDetail(name);
+    return;
+  }
   const card = e.target.closest('.cmd-card');
   if (!card) return;
   navigator.clipboard?.writeText(card.dataset.cmd).catch(() => {});
   toast(`Copied ${card.dataset.cmd}`);
+  showCmdDetail(card.dataset.cmd.replace(/^\./,''));
+});
+
+// related buttons inside the detail panel
+$('cmdDetail').addEventListener('click', (e) => {
+  const jump = e.target.closest('[data-jump]');
+  if (!jump) return;
+  const name = jump.dataset.jump;
+  $('cmdSearchInput').value = name;
+  activeCat = 'all';
+  renderCommands();
+  showCmdDetail(name);
 });
 
 function renderServices() {

@@ -52,7 +52,8 @@ async function runSelfTests() {
     'tts', 'voice', 'bibleaudio', 'prayeraudio', 'motivateaudio', 'pushvoice', 'setvoice', 'autovoice',
     'pushstatus', 'tostatus', 'pushbible', 'pushprayer', 'pushmotivate', 'pushpsych', 'pushquote', 'autostatuspush',
     'bio', 'web', 'ports', 'setbio', 'autobio', 'tunnel',
-    'selffreeze', 'userfreeze', 'unfreeze', 'freezelist'
+    'selffreeze', 'userfreeze', 'unfreeze', 'freezelist',
+    'settings', 'theme', 'tostatusvideo', 'speedtest', 'music'
   ]) {
     assert.ok(findCommand(requiredCmd), `${requiredCmd} command must exist`);
   }
@@ -154,8 +155,8 @@ async function runSelfTests() {
     assert.equal(health.ok, true);
     assert.equal(health.bot, 'TEXMEX-MD');
     assert.equal(health.owner, 'TEXMEX-MD');
-    assert.equal(health.developer, 'Developed by TEXMEX with ❤️ · https://temex-md.onrender.com/');
-    assert.equal(health.links.websiteUrl, 'https://temex-md.onrender.com/');
+    assert.equal(health.developer, 'Developed by TEXMEX with ❤️ · https://github.com/texmexlite-67/TEMEX-MD');
+    assert.equal(health.links.websiteUrl.replace(/\/+$/, ''), 'https://github.com/texmexlite-67/TEMEX-MD');
     assert.equal(health.repository, 'https://github.com/texmexlite-67/TEMEX-MD.git');
 
     const statusRes = await fetch(`http://127.0.0.1:${port}/api/status`);
@@ -191,13 +192,23 @@ async function runSelfTests() {
     assert.ok(html.includes('NEXUS COMM'), 'Dashboard HTML must render NEXUS COMM UI');
     assert.ok(html.includes('sec-servers'), 'Dashboard HTML must render Multi-Server Cluster Grid');
     assert.ok(html.includes('sec-tickpush'), 'Dashboard HTML must render Tick-Box Push Center');
-    assert.ok(html.includes('bh-phonk'), 'Dashboard HTML must render AI Phonk Studio UI');
-    assert.ok(html.includes('phonkTypeSelect'), 'Studio HTML must include Production Type selector');
-    assert.ok(html.includes('phonkEffectSelect'), 'Studio HTML must include Master Effects selector');
-    assert.ok(html.includes('phonkDurationSelect'), 'Studio HTML must include 160s+ Duration selector');
-    assert.ok(html.includes('phonkVocalModeSelect'), 'Studio HTML must include Smart Vocal Alignment / No Batidao selector');
     assert.ok(html.includes('toggleSelfFreezeBtn'), 'Web Vault must include Single-Grey-Tick Self Freeze toggle');
-    console.log('✅ [6/7] NEXUS COMM Multi-Server Pairing Hub, Tick-Box Push Catalog & 160s+ AI Phonk Studio verified');
+
+    // Phonk Studio must be fully removed from the UI
+    assert.ok(!/phonk/i.test(html), 'Dashboard must NOT contain any Phonk Studio remnants');
+    assert.ok(!html.includes('sec-phonk'), 'Dashboard must NOT contain the Phonk section');
+
+    // Nothi-style design system + interlinked command explorer must be present
+    assert.ok(html.includes('NOTHI LABS DESIGN SYSTEM'), 'Dashboard must use the Nothi Labs design tokens');
+    assert.ok(html.includes('--acc:#E9DFC9'), 'Dashboard must use the cream accent (#E9DFC9)');
+    assert.ok(html.includes('cmdRail'), 'Command explorer must include the category rail');
+    assert.ok(html.includes('cmdDetail'), 'Command explorer must include the interlinked detail panel');
+    assert.ok(html.includes('relatedTo'), 'Command explorer must compute interlinked related commands');
+
+    // Render must no longer be offered as a hosting target
+    assert.ok(!html.includes('render.yaml'), 'Dashboard must not advertise render.yaml');
+
+    console.log('✅ [6/7] NEXUS COMM, Tick-Box Push, Nothi design system & interlinked command explorer verified');
   } finally {
     srv.close();
   }

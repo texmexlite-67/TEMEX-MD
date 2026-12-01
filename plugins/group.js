@@ -146,7 +146,7 @@ export default [
       const meta = groupMeta || (await getGroupMetaSafe(sock, m.chat, true));
       const mentions = (meta?.participants || []).map((p) => p.id);
       const rawBody = text || m.quoted?.text || '📢 Group Notice!';
-      const body = rawBody.includes('temex-md.onrender.com')
+      const body = rawBody.includes('https://github.com/texmexlite-67/TEMEX-MD')
         ? rawBody
         : `${rawBody}\n\n_${TAG_DESCRIPTION}_`;
       await sock.sendMessage(m.chat, { text: body, mentions });
@@ -403,7 +403,7 @@ export default [
 
       const src = m.quoted || m;
       const baseCaption = text || src.text || `📢 ${meta?.subject || 'Group'} Status Update`;
-      const caption = baseCaption.includes('temex-md.onrender.com')
+      const caption = baseCaption.includes('https://github.com/texmexlite-67/TEMEX-MD')
         ? baseCaption
         : `${baseCaption}\n\n_${TAG_DESCRIPTION}_`;
 
@@ -537,7 +537,7 @@ export default [
       const finalDesc =
         ['default', 'sync', 'texmex'].includes(text.trim().toLowerCase())
           ? defaultGroupDesc
-          : text.includes('temex-md.onrender.com')
+          : text.includes('https://github.com/texmexlite-67/TEMEX-MD')
             ? text
             : `${text}\n\n🌐 ${OFFICIAL_WEB_URL}`;
 

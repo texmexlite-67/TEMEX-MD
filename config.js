@@ -88,7 +88,7 @@ export const config = {
   repoWebUrl,
   links,
   autoSetBio: parseBool(process.env.AUTO_SET_BIO, true),
-  developerTag: 'Developed by TEXMEX with ❤️ · https://temex-md.onrender.com/',
+  developerTag: 'Developed by TEXMEX with ❤️ · https://github.com/texmexlite-67/TEMEX-MD',
   timeZone: process.env.TZ || 'Africa/Nairobi'
 };
 

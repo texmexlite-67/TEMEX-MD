@@ -499,7 +499,7 @@ export default [
       await sock.sendMessage(dmTarget, {
         text:
           `🔐 *${config.botName} PORTABLE SESSION_ID*\n\n` +
-          `Copy the *TEXMEX-MD~...* string above into your *SESSION_ID* environment variable on Heroku, Render, Koyeb, Railway, Docker, or Panel.\n` +
+          `Copy the *TEXMEX-MD~...* string above into your *SESSION_ID* environment variable on Heroku, Koyeb, Railway, Docker, or Panel.\n` +
           `⚠️ *Never share this string publicly!*`
       });
       if (m.isGroup) {
