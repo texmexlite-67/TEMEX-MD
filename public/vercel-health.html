@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEXMEX-MD · Dashboard Host</title>
+<style>
+  :root{--bg:#0C0C0B;--fg:#EDE8DE;--acc:#E9DFC9;--muted:#9B968C;--dim:#66625B;
+        --ok:#8FD3A8;--line:rgba(237,230,214,.085);--line3:rgba(237,230,214,.3)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:32px;
+       background:var(--bg);color:var(--fg);
+       font-family:Inter,-apple-system,'Segoe UI',sans-serif;
+       background-image:radial-gradient(rgba(237,230,214,.16) 1px,transparent 1px);
+       background-size:22px 22px}
+  .card{max-width:660px;width:100%;border:1px solid var(--line);border-radius:8px;
+        background:rgba(24,23,21,.55);padding:34px 32px;backdrop-filter:blur(14px)}
+  .kick{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:.68rem;letter-spacing:.24em;
+        text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+  h1{margin:0 0 14px;font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.03em;font-weight:600}
+  p{color:var(--muted);line-height:1.65;font-size:.9rem;margin:0 0 16px}
+  code{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:.82em;
+       background:rgba(0,0,0,.4);padding:2px 7px;border-radius:4px;color:var(--acc)}
+  ol{color:var(--muted);line-height:1.9;font-size:.88rem;padding-left:20px;margin:0 0 18px}
+  .btn{display:inline-block;margin-top:6px;padding:11px 20px;border-radius:999px;
+       background:var(--acc);color:#12110F;text-decoration:none;font-weight:600;
+       font-family:ui-monospace,monospace;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase}
+  .btn:hover{background:#F4ECDB}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);
+       box-shadow:0 0 0 3px rgba(143,211,168,.14);margin-right:7px;vertical-align:middle}
+  .note{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);
+        font-size:.76rem;color:var(--dim);line-height:1.6}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="kick">⚡ TEXMEX-MD // Dashboard Host</div>
+  <h1>This page is the hosted front end.</h1>
+  <p>
+    <span class="dot"></span>
+    The dashboard you just opened is running on Vercel, but the bot itself runs on
+    <strong>your</strong> server. Point this page at it and every control works normally:
+  </p>
+  <ol>
+    <li>Open your dashboard with your bot's address appended:
+        <br><code>/?api=https://your-bot-host</code></li>
+    <li>The page remembers it for later and shows a green <em>Connected</em> banner.</li>
+    <li>Pairing, freeze, push, logs and settings all drive your real bot.</li>
+  </ol>
+  <a class="btn" href="/">Open Dashboard</a>
+  <div class="note">
+    Running the bot locally? Its own dashboard at <code>http://localhost:20241</code>
+    talks to itself automatically — no <code>?api=</code> needed.
+  </div>
+</main>
+<script>
+  // If someone lands here with ?api=..., forward them straight to the dashboard
+  // with the parameter preserved.
+  try {
+    const api = new URLSearchParams(location.search).get('api');
+    if (api) {
+      try { localStorage.setItem('texmex_api_base', api); } catch {}
+      location.replace('/?api=' + encodeURIComponent(api));
+    }
+  } catch {}
+</script>
+</body>
+</html>

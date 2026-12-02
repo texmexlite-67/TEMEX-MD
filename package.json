@@ -1,7 +1,7 @@
 {
   "name": "texmex-md",
   "version": "2.0.0",
-  "description": "TEXMEX-MD — Universal Multi-Device WhatsApp Bot built for all deployment platforms (Heroku, Koyeb, Railway, Docker, Pterodactyl/Panels, VPS, Termux)",
+  "description": "TEXMEX-MD \u2014 Universal Multi-Device WhatsApp Bot built for all deployment platforms (Heroku, Koyeb, Railway, Docker, Pterodactyl/Panels, VPS, Termux)",
   "main": "index.js",
   "type": "module",
   "engines": {
@@ -15,7 +15,9 @@
     "pm2:logs": "pm2 logs texmex-md",
     "test": "node scripts/self-test.js && node scripts/freeze-test.js",
     "doctor": "node scripts/env-doctor.js",
-    "resume": "bash scripts/dev-resume.sh"
+    "resume": "bash scripts/dev-resume.sh",
+    "deploy": "bash scripts/deploy-vercel.sh --prod",
+    "deploy:preview": "bash scripts/deploy-vercel.sh"
   },
   "keywords": [
     "whatsapp-bot",
@@ -29,7 +31,7 @@
     "pterodactyl",
     "termux"
   ],
-  "author": "TEXMEX-MD (Developed by TEXMEX with ❤️ · https://github.com/texmexlite-67/TEMEX-MD)",
+  "author": "TEXMEX-MD (Developed by TEXMEX with \u2764\ufe0f \u00b7 https://github.com/texmexlite-67/TEMEX-MD)",
   "homepage": "https://github.com/texmexlite-67/TEMEX-MD",
   "repository": {
     "type": "git",

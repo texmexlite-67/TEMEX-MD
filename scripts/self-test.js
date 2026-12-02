@@ -53,7 +53,8 @@ async function runSelfTests() {
     'pushstatus', 'tostatus', 'pushbible', 'pushprayer', 'pushmotivate', 'pushpsych', 'pushquote', 'autostatuspush',
     'bio', 'web', 'ports', 'setbio', 'autobio', 'tunnel',
     'selffreeze', 'userfreeze', 'unfreeze', 'freezelist',
-    'settings', 'theme', 'tostatusvideo', 'speedtest', 'music', 'hypertext'
+    'settings', 'theme', 'tostatusvideo', 'speedtest', 'music', 'hypertext',
+    'bundles', 'buy', 'airtime', 'wifi', 'myorders', 'networks'
   ]) {
     assert.ok(findCommand(requiredCmd), `${requiredCmd} command must exist`);
   }
@@ -156,8 +157,13 @@ async function runSelfTests() {
     assert.equal(health.bot, 'TEXMEX-MD');
     assert.equal(health.owner, 'TEXMEX-MD');
     assert.equal(health.developer, 'Developed by TEXMEX with ❤️ · https://github.com/texmexlite-67/TEMEX-MD');
-    assert.equal(health.links.websiteUrl.replace(/\/+$/, ''), 'https://github.com/texmexlite-67/TEMEX-MD');
+    // The public dashboard now lives on Vercel; the repo is tracked separately.
+    assert.equal(health.links.websiteUrl.replace(/\/+$/, ''), 'https://texmex-md.vercel.app');
     assert.equal(health.repository, 'https://github.com/texmexlite-67/TEMEX-MD.git');
+    // The bio must not leak the internal port.
+    for (const tier of health.links.bioTiers || [health.links.defaultBio]) {
+      assert.ok(!/Port\s*\d+|:\d{4,5}\b/.test(tier), 'Bio tiers must not contain a port number');
+    }
 
     const statusRes = await fetch(`http://127.0.0.1:${port}/api/status`);
     const statusJson = await statusRes.json();
@@ -421,6 +427,50 @@ async function runSelfTests() {
     assert.ok(await textfx.isAvailable(), 'Text FX needs ffmpeg available to render');
 
     console.log('✅ [8/8] SnapTube download engine, chat theme scopes & animated text FX verified');
+
+    // ── 9. Data & airtime purchase layer ───────────────────────────────────
+    const B = await import('../lib/bundles.js');
+
+    assert.equal(B.CARRIER_KEYS.length, 4, 'Bundle catalog must cover 4 carriers');
+    assert.ok(B.BUNDLES.length >= 35, 'Bundle catalog must ship at least 35 plans');
+
+    // every carrier must have usable USSD builders
+    for (const k of B.CARRIER_KEYS) {
+      const c = B.CARRIERS[k];
+      assert.ok(typeof c.ussdData === 'function', `${k} must build a data USSD`);
+      assert.ok(typeof c.ussdMenu === 'function' || typeof c.ussdMenu === 'string',
+        `${k} must expose a menu code`);
+      assert.ok(bundlesForSafe(k).length > 0, `${k} must have bundles`);
+    }
+    function bundlesForSafe(k) { return B.bundlesFor(k); }
+
+    // USSD strings must be dialable
+    assert.match(B.CARRIERS.safaricom.ussdData(1000), /^\*544\*1000#$/, 'Safaricom USSD shape');
+    assert.match(B.CARRIERS.mtn.ussdData(5000), /^\*150\*1\*1\*5000#$/, 'MTN USSD shape');
+
+    // lookup + quote
+    const b1000 = B.findBundle('saf-m1000');
+    assert.ok(b1000, 'findBundle must resolve a known code');
+    const q = B.quote(b1000);
+    assert.equal(q.total, 1000, 'Quote total must equal bundle price when no fee');
+    assert.equal(q.total, B.quote(b1000, 15).total - 15, 'Fee must add to the total');
+
+    // carrier detection must not confuse 073x/011x with Safaricom's generic 07
+    assert.equal(B.guessCarrier('0712345678')?.key, 'safaricom', '0712 → Safaricom');
+    assert.equal(B.guessCarrier('0733123456')?.key, 'airtel', '0733 → Airtel');
+    assert.equal(B.guessCarrier('0110123456')?.key, 'telkom', '0110 → Telkom');
+
+    // orders start pending and settlement must never fabricate a payment
+    const order = B.createOrder({
+      bundle: b1000, phone: '254712345678', user: 'u', chat: 'c'
+    });
+    assert.match(order.ref, /^TX-\d+$/, 'Order ref must be a TX- reference');
+    assert.equal(order.status, 'pending', 'New orders must start pending');
+    const settled = await B.settleOrder(order);
+    assert.equal(settled.settled, false,
+      'Without a configured provider, settlement must NOT report success');
+
+    console.log('✅ [9/9] Data & airtime purchase catalog, USSD builder & order lifecycle verified');
 
   }
 

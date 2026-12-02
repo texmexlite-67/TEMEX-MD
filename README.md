@@ -9,8 +9,8 @@
 <a href="https://github.com/texmexlite-67/TEMEX-MD">
   <img src="https://img.shields.io/badge/VERSION-2.0.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
 </a>
-<img src="https://img.shields.io/badge/COMMANDS-178-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
-<img src="https://img.shields.io/badge/ALIASES-372-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
+<img src="https://img.shields.io/badge/COMMANDS-184-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
+<img src="https://img.shields.io/badge/ALIASES-400-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
 <img src="https://img.shields.io/badge/NODE-%E2%89%A520-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="node" />
 
 <br><br>
@@ -45,7 +45,7 @@
 ---
 
 > ⚡ **TEXMEX-MD** — a self-hosted, environment-adaptive Multi-Device WhatsApp engine.
-> **178 commands** across **12 modules**, a Nothi-style web control room, and a
+> **184 commands** across **12 modules**, a Nothi-style web control room, and a
 > single-grey-tick DM freeze shield. Deploy anywhere you control the box.
 
 
@@ -186,7 +186,7 @@ links to its relatives, so you can walk the graph instead of reading a list.
 | **Status** | tostatusvideo, pushstatus, statusaudience, autostatuspush | `.tostatusvideo` |
 | **Group** | antilink, antispam, kick, add, tag, pin, welcome | `.gsettings` |
 | **Media** | sticker, emoji, viewonce | `.sticker` |
-| **Tools** | speedtest, hypertext, math, qr, bio, tunnel | `.hypertext` |
+| **Tools** | speedtest, bundles, buy, airtime, wifi, hypertext, math, qr | `.bundles` |
 | **AI** | ai, imagine, animeai, chatbot | `.ai` |
 | **Mind & Spirit** | bible, prayer, motivate, psychology | `.bible` |
 | **Voice** | tts, voice, bibleaudio | `.voice` |
@@ -274,6 +274,102 @@ all   →  every chat (owner only)
 
 ---
 
+
+## 📶 Data & Airtime Purchasing
+
+Browse and buy mobile data, airtime and home Wi-Fi across **Safaricom, Airtel,
+Telkom and MTN** — 40 plans with live 2026 retail pricing.
+
+```
+.bundles                   # all four carriers
+.bundles safaricom         # one carrier, numbered
+.bundles airtel 2gb        # search by size
+.bundles best              # cheapest per GB
+
+.buy 3                     # buy #3 from what you just browsed
+.buy saf-m1000             # or buy by code
+.buy confirm               # turn the quote into an order
+
+.airtime 100               # airtime, carrier auto-detected
+.airtime 5000 mtn          # explicit carrier
+.wifi                      # home fibre / router plans
+.myorders                  # your order history
+.networks                  # USSD menus per carrier
+```
+
+<h3>How a purchase actually completes</h3>
+
+<table>
+<tr><td width="50%" valign="top">
+
+**What the bot does**
+
+1. Prices the bundle and shows cost-per-GB
+2. Detects your carrier from your number
+   (`0712`→Safaricom, `0733`→Airtel, `0110`→Telkom)
+3. Generates the exact USSD, e.g. `*544*1000#`
+4. Gives you a **tap-to-dial** `tel:` link
+5. Records the order as `pending`
+
+</td><td width="50%" valign="top">
+
+**What it deliberately does not do**
+
+A bot has no SIM, so it cannot dial USSD — that is a
+handset operation. It also will not report a payment
+it did not verify.
+
+To auto-settle, plug a provider into
+`settleOrder()` in `lib/bundles.js`:
+
+```bash
+BUNDLE_PROVIDER=daraja
+BUNDLE_PROVIDER_KEY=...
+```
+
+Until then orders stay `pending` and you finish
+with the USSD. That is honest, not broken.
+
+</td></tr>
+</table>
+
+**Supported USSD menus**
+
+| Carrier | Data | Menu |
+|---|---|---|
+| Safaricom | `*544*<amount>#` | `*544#` |
+| Airtel | `*544*<amount>#` | `*544#` |
+| Telkom | `*544*<amount>#` | `*544#` |
+| MTN (UG) | `*150*1*1*<amount>#` | `*150#` |
+
+> Prices reflect published 2026 retail rates and will drift. Update the `RAW`
+> table at the top of `lib/bundles.js` when a carrier changes its pricing.
+
+---
+
+## 🖥️ Hosted Dashboard (Vercel)
+
+The dashboard can be served two ways: by the bot itself, or hosted on Vercel.
+
+```bash
+npm run deploy            # publishes public/ to Vercel
+```
+
+Then connect the hosted page to your bot **once**:
+
+```
+https://texmex-md.vercel.app/?api=https://your-bot-host
+```
+
+The page saves it to `localStorage` and shows a green **Connected** banner.
+Later visits work without the query string. A red banner means the bot is not
+reachable — it tells you exactly what to fix instead of failing silently.
+
+> The bot's own dashboard at `http://localhost:<port>` needs no configuration —
+> it calls itself on the same origin.
+
+---
+
 ## 🌐 Endpoints
 
 All endpoints are served by the embedded control room. There is **no hosted
@@ -284,7 +380,7 @@ instance** — run it yourself and point your own domain at it.
 | `GET` | `/` | Nothi-style control room |
 | `GET` | `/health` | Liveness probe for your host |
 | `GET` | `/api/status` | Full engine + cluster state |
-| `GET` | `/api/plugins` | 178 commands, grouped by category |
+| `GET` | `/api/plugins` | 184 commands, grouped by category |
 | `GET` | `/api/freeze` | Current freeze state |
 | `POST` | `/api/freeze/self` | Toggle self-freeze |
 | `POST` | `/api/freeze/user` | Freeze one number |

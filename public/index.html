@@ -64,6 +64,14 @@ a{color:inherit;text-decoration:none}
 .dot.warn{background:var(--yellow);box-shadow:0 0 10px var(--yellow)}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.5}}
 
+/* ── API CONNECTION BANNER ──────────────────────────────────────────────── */
+.api-banner{position:sticky;top:0;z-index:40;display:flex;gap:10px;align-items:center;justify-content:center;
+  flex-wrap:wrap;padding:9px 16px;font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;
+  background:rgba(224,139,122,.12);border-bottom:1px solid rgba(224,139,122,.3);color:#F0C4B8}
+.api-banner.ok{background:rgba(143,211,168,.1);border-bottom-color:rgba(143,211,168,.28);color:var(--ok)}
+.api-banner b{color:var(--white);font-weight:600}
+.api-banner code{font-family:var(--mono);background:rgba(0,0,0,.35);padding:2px 7px;border-radius:4px;color:var(--acc)}
+
 /* ── COMMAND EXPLORER · interlinked ──────────────────────────────────────── */
 .cmd-rail{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .cmd-rail button{appearance:none;font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--muted);cursor:pointer;transition:.4s var(--ease)}
@@ -236,6 +244,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 </style>
 </head>
 <body>
+  <!-- Shows when the dashboard is hosted remotely but cannot reach the bot -->
+  <div id="apiBanner" class="api-banner" hidden></div>
+
   <header class="topbar">
     <div class="wrap">
       <div class="brand">
@@ -624,7 +635,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
     <section class="section-block" id="sec-commands">
       <div class="panel"><div class="inner">
         <div class="section-title">
-          <h3><span id="cmdTotalCount">178</span> commands, <em style="font-style:italic;color:var(--acc)">interlinked</em></h3>
+          <h3><span id="cmdTotalCount">184</span> commands, <em style="font-style:italic;color:var(--acc)">interlinked</em></h3>
           <span class="tag dark">CLICK TO COPY · ⟶ TO JUMP</span>
         </div>
         <p style="color:var(--muted);font-size:.86rem;line-height:1.6;margin:0 0 16px;max-width:70ch;">
@@ -637,7 +648,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 
         <!-- live search -->
         <div class="search-row" style="grid-template-columns:1fr;">
-          <input id="cmdSearchInput" type="search" placeholder="Search 178 commands — try .music, .hypertext, .theme, .settings, .speedtest…">
+          <input id="cmdSearchInput" type="search" placeholder="Search 184 commands — try .bundles, .buy, .airtime, .wifi, .hypertext…">
         </div>
 
         <div class="cmd-grid" id="cmdGrid"></div>
@@ -660,6 +671,54 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
   <div class="toast" id="toastEl"></div>
 
 <script>
+// ── API BASE ────────────────────────────────────────────────────────────────
+// The dashboard can be served two ways:
+//   1. By the bot itself  → same origin, so relative './api/...' just works
+//   2. From Vercel        → the bot lives elsewhere, so it needs a full URL
+//
+// Resolution order:
+//   1. ?api=https://your-bot-host   (per-visit override, great for testing)
+//   2. window.TEXMEX_API_BASE       (set in the Vercel build / a script tag)
+//   3. <meta name="texmex-api-base" content="...">
+//   4. same origin (local dashboard)
+const API_BASE = (() => {
+  const norm = (u) => String(u || '').trim().replace(/\/+$/, '');
+
+  // 1. ?api=... in the URL — also remembered so it survives a reload
+  try {
+    const q = new URLSearchParams(location.search).get('api');
+    if (q) {
+      const clean = norm(q);
+      try { localStorage.setItem('texmex_api_base', clean); } catch {}
+      return clean;
+    }
+  } catch {}
+
+  // 2. explicit global (set in the hosted build)
+  if (typeof window !== 'undefined' && window.TEXMEX_API_BASE) {
+    return norm(window.TEXMEX_API_BASE);
+  }
+
+  // 3. <meta name="texmex-api-base" content="...">
+  const meta = document.querySelector('meta[name="texmex-api-base"]');
+  if (meta?.content) return norm(meta.content);
+
+  // 4. remembered from a previous ?api= visit
+  try {
+    const saved = localStorage.getItem('texmex_api_base');
+    if (saved) return norm(saved);
+  } catch {}
+
+  // 5. same origin — the bot is serving this page
+  return '';
+})();
+
+/** Build a full API URL from a relative path like './api/status'. */
+function apiUrl(path) {
+  const clean = String(path).replace(/^\.?\//, '');
+  return API_BASE ? `${API_BASE}/${clean}` : `./${clean}`;
+}
+
 // 204 Global E.164 Country Dial Codes
 const COUNTRIES = [
   ["Afghanistan","+93","AF","Asia"],["Albania","+355","AL","Europe"],["Algeria","+213","DZ","Africa"],["American Samoa","+1684","AS","Oceania"],["Andorra","+376","AD","Europe"],
@@ -909,7 +968,7 @@ $('serverGrid').addEventListener('click', async (e) => {
 
 async function autoGrabFreeSlot(scrollToPair = true) {
   try {
-    const r = await fetch('./api/servers/grab', { method: 'POST', headers: dashHeaders(), body: '{}' });
+    const r = await fetch(apiUrl('./api/servers/grab'), { method: 'POST', headers: dashHeaders(), body: '{}' });
     const d = await safeJson(r);
     if (!d.ok) throw new Error(d.error || 'Could not grab server slot');
     selectedSlotId = d.slot.slotId;
@@ -936,7 +995,7 @@ $('grabNextFreeBtn').onclick = () => autoGrabFreeSlot(true);
 $('spawnServerBtn').onclick = async () => {
   const custom = prompt('Optional name for the new client server slot (or leave blank):', '') || '';
   try {
-    const r = await fetch('./api/servers/spawn', {
+    const r = await fetch(apiUrl('./api/servers/spawn'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({ label: custom })
@@ -973,7 +1032,7 @@ $('reqPairCodeBtn').onclick = async () => {
   $('qrResultBox').style.display = 'none';
 
   try {
-    const r = await fetch('./api/pair', {
+    const r = await fetch(apiUrl('./api/pair'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({
@@ -1026,7 +1085,7 @@ $('reqQrCodeBtn').onclick = async () => {
   $('pairResultBox').style.display = 'none';
 
   try {
-    const r = await fetch('./api/server/qr', {
+    const r = await fetch(apiUrl('./api/server/qr'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({ slotId: chosenSlot })
@@ -1058,7 +1117,7 @@ $('reqQrCodeBtn').onclick = async () => {
 // =========================================================
 $('saveVaultCfgBtn').onclick = async () => {
   try {
-    const r = await fetch('./api/server/config', {
+    const r = await fetch(apiUrl('./api/server/config'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({
@@ -1080,7 +1139,7 @@ $('saveVaultCfgBtn').onclick = async () => {
 
 $('copySessionIdBtn').onclick = async () => {
   try {
-    const r = await fetch(`./api/session?slotId=${encodeURIComponent(selectedSlotId)}`, { headers: dashHeaders() });
+    const r = await fetch(apiUrl(`./api/session?slotId=${encodeURIComponent(selectedSlotId)}`), { headers: dashHeaders() });
     const d = await safeJson(r);
     if (!d.ok) throw new Error(d.error);
     await navigator.clipboard.writeText(d.sessionId);
@@ -1095,7 +1154,7 @@ $('importSessionBtn').onclick = async () => {
   const sid = $('importSessionInput').value.trim();
   if (!sid) { toast('Paste a TEXMEX-MD~ session string first'); return; }
   try {
-    const r = await fetch('./api/session/import', {
+    const r = await fetch(apiUrl('./api/session/import'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({ slotId: selectedSlotId, sessionId: sid })
@@ -1115,12 +1174,12 @@ $('importSessionBtn').onclick = async () => {
 $('applyDpBioBtn').onclick = async () => {
   try {
     toast(`Syncing Anime DP & Extended Bio on ${selectedSlotId.toUpperCase()}...`);
-    const r1 = await fetch('./api/botdp/apply', {
+    const r1 = await fetch(apiUrl('./api/botdp/apply'), {
       method: 'POST', headers: dashHeaders(), body: JSON.stringify({ slotId: selectedSlotId })
     });
     const d1 = await safeJson(r1);
     if (!d1.ok) throw new Error(d1.error);
-    await fetch('./api/bio/apply', {
+    await fetch(apiUrl('./api/bio/apply'), {
       method: 'POST', headers: dashHeaders(), body: JSON.stringify({ slotId: selectedSlotId, bio: 'default' })
     });
     logVault(`[${selectedSlotId.toUpperCase()}] Applied Anime Bot DP & Extended Bold Bio!`);
@@ -1132,7 +1191,7 @@ $('applyDpBioBtn').onclick = async () => {
 
 $('restartSlotBtn').onclick = async () => {
   try {
-    const r = await fetch('./api/restart', {
+    const r = await fetch(apiUrl('./api/restart'), {
       method: 'POST', headers: dashHeaders(), body: JSON.stringify({ slotId: selectedSlotId })
     });
     const d = await safeJson(r);
@@ -1147,7 +1206,7 @@ $('restartSlotBtn').onclick = async () => {
 $('resetSlotBtn').onclick = async () => {
   if (!confirm(`Disconnect and clear WhatsApp session on ${selectedSlotId.toUpperCase()}? (Other servers will NOT be affected)`)) return;
   try {
-    const r = await fetch('./api/session/reset', {
+    const r = await fetch(apiUrl('./api/session/reset'), {
       method: 'POST', headers: dashHeaders(), body: JSON.stringify({ slotId: selectedSlotId })
     });
     const d = await safeJson(r);
@@ -1165,7 +1224,7 @@ $('resetSlotBtn').onclick = async () => {
 // =========================================================
 async function loadPushCatalog(slotId = 'srv-1') {
   try {
-    const r = await fetch(`./api/push/catalog?slotId=${encodeURIComponent(slotId)}`);
+    const r = await fetch(apiUrl(`./api/push/catalog?slotId=${encodeURIComponent(slotId)}`));
     const d = await safeJson(r);
     if (!d.ok) return;
     pushCategories = d.categories || [];
@@ -1273,7 +1332,7 @@ $('previewTicksBtn').onclick = async () => {
   feed.innerHTML = `<div class="msg"><div class="body">Generating live previews for your ${tickedSet.size} ticked sub-categories...</div></div>`;
 
   try {
-    const r = await fetch('./api/push/preview', {
+    const r = await fetch(apiUrl('./api/push/preview'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({
@@ -1312,7 +1371,7 @@ $('executeTicksBtn').onclick = async () => {
   feed.innerHTML = `<div class="msg"><div class="body">📡 Broadcasting ${tickedSet.size} ticked sub-categor${tickedSet.size === 1 ? 'y' : 'ies'} via ${slotId.toUpperCase()}...</div></div>`;
 
   try {
-    const r = await fetch('./api/push/execute', {
+    const r = await fetch(apiUrl('./api/push/execute'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({
@@ -1348,7 +1407,7 @@ $('executeTicksBtn').onclick = async () => {
 const updateAutoSchedule = async (enabled) => {
   const slotId = $('pushSlotSelect').value || selectedSlotId;
   try {
-    const r = await fetch('./api/push/schedule', {
+    const r = await fetch(apiUrl('./api/push/schedule'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({
@@ -1388,7 +1447,7 @@ async function runTts(pushToStatus = false) {
 
   toast('Synthesizing neural voiceover...');
   try {
-    const r = await fetch('./api/tts', { method: 'POST', headers: dashHeaders(), body: JSON.stringify(body) });
+    const r = await fetch(apiUrl('./api/tts'), { method: 'POST', headers: dashHeaders(), body: JSON.stringify(body) });
     const d = await safeJson(r);
     if (!d.ok) throw new Error(d.error);
     $('ttsPlayerWrap').style.display = 'block';
@@ -1412,7 +1471,7 @@ $('runOracleBtn').onclick = async () => {
 
   try {
     if (mode === 'ai') {
-      const r = await fetch('./api/ai', {
+      const r = await fetch(apiUrl('./api/ai'), {
         method: 'POST', headers: dashHeaders(), body: JSON.stringify({ prompt: txt || 'Give me a sharp tech & life insight today.' })
       });
       const d = await safeJson(r);
@@ -1420,7 +1479,7 @@ $('runOracleBtn').onclick = async () => {
       out.textContent = d.reply;
     } else {
       const pType = mode.replace('prayer_', '');
-      const r = await fetch('./api/prayer', {
+      const r = await fetch(apiUrl('./api/prayer'), {
         method: 'POST', headers: dashHeaders(), body: JSON.stringify({ type: pType, note: txt })
       });
       const d = await safeJson(r);
@@ -1481,7 +1540,15 @@ const MANUAL_LINKS = {
   // music now rides the SnapTube engine
   song:       ['music','ytmp3','hypertext'],
   play:       ['music','ytmp3','ytmp4'],
-  yta:        ['ytmp3','music','ytmp4']
+  yta:        ['ytmp3','music','ytmp4'],
+  // data & airtime cluster
+  bundles:    ['buy','airtime','wifi','networks'],
+  data:       ['bundles','buy','wifi'],
+  buy:        ['bundles','airtime','myorders'],
+  airtime:    ['buy','bundles','networks'],
+  wifi:       ['bundles','networks','buy'],
+  myorders:   ['buy','bundles','airtime'],
+  networks:   ['bundles','wifi','airtime']
 };
 
 // reuses `allCommands` declared above
@@ -1583,7 +1650,7 @@ function showCmdDetail(name){
 
 async function loadCommands(){
   try {
-    const r = await fetch('./api/plugins');
+    const r = await fetch(apiUrl('./api/plugins'));
     const d = await safeJson(r);
     if (!d.ok) return;
     // /api/plugins groups by category — flatten to a single list
@@ -1655,7 +1722,7 @@ function renderServices() {
 
 async function refreshLogs() {
   try {
-    const r = await fetch('./api/logs', { headers: dashHeaders() });
+    const r = await fetch(apiUrl('./api/logs'), { headers: dashHeaders() });
     const d = await safeJson(r);
     if (!d.ok || !Array.isArray(d.logs)) return;
     $('stream').innerHTML = d.logs.slice(-18).reverse().map(l => `
@@ -1691,7 +1758,7 @@ function renderFreezeShield(freezeCfg, slotIdLabel) {
 
 $('toggleSelfFreezeBtn')?.addEventListener('click', async () => {
   try {
-    const r = await fetch('./api/freeze/self', {
+    const r = await fetch(apiUrl('./api/freeze/self'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({ slotId: selectedSlotId })
@@ -1710,7 +1777,7 @@ $('addUserFreezeBtn')?.addEventListener('click', async () => {
   const phone = ($('freezeUserPhoneInput')?.value || '').trim();
   if (!phone) return toast('Enter a WhatsApp number (e.g. 254712345678) to freeze.');
   try {
-    const r = await fetch('./api/freeze/user', {
+    const r = await fetch(apiUrl('./api/freeze/user'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({ slotId: selectedSlotId, phone })
@@ -1728,7 +1795,7 @@ $('addUserFreezeBtn')?.addEventListener('click', async () => {
 
 $('clearFrozenUsersBtn')?.addEventListener('click', async () => {
   try {
-    const r = await fetch('./api/freeze/unfreeze', {
+    const r = await fetch(apiUrl('./api/freeze/unfreeze'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({ slotId: selectedSlotId, target: 'all' })
@@ -1747,7 +1814,7 @@ $('frozenUsersChips')?.addEventListener('click', async (e) => {
   if (!chip) return;
   const target = chip.dataset.target;
   try {
-    const r = await fetch('./api/freeze/unfreeze', {
+    const r = await fetch(apiUrl('./api/freeze/unfreeze'), {
       method: 'POST',
       headers: dashHeaders(),
       body: JSON.stringify({ slotId: selectedSlotId, target })
@@ -1762,7 +1829,7 @@ $('frozenUsersChips')?.addEventListener('click', async (e) => {
 
 async function refreshStatus(reloadSlotCatalog = false) {
   try {
-    const r = await fetch(`./api/status?slotId=${encodeURIComponent(selectedSlotId)}`, { headers: dashHeaders() });
+    const r = await fetch(apiUrl(`./api/status?slotId=${encodeURIComponent(selectedSlotId)}`), { headers: dashHeaders() });
     const d = await safeJson(r);
     if (!d.ok) return;
 
@@ -1814,6 +1881,36 @@ renderCountries();
 selectCountry('KE', '+254');
 renderServices();
 loadPushCatalog('srv-1');
+// ── CONNECTIVITY BANNER ────────────────────────────────────────────────────
+// When this dashboard is hosted (e.g. on Vercel) but the bot runs elsewhere,
+// the user needs to know how to point it at their instance before the controls
+// silently fail.
+async function probeApi() {
+  const el = $('apiBanner');
+  if (!el) return;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    const r = await fetch(apiUrl('./api/status'), { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!r.ok) throw new Error('status ' + r.status);
+    el.hidden = false;
+    el.className = 'api-banner ok';
+    el.innerHTML = API_BASE
+      ? `✅ Connected to bot at <code>${escHtml(API_BASE)}</code>`
+      : `✅ Connected to the bot on this server`;
+    setTimeout(() => { el.hidden = true; }, 4000);
+  } catch {
+    el.hidden = false;
+    el.className = 'api-banner';
+    el.innerHTML =
+      `⚠️ <b>No bot reachable</b> — this page is hosted, so it needs your bot's URL. ` +
+      `Append <code>?api=https://your-bot-host</code> to this page, ` +
+      `or set <code>window.TEXMEX_API_BASE</code>.`;
+  }
+}
+
+probeApi();
 loadCommands();
 refreshStatus(true);
 refreshLogs();
