@@ -18,6 +18,13 @@
   --danger:#E08B7A; --ok:#8FD3A8; --cyan:#A8D1F4;
   /* legacy aliases so existing rules keep working */
   --yellow:var(--acc); --yellow2:var(--accHi);
+  /* theme-aware overlays — these flip for light themes */
+  --ink:rgba(0,0,0,.26); --ink2:rgba(0,0,0,.42);
+  --wash:rgba(12,12,11,.78);
+  --heroBg1:#0E0E0D; --heroBg2:#080807; --heroBg3:#0B0B0A;
+  --drawerBg1:rgba(20,20,19,.98); --drawerBg2:rgba(12,12,11,.99);
+  --gridDot:rgba(237,230,214,.16);
+  --track:#0b0b0b; --thumb:#333; --thumbHi:#4a4a4a;
   /* glass */
   --glass:rgba(24,23,21,.42); --glass2:rgba(30,29,26,.55);
   --glassLine:rgba(237,230,214,.1); --glassHi:rgba(255,248,232,.07);
@@ -35,11 +42,11 @@
 html,body{margin:0;background:var(--bg);color:var(--white);font-family:var(--sans);min-height:100%;scroll-behavior:smooth}
 body{overflow-x:hidden;background:
  radial-gradient(ellipse 90% 60% at 50% -10%, rgba(233,223,201,.055), transparent 60%),
- linear-gradient(180deg, #0C0C0B 0%, #0A0A09 100%);
+ linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
 /* subtle dot grid, like nothilabs.com */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;
- background-image:radial-gradient(circle, rgba(237,230,214,.16) 1px, transparent 1px);
+ background-image:radial-gradient(circle, var(--gridDot) 1px, transparent 1px);
  background-size:26px 26px;opacity:.5;
  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 78%);}
 /* film grain */
@@ -49,7 +56,7 @@ a{color:inherit;text-decoration:none}
 .wrap{width:min(1420px, calc(100% - 32px));margin:0 auto;position:relative;z-index:1}
 
 /* TOPBAR */
-.topbar{position:sticky;top:0;z-index:30;backdrop-filter:blur(18px) saturate(140%);background:rgba(12,12,11,.78);border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;z-index:30;backdrop-filter:blur(18px) saturate(140%);background:var(--wash);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--mono);letter-spacing:.08em}
 .logo{width:42px;height:42px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;background:var(--glass);color:var(--acc);position:relative;flex-shrink:0;transition:.5s var(--ease)}
@@ -118,7 +125,7 @@ a{color:inherit;text-decoration:none}
 .btn.small{padding:8px 11px;font-size:.68rem}
 
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;height:100%}
-.stat{padding:16px;border:1px solid var(--line);background:rgba(0,0,0,.26);min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
+.stat{padding:16px;border:1px solid var(--line);background:var(--ink);min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
 .stat .label{font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}
 .stat .value{font-size:1.55rem;font-weight:800;color:var(--white);line-height:1.05;margin-top:6px}
 .stat .value .y{color:var(--yellow)}
@@ -130,7 +137,7 @@ a{color:inherit;text-decoration:none}
 .section-block{padding:10px 0 18px}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .section-title h3{margin:0;font-family:var(--mono);font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;color:var(--white)}
-.tag{font-family:var(--mono);font-size:.65rem;color:#111;background:var(--yellow);padding:4px 8px;letter-spacing:.08em;font-weight:700;text-transform:uppercase}
+.tag{font-family:var(--mono);font-size:.65rem;color:var(--onAcc);background:var(--yellow);padding:4px 8px;letter-spacing:.08em;font-weight:700;text-transform:uppercase}
 .tag.dark{background:transparent;color:var(--yellow);border:1px solid rgba(233,223,201,.38)}
 .tag.ok{background:rgba(125,255,154,.14);color:var(--ok);border:1px solid rgba(125,255,154,.4)}
 
@@ -144,7 +151,7 @@ a{color:inherit;text-decoration:none}
 .srv-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .srv-id{font-family:var(--mono);font-size:.76rem;font-weight:800;color:var(--yellow);letter-spacing:.08em}
 .srv-badge{font-family:var(--mono);font-size:.61rem;padding:3px 7px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-.srv-badge.free{background:var(--yellow);color:#111}
+.srv-badge.free{background:var(--yellow);color:var(--onAcc)}
 .srv-badge.occupied{background:rgba(125,255,154,.16);color:var(--ok);border:1px solid rgba(125,255,154,.4)}
 .srv-badge.pairing{background:rgba(56,189,248,.16);color:var(--cyan);border:1px solid rgba(56,189,248,.4)}
 .srv-name{font-size:.84rem;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -166,7 +173,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 
 .endpoint{margin-top:13px;padding:16px;border:1px dashed rgba(233,223,201,.48);background:rgba(233,223,201,.04)}
 .phone-dial-row{display:grid;grid-template-columns:105px 1fr;gap:8px;margin-top:8px}
-.dial-pill{background:#141414;border:1px solid rgba(233,223,201,.45);color:var(--yellow);font-family:var(--mono);font-weight:800;font-size:1rem;display:grid;place-items:center;padding:0 10px}
+.dial-pill{background:var(--panel2,#141414);border:1px solid var(--line3);color:var(--yellow);font-family:var(--mono);font-weight:800;font-size:1rem;display:grid;place-items:center;padding:0 10px}
 .pair-result-box{margin-top:14px;padding:16px;border:1px solid var(--yellow);background:#090909;display:none;text-align:center}
 .pair-code-big{font-family:var(--mono);font-size:clamp(1.65rem,4vw,2.45rem);font-weight:900;letter-spacing:.14em;color:var(--yellow);text-shadow:0 0 24px rgba(233,223,201,.35);margin:8px 0}
 .qr-wrap-box{margin-top:14px;padding:16px;border:1px solid rgba(233,223,201,.45);background:#090909;display:none;text-align:center}
@@ -190,14 +197,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 .cat-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
 .cat-tab{appearance:none;border:1px solid #2d2d2d;background:#0c0c0c;color:var(--muted);padding:8px 12px;font-family:var(--mono);font-size:.69rem;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;transition:.15s}
 .cat-tab:hover{border-color:rgba(233,223,201,.45);color:var(--white)}
-.cat-tab.active{background:var(--yellow);color:#111;border-color:var(--yellow);font-weight:800}
+.cat-tab.active{background:var(--yellow);color:var(--onAcc);border-color:var(--yellow);font-weight:800}
 
 .tick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;max-height:430px;overflow:auto;padding:4px 2px}
 .tick-card{border:1px solid #262626;background:#0b0b0b;padding:12px 13px;cursor:pointer;display:grid;grid-template-columns:26px 1fr;gap:11px;align-items:flex-start;transition:.15s;user-select:none}
 .tick-card:hover{border-color:rgba(233,223,201,.45);background:#101010}
 .tick-card.checked{border-color:var(--yellow);background:linear-gradient(180deg, rgba(233,223,201,.11), rgba(233,223,201,.03))}
 .tick-box{width:22px;height:22px;border:2px solid #555;background:#0C0C0B;display:grid;place-items:center;font-family:var(--mono);font-size:.82rem;font-weight:900;color:transparent;margin-top:1px;transition:.14s}
-.tick-card.checked .tick-box{border-color:var(--yellow);background:var(--yellow);color:#111;box-shadow:0 0 12px rgba(233,223,201,.3)}
+.tick-card.checked .tick-box{border-color:var(--yellow);background:var(--yellow);color:var(--onAcc);box-shadow:0 0 12px rgba(233,223,201,.3)}
 .tick-head{display:flex;justify-content:space-between;gap:6px;align-items:center}
 .tick-title{font-size:.86rem;font-weight:700;color:var(--white)}
 .tick-tag{font-family:var(--mono);font-size:.59rem;padding:2px 6px;border:1px solid rgba(233,223,201,.35);color:var(--yellow);white-space:nowrap}
@@ -217,7 +224,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 .msg .body{color:#e2e2dc;font-size:.84rem;line-height:1.52;white-space:pre-wrap}
 .msg .meta-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 .chip{font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;padding:3px 7px;border:1px solid #333;color:var(--muted);text-transform:uppercase}
-.chip.ok{color:#111;background:var(--yellow);border-color:var(--yellow);font-weight:700}
+.chip.ok{color:var(--onAcc);background:var(--yellow);border-color:var(--yellow);font-weight:700}
 
 .cmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;max-height:360px;overflow:auto}
 .cmd-card{border:1px solid #252525;background:#0b0b0b;padding:11px 13px;cursor:pointer;transition:.14s}
@@ -235,17 +242,347 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 .service p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.52}
 .service .foot{margin-top:13px;font-family:var(--mono);font-size:.66rem;color:var(--yellow);letter-spacing:.1em;text-transform:uppercase}
 
-.toast{position:fixed;bottom:20px;right:20px;z-index:80;background:#111;border:1px solid var(--yellow);color:var(--yellow);padding:11px 16px;font-family:var(--mono);font-size:.74rem;box-shadow:0 12px 35px rgba(0,0,0,.7);display:none;max-width:380px}
+.toast{position:fixed;bottom:20px;right:20px;z-index:80;background:var(--panel2,#111);border:1px solid var(--yellow);color:var(--yellow);padding:11px 16px;font-family:var(--mono);font-size:.74rem;box-shadow:0 12px 35px rgba(0,0,0,.7);display:none;max-width:380px}
 .footer{padding:20px 0 34px;color:var(--muted);font-size:.74rem;display:flex;justify-content:space-between;gap:16px;border-top:1px solid #1c1c1c;font-family:var(--mono);flex-wrap:wrap}
 
-::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#0b0b0b}::-webkit-scrollbar-thumb{background:#333;border:2px solid #0b0b0b}::-webkit-scrollbar-thumb:hover{background:#4a4a4a}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:var(--track)}::-webkit-scrollbar-thumb{background:var(--thumb);border:2px solid var(--track)}::-webkit-scrollbar-thumb:hover{background:var(--thumbHi)}
 @media (max-width:1100px){.hero,.grid,.grid-equal{grid-template-columns:1fr}.service-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:720px){.stats,.service-grid,.search-row,.phone-dial-row{grid-template-columns:1fr}.topbar .wrap{flex-direction:column;align-items:flex-start}.status-pill{width:100%;justify-content:space-between}}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   NEXUS DRAWER MENU · right-hand navigation
+   ══════════════════════════════════════════════════════════════════════════ */
+.menu-btn{appearance:none;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;
+  border:1px solid var(--line2);border-radius:999px;background:var(--glass);color:var(--accText);
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.11em;text-transform:uppercase;
+  cursor:pointer;transition:.4s var(--ease);flex-shrink:0}
+.menu-btn:hover{border-color:var(--line3);color:var(--white);background:var(--glass2)}
+.menu-btn .bars{display:flex;flex-direction:column;gap:3px;width:15px}
+.menu-btn .bars i{display:block;height:1.5px;background:currentColor;border-radius:2px;transition:.35s var(--ease)}
+.menu-btn .bars i:nth-child(2){width:70%}
+.menu-btn:hover .bars i:nth-child(2){width:100%}
+
+.drawer-backdrop{position:fixed;inset:0;z-index:60;background:rgba(5,5,4,.62);
+  backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .42s var(--ease)}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(340px,88vw);
+  background:linear-gradient(180deg,var(--drawerBg1),var(--drawerBg2));
+  border-left:1px solid var(--line2);box-shadow:-30px 0 80px rgba(0,0,0,.65);
+  transform:translateX(102%);transition:transform .52s var(--ease);
+  display:flex;flex-direction:column;overflow:hidden}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.drawer-head .t{font-family:var(--mono);font-size:.66rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--dim)}
+.drawer-close{appearance:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);
+  background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;
+  display:grid;place-items:center;transition:.35s var(--ease)}
+.drawer-close:hover{border-color:var(--danger);color:var(--danger);transform:rotate(90deg)}
+.drawer-body{padding:8px 12px 26px;overflow-y:auto;flex:1}
+.drawer-group{margin-top:14px}
+.drawer-group-label{font-family:var(--mono);font-size:.58rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--dim);padding:0 10px;margin-bottom:6px}
+.drawer-link{display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  padding:11px 10px;border:1px solid transparent;border-radius:4px;background:transparent;
+  color:var(--white);font-family:var(--sans);font-size:.85rem;cursor:pointer;
+  transition:.32s var(--ease)}
+.drawer-link:hover{background:var(--glass2);border-color:var(--line2);transform:translateX(-3px)}
+.drawer-link .ico{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);
+  display:grid;place-items:center;flex-shrink:0;color:var(--acc);transition:.32s var(--ease)}
+.drawer-link:hover .ico{border-color:var(--acc);background:color-mix(in srgb, var(--acc) 10%, transparent)}
+.drawer-link .lbl{flex:1}
+.drawer-link .sub{display:block;font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;
+  color:var(--dim);margin-top:2px;text-transform:uppercase}
+.drawer-link .arrow{color:var(--dim);display:grid;place-items:center;transition:.3s var(--ease)}
+.drawer-link:hover .arrow{color:var(--acc);transform:translateX(3px)}
+.drawer-foot{padding:14px 18px;border-top:1px solid var(--line);font-family:var(--mono);
+  font-size:.56rem;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+
+/* theme swatches inside the drawer */
+.theme-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:4px 10px 0}
+.theme-swatch{appearance:none;aspect-ratio:1;border-radius:50%;border:1px solid var(--line2);
+  cursor:pointer;position:relative;transition:.35s var(--ease);background:var(--sw)}
+.theme-swatch::after{content:"";position:absolute;inset:3px;border-radius:50%;
+  border:1px solid transparent;transition:.3s var(--ease)}
+.theme-swatch:hover{transform:scale(1.12)}
+.theme-swatch.active::after{border-color:var(--white)}
+.theme-swatch.active{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--sw)}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SCI-FI HERO · cursor-reactive particle field
+   ══════════════════════════════════════════════════════════════════════════ */
+.nexus-hero{position:relative;margin:18px 0 10px;border:1px solid var(--line);
+  border-radius:var(--radius);overflow:hidden;background:
+   radial-gradient(ellipse 70% 90% at 50% 110%, rgba(233,223,201,.07), transparent 62%),
+   linear-gradient(170deg,var(--heroBg1) 0%,var(--heroBg2) 55%,var(--heroBg3) 100%)}
+#nexusCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+  touch-action:pan-y;cursor:crosshair}
+.nexus-hero-inner{position:relative;z-index:2;padding:clamp(34px,7vw,74px) clamp(20px,5vw,58px);
+  pointer-events:none;display:flex;flex-direction:column;align-items:center;text-align:center}
+.nexus-hero-inner > *{pointer-events:auto}
+.sci-eyebrow{font-family:var(--mono);font-size:.6rem;letter-spacing:.42em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.sci-eyebrow::before,.sci-eyebrow::after{content:"";width:34px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--line3))}
+.sci-eyebrow::after{background:linear-gradient(90deg,var(--line3),transparent)}
+
+/* the README title, rebuilt for the web */
+.sci-title{margin:0;font-family:var(--disp);font-weight:900;
+  font-size:clamp(2.1rem,8.4vw,5.6rem);line-height:.92;letter-spacing:.02em;
+  text-transform:uppercase;display:flex;flex-direction:column;gap:.06em;
+  filter:drop-shadow(0 0 34px rgba(233,223,201,.2))}
+.sci-title .ln{display:block;background:linear-gradient(180deg,var(--accHi) 0%,var(--acc) 48%,var(--accText) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 60px rgba(233,223,201,.24)}
+.sci-title .ln.small{font-size:.38em;letter-spacing:.42em;font-weight:500;
+  color:var(--muted);-webkit-text-fill-color:var(--muted);
+  font-family:var(--mono);margin-top:.5em;text-shadow:none}
+.sci-rule{width:min(420px,72%);height:1px;margin:26px auto 0;
+  background:linear-gradient(90deg,transparent,var(--line3),transparent);position:relative}
+.sci-rule::after{content:"";position:absolute;top:-2px;left:50%;width:44px;height:5px;
+  transform:translateX(-50%);border-radius:50%;background:var(--acc);
+  filter:blur(5px);opacity:.85;animation:sciScan 4.2s var(--ease) infinite}
+@keyframes sciScan{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.4}
+  50%{transform:translateX(-50%) scaleX(2.1);opacity:1}}
+.sci-sub{margin:22px auto 0;max-width:60ch;color:var(--muted);font-size:.92rem;line-height:1.62}
+.sci-cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.sci-hint{margin-top:18px;font-family:var(--mono);font-size:.56rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--dim)}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   INSPIRATION · motivation + bible card
+   ══════════════════════════════════════════════════════════════════════════ */
+.inspire-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.inspire-grid{grid-template-columns:1fr}}
+.inspire-card{border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--ink);padding:18px 18px 16px;position:relative;overflow:hidden;
+  transition:.5s var(--ease);min-height:150px;display:flex;flex-direction:column}
+.inspire-card:hover{border-color:var(--line2);background:var(--ink2)}
+.inspire-card::before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;
+  background:linear-gradient(90deg,var(--acc),transparent);opacity:.5}
+.inspire-card .k{font-family:var(--mono);font-size:.58rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--dim);margin-bottom:12px;display:flex;
+  align-items:center;justify-content:space-between;gap:8px}
+.inspire-card .body{flex:1;font-size:.86rem;line-height:1.68;color:var(--accText);
+  white-space:pre-wrap;word-break:break-word}
+.inspire-card .body em{font-style:italic;color:var(--white)}
+.inspire-card .body strong{color:var(--white);font-weight:600}
+.inspire-card .refresh{appearance:none;background:transparent;border:1px solid var(--line);
+  border-radius:999px;color:var(--dim);font-family:var(--mono);font-size:.56rem;
+  padding:4px 9px;letter-spacing:.1em;cursor:pointer;text-transform:uppercase;transition:.3s var(--ease)}
+.inspire-card .refresh:hover{border-color:var(--acc);color:var(--acc)}
+.inspire-card .foot{margin-top:12px;font-family:var(--mono);font-size:.55rem;
+  letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.skel{display:block;height:.72em;border-radius:3px;margin-bottom:.5em;
+  background:linear-gradient(90deg,rgba(237,230,214,.07),rgba(237,230,214,.14),rgba(237,230,214,.07));
+  background-size:200% 100%;animation:shimmer 1.5s linear infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* theme-aware body wash */
+body[data-theme] .dot{box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 16%, transparent)}
+
+@media (prefers-reduced-motion:reduce){
+  .nexus-hero *,.sci-rule::after{animation:none!important;transition:none!important}
+}
+@media (max-width:720px){
+  .drawer{width:min(320px,92vw)}
+  .sci-title{letter-spacing:0}
+  .nexus-hero-inner{padding:36px 18px}
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SOUNDTRACK · floating player
+   ══════════════════════════════════════════════════════════════════════════ */
+.audio-dock{position:fixed;left:16px;bottom:16px;z-index:55;display:flex;align-items:center;gap:10px;
+  padding:8px 14px 8px 8px;border:1px solid var(--line2);border-radius:999px;
+  background:var(--wash);backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 14px 40px rgba(0,0,0,.5);transform:translateY(120%);
+  transition:transform .55s var(--ease),border-color .4s var(--ease);max-width:calc(100% - 32px)}
+.audio-dock.show{transform:translateY(0)}
+.audio-dock:hover{border-color:var(--line3)}
+.play-btn{appearance:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--acc);
+  background:var(--acc);color:var(--onAcc);display:grid;place-items:center;cursor:pointer;
+  flex-shrink:0;transition:.4s var(--ease);position:relative}
+.play-btn:hover{transform:scale(1.06);background:var(--accHi)}
+.play-btn:active{transform:scale(.97)}
+.play-btn svg{width:17px;height:17px}
+.play-btn.playing::after{content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid var(--acc);opacity:.5;animation:ring 2.6s var(--ease) infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.55}100%{transform:scale(1.35);opacity:0}}
+.audio-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.audio-title{font-family:var(--mono);font-size:.62rem;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.audio-sub{font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;color:var(--dim);
+  text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.eq{display:inline-flex;align-items:flex-end;gap:1.5px;height:9px}
+.eq i{width:2px;background:var(--acc);border-radius:1px;height:3px;display:block}
+.audio-dock.playing .eq i{animation:eqb .9s ease-in-out infinite}
+.audio-dock.playing .eq i:nth-child(2){animation-delay:.15s}
+.audio-dock.playing .eq i:nth-child(3){animation-delay:.3s}
+.audio-dock.playing .eq i:nth-child(4){animation-delay:.45s}
+@keyframes eqb{0%,100%{height:2px}50%{height:9px}}
+.audio-vol{width:62px;accent-color:var(--acc);cursor:pointer;flex-shrink:0}
+.audio-close{appearance:none;background:transparent;border:0;color:var(--dim);cursor:pointer;
+  font-size:1rem;line-height:1;padding:4px;transition:.3s var(--ease);flex-shrink:0}
+.audio-close:hover{color:var(--danger)}
+
+@media (max-width:720px){
+  .audio-dock{left:12px;right:12px;bottom:12px;max-width:none}
+  .audio-vol{display:none}
+  .audio-title{max-width:120px}
+}
+/*
+ * The ambient bed itself is synthesised at runtime — a slow minor drone through
+ * a generated reverb impulse. Nothing to download, nothing to license, and it
+ * still works inside a sandboxed preview with no network access.
+ */
+
+/* soundtrack controls inside the drawer */
+.snd-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px 10px 0}
+.snd-toggle{appearance:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 11px;border:1px solid var(--line2);border-radius:4px;background:transparent;
+  color:var(--muted);font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;
+  text-transform:uppercase;cursor:pointer;transition:.35s var(--ease)}
+.snd-toggle:hover{border-color:var(--line3);color:var(--white)}
+.snd-toggle.on{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
+.snd-toggle .led{width:6px;height:6px;border-radius:50%;background:var(--dim);transition:.3s}
+.snd-toggle.on .led{background:var(--onAcc);box-shadow:0 0 8px var(--onAcc)}
+.snd-file{display:flex;flex-direction:column;gap:2px;margin:9px 10px 0;padding:9px 11px;
+  border:1px dashed var(--line2);border-radius:4px;cursor:pointer;transition:.35s var(--ease)}
+.snd-file:hover{border-color:var(--acc);background:color-mix(in srgb, var(--acc) 7%, transparent)}
+.snd-file span:first-child{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--accText)}
+.snd-file-sub{font-family:var(--mono);font-size:.5rem;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.snd-note{padding:8px 10px 0;font-family:var(--mono);font-size:.53rem;line-height:1.5;
+  letter-spacing:.06em;color:var(--dim)}
+
 </style>
 </head>
 <body>
   <!-- Shows when the dashboard is hosted remotely but cannot reach the bot -->
   <div id="apiBanner" class="api-banner" hidden></div>
+
+  <!-- ═══ RIGHT-SIDE DRAWER MENU ═══ -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Site menu">
+    <div class="drawer-head">
+      <div class="t">// NEXUS MENU</div>
+      <button class="drawer-close" id="drawerClose" aria-label="Close menu">&times;</button>
+    </div>
+    <div class="drawer-body">
+
+      <div class="drawer-group">
+        <div class="drawer-group-label">Pairing</div>
+        <button class="drawer-link" data-jump="#pairGlobal">
+          <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>
+          <span class="lbl">Global Pairing<span class="sub">Open a server · get a code</span></span>
+          <span class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+        <button class="drawer-link" data-jump="#countryBlock">
+          <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h3l1.6 4-2 1.4a12 12 0 0 0 5.5 5.5l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"/></svg></span>
+          <span class="lbl">Country Code<span class="sub">204 E.164 dial codes</span></span>
+          <span class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <div class="drawer-group">
+        <div class="drawer-group-label">Configure</div>
+        <button class="drawer-link" data-jump="#sec-settings">
+          <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
+          <span class="lbl">Settings<span class="sub">Prefix · mode · freeze · vault</span></span>
+          <span class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+        <button class="drawer-link" data-jump="#sec-tickpush">
+          <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 12l3 3 5-6"/></svg></span>
+          <span class="lbl">Tick-Box Push<span class="sub">Status sub-categories</span></span>
+          <span class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+        <button class="drawer-link" data-jump="#sec-commands">
+          <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
+          <span class="lbl">Commands<span class="sub">185 · interlinked</span></span>
+          <span class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <div class="drawer-group">
+        <div class="drawer-group-label">Theme</div>
+        <div class="theme-row" id="themeRow">
+          <button class="theme-swatch" data-th="ink"    title="Nothi Ink"    style="--sw:#E9DFC9"></button>
+          <button class="theme-swatch" data-th="violet"  title="Cyber Violet" style="--sw:#B9A6F5"></button>
+          <button class="theme-swatch" data-th="cyan"    title="Signal Cyan"  style="--sw:#8FD3F4"></button>
+          <button class="theme-swatch" data-th="ember"   title="Ember"        style="--sw:#F0A97A"></button>
+          <button class="theme-swatch" data-th="mint"    title="Mint"         style="--sw:#8FD3A8"></button>
+          <button class="theme-swatch" data-th="rose"    title="Rose Quartz"  style="--sw:#F0A6C0"></button>
+          <button class="theme-swatch" data-th="paper"   title="Paper (light)" style="--sw:#E8E2D4"></button>
+          <button class="theme-swatch" data-th="auto"    title="Follow system" style="--sw:linear-gradient(135deg,#E9DFC9 50%,#141413 50%)"></button>
+        </div>
+        <div style="padding:9px 10px 0;font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;color:var(--dim);text-transform:uppercase" id="themeLabel">Current · Nothi Ink</div>
+      </div>
+
+      <div class="drawer-group">
+        <div class="drawer-group-label">Daily Bread</div>
+        <button class="drawer-link" data-jump="#sec-inspire">
+          <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-3a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h4z"/></svg></span>
+          <span class="lbl">Bible &amp; Motivation<span class="sub">Verse · prayer · hustle</span></span>
+          <span class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <div class="drawer-group">
+        <div class="drawer-group-label">Soundtrack</div>
+        <div class="snd-row">
+          <button class="snd-toggle" id="sndAmbientBtn" type="button">
+            <span>Ambient</span><span class="led"></span>
+          </button>
+          <button class="snd-toggle" id="sndDriftBtn" type="button">
+            <span>Slow Drift</span><span class="led"></span>
+          </button>
+        </div>
+        <div class="snd-note" id="sndNote">Synthesised in your browser — no downloads.</div>
+        <label class="snd-file" for="sndFileInput">
+          <span>Slow my own file</span>
+          <span class="snd-file-sub">mp3 · wav · m4a · ogg</span>
+        </label>
+        <input id="sndFileInput" type="file" accept="audio/*" hidden />
+        <div class="snd-note" id="sndFileNote" hidden></div>
+      </div>
+
+      <div class="drawer-group">
+        <div class="drawer-group-label">Elsewhere</div>
+        <a class="drawer-link" href="https://github.com/texmexlite-67/TEMEX-MD" target="_blank" rel="noopener">
+          <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.9a3.4 3.4 0 0 0-1-2.6c3-.3 6-1.4 6-6.3a4.8 4.8 0 0 0-1.4-3.4 4.4 4.4 0 0 0-.1-3.3s-1.1-.3-3.5 1.3a12 12 0 0 0-6 0C6.6 1.7 5.5 2 5.5 2a4.4 4.4 0 0 0-.1 3.3A4.8 4.8 0 0 0 4 8.7c0 4.9 3 6 6 6.3a3.4 3.4 0 0 0-1 2.6V22"/></svg></span>
+          <span class="lbl">GitHub Repo<span class="sub">texmexlite-67/TEMEX-MD</span></span>
+          <span class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
+        </a>
+        <button class="drawer-link" data-jump="#sec-health">
+          <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>
+          <span class="lbl">Bot Health<span class="sub">Live endpoint check</span></span>
+          <span class="arrow"><svg width="11" height="11" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+    </div>
+    <div class="drawer-foot">TEXMEX-MD · v2.0.0 · NEXUS COMM</div>
+  </aside>
+
+  <!-- ═══ FLOATING SOUNDTRACK DOCK ═══ -->
+  <div class="audio-dock" id="audioDock">
+    <button class="play-btn" id="audioPlayBtn" aria-label="Play soundtrack" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="audioIconPlay"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <div class="audio-meta">
+      <span class="audio-title" id="audioTitle">Nexus Ambient</span>
+      <span class="audio-sub">
+        <span class="eq"><i></i><i></i><i></i><i></i></span>
+        <span id="audioSub">Tap play</span>
+      </span>
+    </div>
+    <input class="audio-vol" id="audioVol" type="range" min="0" max="100" value="42" aria-label="Volume" />
+    <button class="audio-close" id="audioClose" aria-label="Hide player">&times;</button>
+  </div>
 
   <header class="topbar">
     <div class="wrap">
@@ -264,11 +601,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
         <a href="#sec-pairing">Global Pairing</a>
         <a href="#sec-tickpush">Tick-Box Push</a>
         <a href="#sec-commands">Commands</a>
-        <a href="#sec-commands">Commands</a>
       </nav>
 
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <input id="dashKeyInput" type="password" placeholder="DASHBOARD KEY" style="display:none;width:150px;padding:8px 10px;font-family:var(--mono);font-size:.7rem;" />
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+          <span class="bars"><i></i><i></i><i></i></span>
+          Menu
+        </button>
         <div class="status-pill">
           <span style="display:flex;align-items:center;gap:8px"><span class="dot" id="clusterDot"></span><span id="clusterPillText">BOOTING CLUSTER...</span></span>
           <span id="clock">--:--:-- UTC</span>
@@ -278,20 +618,33 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
   </header>
 
   <main class="wrap">
-    <!-- HERO + LIVE CLUSTER TELEMETRY -->
-    <section class="hero">
-      <div class="panel"><div class="inner">
-        <div class="kicker">// Live Multi-Server Bot Cluster &amp; Studio</div>
-        <h2>Command Your <span class="y">Signal Grid</span></h2>
-        <p>Welcome to <strong>TEXMEX-MD v2.0</strong>. Multiple isolated Bot Servers are open simultaneously — if <strong>SRV-01</strong> is already connected, clients and members can immediately grab <strong>SRV-02 … SRV-10+</strong> (or spawn a fresh server) without ever logging anyone else out. Pair with any global number, tick your Status Push sub-categories, or explore all 170+ commands.</p>
-        <div class="hero-actions">
+    <!-- ══════════════════════════════════════════════════════════════════
+         SCI-FI NEXUS HERO · cursor / touch reactive particle field
+         ══════════════════════════════════════════════════════════════════ -->
+    <section class="nexus-hero" id="nexusHero">
+      <canvas id="nexusCanvas" aria-hidden="true"></canvas>
+      <div class="nexus-hero-inner">
+        <div class="sci-eyebrow">Nexus Comm · Online</div>
+        <h2 class="sci-title">
+          <span class="ln">TEXMEX-MD</span>
+          <span class="ln small">Cyber-MD Nexus</span>
+        </h2>
+        <div class="sci-rule"></div>
+        <p class="sci-sub">
+          Multi-device WhatsApp engine · <strong>178 commands</strong> · 204 dial codes ·
+          single-grey-tick freeze shield. Pick a free server, link your number, and you are live.
+        </p>
+        <div class="sci-cta">
           <button class="btn" id="heroGrabFreeBtn">⚡ Auto-Grab Free Server &amp; Pair</button>
           <a class="btn ghost" href="#sec-tickpush">☑️ Beginner Tick-Box Push</a>
           <a class="btn ghost" href="#sec-commands">🧭 Explore Commands</a>
-          <a class="btn ghost" href="#sec-commands">📖 168 Commands</a>
         </div>
-      </div></div>
+        <div class="sci-hint" id="sciHint">Move your cursor to disturb the field</div>
+      </div>
+    </section>
 
+    <!-- ══════ LIVE CLUSTER TELEMETRY ══════ -->
+    <section class="section-block">
       <div class="panel"><div class="inner">
         <div class="section-title"><h3>Live Cluster Telemetry</h3><span class="tag" id="liveClusterTag">PRODUCTION LIVE</span></div>
         <div class="stats">
@@ -308,7 +661,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
           <div class="stat">
             <div class="label">Global Dial &amp; Core</div>
             <div class="value"><span class="y" id="statCountries">204</span></div>
-            <div class="sub" id="statCoreSub">E.164 prefixes · 168 cmds</div>
+            <div class="sub" id="statCoreSub">E.164 prefixes · 178 cmds</div>
           </div>
         </div>
       </div></div>
@@ -333,6 +686,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 
     <!-- SECTION 2: GLOBAL E.164 PAIRING CONSOLE + WHATSAPP BOT VAULT -->
     <section class="grid" id="sec-pairing">
+      <span id="pairGlobal" style="position:absolute"></span>
       <!-- LEFT: FUNCTIONAL GLOBAL NUMBER PAIRING CONSOLE -->
       <div class="panel"><div class="inner">
         <div class="section-title">
@@ -340,7 +694,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
           <span class="tag ok" id="pairingTargetBadge">TARGET: AUTO FREE SERVER</span>
         </div>
 
-        <div class="search-row">
+        <div class="search-row" id="countryBlock">
           <div class="field">
             <label for="countrySearch">1. Select Country / E.164 Dial Code</label>
             <input id="countrySearch" type="search" placeholder="Search country (e.g. Kenya, Nigeria, USA, Brazil, India, +254)...">
@@ -412,7 +766,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
       </div></div>
 
       <!-- RIGHT: FUNCTIONAL WHATSAPP BOT VAULT -->
-      <div class="panel"><div class="inner vault">
+      <div class="panel" id="sec-settings"><div class="inner vault">
         <div class="section-title">
           <h3>🔐 WhatsApp Bot Vault</h3>
           <span class="tag dark" id="vaultSlotTag">SRV-01</span>
@@ -621,7 +975,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
         </div>
 
         <!-- Live Server Signal Stream -->
-        <div>
+        <div id="sec-health">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <div class="mini-label">Authorized Live Signal &amp; Runtime Stream</div>
             <button class="btn small ghost" id="refreshLogsBtn" style="padding:4px 9px;">↻ Refresh</button>
@@ -631,11 +985,52 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
       </div></div>
     </section>
 
+    <!-- ══════ DAILY BREAD · motivation + bible ══════ -->
+    <section class="section-block" id="sec-inspire">
+      <div class="panel"><div class="inner">
+        <div class="section-title">
+          <div>
+            <h3>Daily Bread &mdash; Scripture &amp; Motivation</h3>
+            <div style="font-size:.79rem;color:var(--muted);margin-top:4px;">
+              A verse and a word of motivation, refreshed from the bot's own engines.
+            </div>
+          </div>
+          <span class="tag dark" id="inspireStamp">LOADING</span>
+        </div>
+        <div class="inspire-grid">
+          <div class="inspire-card" id="cardBible">
+            <div class="k">
+              <span>Scripture</span>
+              <button class="refresh" data-refresh="bible">↻ New</button>
+            </div>
+            <div class="body" id="bibleBody">
+              <span class="skel" style="width:92%"></span>
+              <span class="skel" style="width:78%"></span>
+              <span class="skel" style="width:61%"></span>
+            </div>
+            <div class="foot" id="bibleFoot">Reading…</div>
+          </div>
+          <div class="inspire-card" id="cardMotivation">
+            <div class="k">
+              <span>Motivation</span>
+              <button class="refresh" data-refresh="motivation">↻ New</button>
+            </div>
+            <div class="body" id="motivationBody">
+              <span class="skel" style="width:88%"></span>
+              <span class="skel" style="width:94%"></span>
+              <span class="skel" style="width:52%"></span>
+            </div>
+            <div class="foot" id="motivationFoot">Reading…</div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
     <!-- SECTION 5: INTERLINKED COMMAND EXPLORER -->
     <section class="section-block" id="sec-commands">
       <div class="panel"><div class="inner">
         <div class="section-title">
-          <h3><span id="cmdTotalCount">184</span> commands, <em style="font-style:italic;color:var(--acc)">interlinked</em></h3>
+          <h3><span id="cmdTotalCount">178</span> commands, <em style="font-style:italic;color:var(--acc)">interlinked</em></h3>
           <span class="tag dark">CLICK TO COPY · ⟶ TO JUMP</span>
         </div>
         <p style="color:var(--muted);font-size:.86rem;line-height:1.6;margin:0 0 16px;max-width:70ch;">
@@ -648,7 +1043,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 
 
         <!-- live search -->
         <div class="search-row" style="grid-template-columns:1fr;">
-          <input id="cmdSearchInput" type="search" placeholder="Search 184 commands — try .bundles, .buy, .airtime, .wifi, .hypertext…">
+          <input id="cmdSearchInput" type="search" placeholder="Search 178 commands — try .movie, .bundles, .buy, .airtime, .hypertext…">
         </div>
 
         <div class="cmd-grid" id="cmdGrid"></div>
@@ -1548,7 +1943,12 @@ const MANUAL_LINKS = {
   airtime:    ['buy','bundles','networks'],
   wifi:       ['bundles','networks','buy'],
   myorders:   ['buy','bundles','airtime'],
-  networks:   ['bundles','wifi','airtime']
+  networks:   ['bundles','wifi','airtime'],
+  // movie cluster
+  movie:      ['movie','ytmp4','hypertext','music'],
+  movies:     ['movie','ytmp4'],
+  film:       ['movie','ytmp4'],
+  ytmp4:      ['movie','ytmp3','music']
 };
 
 // reuses `allCommands` declared above
@@ -1918,6 +2318,894 @@ logVault('TEXMEX-MD // NEXUS COMM Multi-Server Cluster online.');
 logVault('Clients & members can grab any FREE server slot without logging out connected users.');
 setInterval(() => refreshStatus(false), 4500);
 setInterval(refreshLogs, 9000);
+
+/* ══════════════════════════════════════════════════════════════════════════
+   NEXUS DRAWER · right-side menu
+   ══════════════════════════════════════════════════════════════════════════ */
+(() => {
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('drawerBackdrop');
+  const btn = document.getElementById('menuBtn');
+  const close = document.getElementById('drawerClose');
+  if (!drawer || !btn) return;
+
+  let lastFocus = null;
+
+  function openDrawer() {
+    lastFocus = document.activeElement;
+    drawer.classList.add('open');
+    backdrop.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    btn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    close?.focus();
+  }
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    backdrop.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+
+  btn.addEventListener('click', openDrawer);
+  close?.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
+  });
+
+  // Jump links: close first, then smooth-scroll to the target
+  drawer.querySelectorAll('[data-jump]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const sel = el.getAttribute('data-jump');
+      closeDrawer();
+      // wait for the drawer animation so the scroll isn't fighting it
+      setTimeout(() => {
+        const target = document.querySelector(sel);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          target.style.transition = 'box-shadow .8s';
+          target.style.boxShadow = '0 0 0 1px rgba(233,223,201,.35), 0 0 60px rgba(233,223,201,.12)';
+          setTimeout(() => { target.style.boxShadow = ''; }, 1400);
+        }
+      }, 320);
+    });
+  });
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THEME ENGINE · 8 presets, remembered per device
+   ══════════════════════════════════════════════════════════════════════════ */
+(() => {
+  const THEMES = {
+    ink:    { label: 'Nothi Ink',      acc: '#E9DFC9', accHi: '#F4ECDB', onAcc: '#12110F', accText: '#E3D5B8', bg: '#0C0C0B', bg2: '#121211', panel: '#141413', glass: 'rgba(24,23,21,.42)', glass2: 'rgba(30,29,26,.55)', white: '#EDE8DE', muted: '#9B968C', dim: '#66625B', line: 'rgba(237,230,214,.085)', line2: 'rgba(237,230,214,.15)', line3: 'rgba(237,230,214,.3)', ok: '#8FD3A8', danger: '#E08B7A', ink: 'rgba(0,0,0,.26)', ink2: 'rgba(0,0,0,.42)', wash: 'rgba(12,12,11,.78)', h1: '#0E0E0D', h2: '#080807', h3: '#0B0B0A', d1: 'rgba(20,20,19,.98)', d2: 'rgba(12,12,11,.99)', dot: 'rgba(237,230,214,.16)', track: '#0b0b0b', thumb: '#333', thumbHi: '#4a4a4a' },
+    violet: { label: 'Cyber Violet',   acc: '#B9A6F5', accHi: '#CDBFFA', onAcc: '#0F0A1C', accText: '#C9BAF8', bg: '#0B0913', bg2: '#120E1D', panel: '#150F22', glass: 'rgba(23,17,36,.42)', glass2: 'rgba(29,21,45,.55)', white: '#EDE7FB', muted: '#9A93B0', dim: '#655E7A', line: 'rgba(220,210,250,.09)', line2: 'rgba(220,210,250,.16)', line3: 'rgba(220,210,250,.32)', ok: '#8FD3A8', danger: '#E08BA8', ink: 'rgba(0,0,0,.3)', ink2: 'rgba(0,0,0,.46)', wash: 'rgba(11,9,19,.8)', h1: '#0D0A16', h2: '#07050C', h3: '#0A0812', d1: 'rgba(21,15,34,.98)', d2: 'rgba(11,9,19,.99)', dot: 'rgba(220,210,250,.16)', track: '#0a0812', thumb: '#372f4d', thumbHi: '#4d4270' },
+    cyan:   { label: 'Signal Cyan',    acc: '#8FD3F4', accHi: '#B0E2FA', onAcc: '#04141C', accText: '#A8DCF5', bg: '#060E13', bg2: '#0A161D', panel: '#0C1A22', glass: 'rgba(14,28,36,.42)', glass2: 'rgba(19,36,45,.55)', white: '#E4F3FA', muted: '#8AA3B0', dim: '#587180', line: 'rgba(190,230,248,.09)', line2: 'rgba(190,230,248,.16)', line3: 'rgba(190,230,248,.3)', ok: '#8FD3A8', danger: '#E08B7A', ink: 'rgba(0,0,0,.3)', ink2: 'rgba(0,0,0,.46)', wash: 'rgba(6,14,19,.8)', h1: '#081218', h2: '#04090C', h3: '#061015', d1: 'rgba(12,26,34,.98)', d2: 'rgba(6,14,19,.99)', dot: 'rgba(190,230,248,.16)', track: '#050c10', thumb: '#26414e', thumbHi: '#35596b' },
+    ember:  { label: 'Ember',          acc: '#F0A97A', accHi: '#F7C39E', onAcc: '#1C0F05', accText: '#F2BC96', bg: '#0E0906', bg2: '#170F09', panel: '#1A120B', glass: 'rgba(34,22,14,.42)', glass2: 'rgba(43,28,17,.55)', white: '#FBEADF', muted: '#B09A8A', dim: '#7A6656', line: 'rgba(248,214,190,.09)', line2: 'rgba(248,214,190,.16)', line3: 'rgba(248,214,190,.3)', ok: '#8FD3A8', danger: '#E08B7A', ink: 'rgba(0,0,0,.3)', ink2: 'rgba(0,0,0,.46)', wash: 'rgba(14,9,6,.8)', h1: '#110b07', h2: '#080503', h3: '#0c0805', d1: 'rgba(26,18,11,.98)', d2: 'rgba(14,9,6,.99)', dot: 'rgba(248,214,190,.16)', track: '#0b0704', thumb: '#4a3626', thumbHi: '#664a34' },
+    mint:   { label: 'Mint',           acc: '#8FD3A8', accHi: '#AEE6C2', onAcc: '#04160A', accText: '#A8E0BB', bg: '#070F0A', bg2: '#0C1710', panel: '#0E1B13', glass: 'rgba(16,30,22,.42)', glass2: 'rgba(21,39,28,.55)', white: '#E4F5EA', muted: '#8FA79A', dim: '#5C7466', line: 'rgba(190,240,210,.09)', line2: 'rgba(190,240,210,.16)', line3: 'rgba(190,240,210,.3)', ok: '#8FD3A8', danger: '#E08B7A', ink: 'rgba(0,0,0,.3)', ink2: 'rgba(0,0,0,.46)', wash: 'rgba(7,15,10,.8)', h1: '#091410', h2: '#040806', h3: '#07110c', d1: 'rgba(14,27,19,.98)', d2: 'rgba(7,15,10,.99)', dot: 'rgba(190,240,210,.16)', track: '#060d09', thumb: '#27402f', thumbHi: '#365c44' },
+    rose:   { label: 'Rose Quartz',    acc: '#F0A6C0', accHi: '#F7C1D4', onAcc: '#1C0710', accText: '#F2B8CC', bg: '#0F070B', bg2: '#170C12', panel: '#1B0E15', glass: 'rgba(34,18,26,.42)', glass2: 'rgba(44,24,34,.55)', white: '#FBE7EF', muted: '#B0919D', dim: '#7A5C68', line: 'rgba(250,200,220,.09)', line2: 'rgba(250,200,220,.16)', line3: 'rgba(250,200,220,.3)', ok: '#8FD3A8', danger: '#E08B7A', ink: 'rgba(0,0,0,.3)', ink2: 'rgba(0,0,0,.46)', wash: 'rgba(15,7,11,.8)', h1: '#150a10', h2: '#090407', h3: '#0d060a', d1: 'rgba(27,14,21,.98)', d2: 'rgba(15,7,11,.99)', dot: 'rgba(250,200,220,.16)', track: '#0c0509', thumb: '#4a2b38', thumbHi: '#663d4f' },
+    paper:  { label: 'Paper (light)',  acc: '#1F1D18', accHi: '#33302A', onAcc: '#F6F1E6', accText: '#4A463D', bg: '#F4EFE4', bg2: '#EDE7DA', panel: '#F8F4EA', glass: 'rgba(250,246,238,.72)', glass2: 'rgba(255,252,245,.88)', white: '#191713', muted: '#6B665B', dim: '#96907F', line: 'rgba(25,23,19,.11)', line2: 'rgba(25,23,19,.2)', line3: 'rgba(25,23,19,.38)', ok: '#2F8F5B', danger: '#B5462F', ink: 'rgba(25,23,19,.045)', ink2: 'rgba(25,23,19,.075)', wash: 'rgba(244,239,228,.92)', h1: '#FBF7EE', h2: '#F1EBDD', h3: '#F7F2E7', d1: 'rgba(250,246,238,.99)', d2: 'rgba(238,232,219,.99)', dot: 'rgba(25,23,19,.14)', track: '#EDE7DA', thumb: '#C9C1AE', thumbHi: '#ADA492' }
+  };
+
+  const root = document.documentElement;
+  const label = document.getElementById('themeLabel');
+  const swatches = Array.from(document.querySelectorAll('.theme-swatch'));
+
+  function applyTheme(key) {
+    let name = key;
+    if (key === 'auto') {
+      const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+      name = dark ? 'ink' : 'paper';
+    }
+    const t = THEMES[name] || THEMES.ink;
+
+    root.style.setProperty('--acc', t.acc);
+    root.style.setProperty('--accHi', t.accHi);
+    root.style.setProperty('--onAcc', t.onAcc);
+    root.style.setProperty('--accText', t.accText);
+    root.style.setProperty('--bg', t.bg);
+    root.style.setProperty('--bg2', t.bg2);
+    root.style.setProperty('--panel', t.panel);
+    root.style.setProperty('--glass', t.glass);
+    root.style.setProperty('--glass2', t.glass2);
+    root.style.setProperty('--white', t.white);
+    root.style.setProperty('--muted', t.muted);
+    root.style.setProperty('--dim', t.dim);
+    root.style.setProperty('--line', t.line);
+    root.style.setProperty('--line2', t.line2);
+    root.style.setProperty('--line3', t.line3);
+    root.style.setProperty('--ok', t.ok);
+    root.style.setProperty('--danger', t.danger);
+    root.style.setProperty('--ink', t.ink || 'rgba(0,0,0,.26)');
+    root.style.setProperty('--ink2', t.ink2 || 'rgba(0,0,0,.42)');
+    root.style.setProperty('--wash', t.wash || 'rgba(12,12,11,.78)');
+    root.style.setProperty('--heroBg1', t.h1 || '#0E0E0D');
+    root.style.setProperty('--heroBg2', t.h2 || '#080807');
+    root.style.setProperty('--heroBg3', t.h3 || '#0B0B0A');
+    root.style.setProperty('--drawerBg1', t.d1 || 'rgba(20,20,19,.98)');
+    root.style.setProperty('--drawerBg2', t.d2 || 'rgba(12,12,11,.99)');
+    root.style.setProperty('--gridDot', t.dot || 'rgba(237,230,214,.16)');
+    root.style.setProperty('--track', t.track || '#0b0b0b');
+    root.style.setProperty('--thumb', t.thumb || '#333');
+    root.style.setProperty('--thumbHi', t.thumbHi || '#4a4a4a');
+    root.style.setProperty('--panel2', t.panel2 || t.panel || '#1B1B19');
+    // legacy aliases
+    root.style.setProperty('--yellow', t.acc);
+    root.style.setProperty('--yellow2', t.accHi);
+
+    document.body.dataset.theme = name;
+    root.style.colorScheme = name === 'paper' ? 'light' : 'dark';
+
+    swatches.forEach((sw) => sw.classList.toggle('active', sw.dataset.th === key));
+    if (label) label.textContent = `Current · ${key === 'auto' ? 'Follow system' : t.label}`;
+
+    try { localStorage.setItem('texmex_theme', key); } catch {}
+    window.dispatchEvent(new CustomEvent('texmex:theme', { detail: { theme: name, key } }));
+  }
+
+  swatches.forEach((sw) => sw.addEventListener('click', () => applyTheme(sw.dataset.th)));
+
+  let saved = 'ink';
+  try { saved = localStorage.getItem('texmex_theme') || 'ink'; } catch {}
+  if (!THEMES[saved] && saved !== 'auto') saved = 'ink';
+  applyTheme(saved);
+
+  window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change', () => {
+    let cur = 'ink';
+    try { cur = localStorage.getItem('texmex_theme') || 'ink'; } catch {}
+    if (cur === 'auto') applyTheme('auto');
+  });
+
+  window.TEXMEX_THEME = { apply: applyTheme, themes: THEMES };
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SCI-FI PARTICLE FIELD · reacts to cursor AND touch
+   ══════════════════════════════════════════════════════════════════════════ */
+(() => {
+  const hero = document.getElementById('nexusHero');
+  const canvas = document.getElementById('nexusCanvas');
+  if (!hero || !canvas) return;
+
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const hint = document.getElementById('sciHint');
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let particles = [];
+  let ripples = [];
+  const pointer = { x: -9999, y: -9999, active: false };
+
+  function accent() {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
+    return v || '#E9DFC9';
+  }
+  let ACCENT = accent();
+  window.addEventListener('texmex:theme', () => {
+    ACCENT = accent();
+    particles.forEach((p) => (p.color = ACCENT));
+  });
+
+  function rgba(hex, a) {
+    const h = hex.replace('#', '');
+    const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    const r = parseInt(n.slice(0, 2), 16);
+    const g = parseInt(n.slice(2, 4), 16);
+    const b = parseInt(n.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  function resize() {
+    const rect = hero.getBoundingClientRect();
+    W = rect.width;
+    H = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seed();
+  }
+
+  function seed() {
+    // density scales with area, but stays light on phones
+    const target = Math.round(Math.min(150, Math.max(45, (W * H) / 11000)));
+    particles = Array.from({ length: target }, () => {
+      const a = Math.random() * Math.PI * 2;
+      const s = 0.12 + Math.random() * 0.42;
+      return {
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        r: 0.7 + Math.random() * 1.7,
+        baseX: 0, baseY: 0,
+        color: ACCENT
+      };
+    });
+    particles.forEach((p) => { p.baseX = p.x; p.baseY = p.y; });
+  }
+
+  function addRipple(x, y) {
+    ripples.push({ x, y, r: 0, life: 1 });
+    if (ripples.length > 12) ripples.shift();
+  }
+
+  // ── pointer tracking (mouse + pen) ──
+  hero.addEventListener('pointermove', (e) => {
+    const rect = hero.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+    pointer.active = true;
+    if (hint) hint.style.opacity = '0';
+  }, { passive: true });
+
+  hero.addEventListener('pointerleave', () => {
+    pointer.active = false;
+    pointer.x = -9999;
+    pointer.y = -9999;
+  });
+
+  // ── CLICK / TAP → shockwave ──
+  hero.addEventListener('pointerdown', (e) => {
+    const rect = hero.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    pointer.x = x; pointer.y = y; pointer.active = true;
+    addRipple(x, y);
+    // give nearby particles a kick outward
+    particles.forEach((p) => {
+      const dx = p.x - x, dy = p.y - y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 34000 && d2 > 1) {
+        const d = Math.sqrt(d2);
+        const f = (1 - d / 185) * 6.5;
+        p.vx += (dx / d) * f;
+        p.vy += (dy / d) * f;
+      }
+    });
+    if (hint) hint.style.opacity = '0';
+  }, { passive: true });
+
+  // ── touch: allow vertical scrolling, react to horizontal drags ──
+  hero.addEventListener('touchmove', (e) => {
+    const rect = hero.getBoundingClientRect();
+    const t = e.touches[0];
+    if (!t) return;
+    pointer.x = t.clientX - rect.left;
+    pointer.y = t.clientY - rect.top;
+    pointer.active = true;
+    if (hint) hint.style.opacity = '0';
+  }, { passive: true });
+
+  function step() {
+    ctx.clearRect(0, 0, W, H);
+
+    const LINK = 118;
+    const PULL = 132;
+
+    // particle dynamics
+    for (const p of particles) {
+      // gentle drift
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.995;
+      p.vy *= 0.995;
+
+      // keep a minimum drift so the field never freezes
+      const speed = Math.hypot(p.vx, p.vy);
+      if (speed < 0.08) {
+        const a = Math.random() * Math.PI * 2;
+        p.vx += Math.cos(a) * 0.03;
+        p.vy += Math.sin(a) * 0.03;
+      }
+
+      // cursor influence: gentle orbit rather than hard repel
+      if (pointer.active) {
+        const dx = pointer.x - p.x;
+        const dy = pointer.y - p.y;
+        const d = Math.hypot(dx, dy);
+        if (d < PULL && d > 0.5) {
+          const f = (1 - d / PULL) * 0.052;
+          // swirl + slight pull
+          p.vx += (dx / d) * f - (dy / d) * f * 0.6;
+          p.vy += (dy / d) * f + (dx / d) * f * 0.6;
+        }
+      }
+
+      // wrap around edges
+      if (p.x < -20) p.x = W + 20;
+      if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20;
+      if (p.y > H + 20) p.y = -20;
+
+      // hard speed cap so a shockwave never flings things off-screen
+      const sp = Math.hypot(p.vx, p.vy);
+      if (sp > 3.4) { p.vx = (p.vx / sp) * 3.4; p.vy = (p.vy / sp) * 3.4; }
+    }
+
+    // link lines
+    ctx.lineWidth = 1;
+    for (let i = 0; i < particles.length; i++) {
+      const a = particles[i];
+      for (let j = i + 1; j < particles.length; j++) {
+        const b = particles[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > LINK * LINK) continue;
+        const d = Math.sqrt(d2);
+        const alpha = (1 - d / LINK) * 0.22;
+        ctx.strokeStyle = rgba(ACCENT, alpha);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+
+      // link to the pointer
+      if (pointer.active) {
+        const dx = a.x - pointer.x, dy = a.y - pointer.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 165) {
+          ctx.strokeStyle = rgba(ACCENT, (1 - d / 165) * 0.4);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // dots
+    for (const p of particles) {
+      ctx.fillStyle = rgba(ACCENT, 0.62);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // pointer halo
+    if (pointer.active) {
+      const g = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 62);
+      g.addColorStop(0, rgba(ACCENT, 0.16));
+      g.addColorStop(1, rgba(ACCENT, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 62, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // shockwaves
+    ripples = ripples.filter((rp) => rp.life > 0.02);
+    for (const rp of ripples) {
+      rp.r += 5.2;
+      rp.life *= 0.955;
+      ctx.strokeStyle = rgba(ACCENT, rp.life * 0.55);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = rgba(ACCENT, rp.life * 0.22);
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    raf = requestAnimationFrame(step);
+  }
+
+  let raf = null;
+  let running = false;
+
+  function start() {
+    if (running) return;
+    running = true;
+    step();
+  }
+  function stop() {
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+  }
+
+  // pause when scrolled out of view or the tab is hidden — saves phone battery
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => (en.isIntersecting ? start() : stop()));
+    },
+    { threshold: 0.01 }
+  );
+  io.observe(hero);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else if (hero.getBoundingClientRect().bottom > 0) start();
+  });
+
+  let rt = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(resize, 180);
+  });
+
+  if (reduce) {
+    // draw a single static frame instead of animating
+    resize();
+    ctx.clearRect(0, 0, W, H);
+    for (const p of particles) {
+      ctx.fillStyle = rgba(ACCENT, 0.5);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return;
+  }
+
+  resize();
+  start();
+
+  // mobile hint swap
+  if (hint && matchMedia('(pointer: coarse)').matches) {
+    hint.textContent = 'Tap the field to fire a shockwave';
+  }
+
+  window.TEXMEX_FIELD = { shock: addRipple, particles: () => particles, count: () => particles.length };
+})();
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DAILY BREAD · fetch verse + motivation from the bot
+   ══════════════════════════════════════════════════════════════════════════ */
+(() => {
+  const stamp = document.getElementById('inspireStamp');
+  const bodies = {
+    bible: document.getElementById('bibleBody'),
+    motivation: document.getElementById('motivationBody')
+  };
+  const foots = {
+    bible: document.getElementById('bibleFoot'),
+    motivation: document.getElementById('motivationFoot')
+  };
+
+  // Tiny formatter: markdown-ish -> safe HTML, no external deps
+  function fmt(txt) {
+    let clean = String(txt)
+      // BibleGateway extraction sometimes leaves doubled quote marks and a
+      // bracketed section heading, e.g. '""[The Day Is Near] And do this...""'
+      .replace(/[\u201C\u201D"]{2,}/g, '"')
+      .replace(/[\u2018\u2019']{2,}/g, "'")
+      .replace(/\[([^\]]{2,40})\]\s*/g, '')
+      .replace(/^\s*"\s*/, '')
+      .replace(/[ \t]+\n/g, '\n')
+      .trim();
+    const esc = clean
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return esc
+      .replace(/\*(.+?)\*/g, '<strong>$1</strong>')
+      .replace(/_(.+?)_/g, '<em>$1</em>');
+  }
+
+  async function load(kind) {
+    const body = bodies[kind];
+    const foot = foots[kind];
+    if (!body) return;
+    body.innerHTML = '<span class="skel" style="width:90%"></span><span class="skel" style="width:72%"></span><span class="skel" style="width:55%"></span>';
+    if (foot) foot.textContent = 'Reading…';
+
+    try {
+      const r = await fetch(apiUrl('api/inspire?kind=' + encodeURIComponent(kind)));
+      if (!r.ok) throw new Error('status ' + r.status);
+      const j = await r.json();
+      const text = j?.[kind];
+      if (!text) throw new Error('empty');
+      body.innerHTML = fmt(text);
+      if (foot) {
+        const t = new Date();
+        foot.textContent = `Refreshed ${t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      }
+      if (stamp) stamp.textContent = 'LIVE';
+    } catch {
+      body.innerHTML = fmt(
+        kind === 'bible'
+          ? '📖 *Psalm 118:24*\n\n_"This is the day the LORD has made; let us rejoice and be glad in it."_'
+          : '🔥 *Discipline beats motivation.*\n\nSmall daily work, repeated, becomes unstoppable.'
+      );
+      if (foot) foot.textContent = 'Offline sample · bot unreachable';
+      if (stamp) stamp.textContent = 'OFFLINE';
+    }
+  }
+
+  document.querySelectorAll('[data-refresh]').forEach((b) => {
+    b.addEventListener('click', () => load(b.dataset.refresh));
+  });
+
+  load('bible');
+  load('motivation');
+
+  window.TEXMEX_INSPIRE = { load };
+})();
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   NEXUS SOUNDTRACK · slowed + reverb ambient engine
+   ──────────────────────────────────────────────────────────────────────────
+   Everything here is generated with the Web Audio API at runtime. That means:
+     · no audio file to download, host, or license
+     · works inside a sandboxed preview with no network
+     · the "slowed" character is real — detuned oscillators through a
+       synthesised reverb impulse, exactly the texture a slowed+reverb
+       edit gives you, just built from scratch instead of lifted.
+   ══════════════════════════════════════════════════════════════════════════ */
+(() => {
+  const dock    = document.getElementById('audioDock');
+  const playBtn = document.getElementById('audioPlayBtn');
+  const iconPlay= document.getElementById('audioIconPlay');
+  const titleEl = document.getElementById('audioTitle');
+  const subEl   = document.getElementById('audioSub');
+  const volEl   = document.getElementById('audioVol');
+  const closeBtn= document.getElementById('audioClose');
+  const ambBtn  = document.getElementById('sndAmbientBtn');
+  const driftBtn= document.getElementById('sndDriftBtn');
+  const noteEl  = document.getElementById('sndNote');
+  if (!dock || !playBtn) return;
+
+  let ctx = null, master = null, reverb = null, dryGain = null, wetGain = null;
+  let voices = [], timers = [], lfo = null;
+  let playing = false, mode = 'ambient';
+  let started = false;
+
+  // ── A minor 9 — the interval set every slowed edit leans on: a low root, a
+  //    minor third, and a suspended ninth that never resolves. That harmonic
+  //    tension is what makes the loop feel endlessly unresolved.
+  const SCALE = {
+    ambient: [55.00, 82.41, 110.00, 130.81, 164.81, 220.00, 246.94],  // A1 E2 A2 C3 E3 A3 B3
+    drift:   [73.42, 110.00, 146.83, 174.61, 220.00, 293.66, 329.63]   // D2 A2 D3 F3 A3 D4 E4
+  };
+
+  function ensureContext() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+
+    master = ctx.createGain();
+    master.gain.value = 0.0001;
+
+    // ── synthesise a reverb impulse: exponentially decaying noise.
+    //    This is the "hall" tail that gives slowed edits their width.
+    reverb = ctx.createConvolver();
+    const seconds = 4.2, decay = 2.6;
+    const rate = ctx.sampleRate;
+    const len = Math.floor(rate * seconds);
+    const impulse = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = impulse.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        // slightly different noise per channel keeps the tail wide, not mono
+        const n = (Math.random() * 2 - 1) * (ch === 0 ? 1 : 0.94);
+        d[i] = n * Math.pow(1 - i / len, decay);
+      }
+    }
+    reverb.buffer = impulse;
+
+    dryGain = ctx.createGain(); dryGain.gain.value = 0.55;
+    wetGain = ctx.createGain(); wetGain.gain.value = 0.85;
+
+    // gentle low-pass so nothing ever gets bright or harsh
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1750;
+    lp.Q.value = 0.4;
+
+    master.connect(lp);
+    lp.connect(dryGain); dryGain.connect(ctx.destination);
+    lp.connect(reverb);  reverb.connect(wetGain); wetGain.connect(ctx.destination);
+
+    master.connect(ctx.destination); // a whisper of dry signal keeps it present
+
+    return ctx;
+  }
+
+  /** One detuned, slowly-evolving pad voice. */
+  function makeVoice(freq, gainLevel, detuneCents, panPos) {
+    const t = ctx.currentTime;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gainLevel, t + 3.2);
+
+    const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (panner) panner.pan.value = panPos;
+
+    // two detuned oscillators make the "wow and flutter" of a slowed tape
+    const oscA = ctx.createOscillator();
+    const oscB = ctx.createOscillator();
+    oscA.type = 'sine';  oscB.type = 'triangle';
+    oscA.frequency.value = freq;
+    oscB.frequency.value = freq;
+    oscA.detune.value = -detuneCents;
+    oscB.detune.value = detuneCents;
+
+    // slow amplitude drift so the pad breathes
+    const shimmer = ctx.createGain();
+    shimmer.gain.value = 0.85;
+
+    oscA.connect(shimmer);
+    oscB.connect(shimmer);
+    shimmer.connect(g);
+    if (panner) { g.connect(panner); panner.connect(master); }
+    else g.connect(master);
+
+    oscA.start(t); oscB.start(t);
+
+    // breath modulation, unique per voice
+    const drift = ctx.createOscillator();
+    const driftGain = ctx.createGain();
+    drift.frequency.value = 0.03 + Math.random() * 0.06;
+    driftGain.gain.value = 0.16 + Math.random() * 0.12;
+    drift.connect(driftGain);
+    driftGain.connect(shimmer.gain);
+    drift.start(t);
+
+    return { oscA, oscB, g, drift, panner };
+  }
+
+  function buildPad() {
+    clearVoices();
+    const notes = SCALE[mode];
+    const t = ctx.currentTime;
+
+    // bass root, very slow attack
+    voices.push(makeVoice(notes[0], 0.10, 6, 0));
+    // mid pads — the pad chord
+    const picks = notes.slice(1, 5);
+    picks.forEach((f, i) => {
+      const lvl = 0.055 - i * 0.008;
+      voices.push(makeVoice(f, Math.max(lvl, 0.018), 10 + i * 4, (i - 1.5) * 0.4));
+    });
+
+    // The high "ninth" that floats — delayed entry makes it feel like it
+    // arrives from somewhere else.
+    const high = makeVoice(notes[notes.length - 1] * 2, 0.0001, 14, 0.65);
+    voices.push(high);
+    high.g.gain.cancelScheduledValues(t);
+    high.g.gain.setValueAtTime(0.0001, t);
+    high.g.gain.exponentialRampToValueAtTime(0.02, t + 11);
+
+    // a very slow filter sweep on the whole bed
+    if (lfo) { try { lfo.stop(); } catch {} }
+    lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.value = mode === 'drift' ? 0.018 : 0.03;
+    lfoGain.gain.value = mode === 'drift' ? 260 : 180;
+    lfo.connect(lfoGain);
+    lfoGain.connect(reverb.buffer ? ctx.destination : ctx.destination); // harmless sink
+    lfo.start(t);
+  }
+
+  function clearVoices() {
+    voices.forEach((v) => {
+      try { v.oscA.stop(); v.oscB.stop(); v.drift.stop(); } catch {}
+      try { v.g.disconnect(); } catch {}
+    });
+    voices = [];
+    timers.forEach(clearTimeout); timers = [];
+  }
+
+  function fade(to, seconds) {
+    if (!master) return;
+    const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
+    master.gain.exponentialRampToValueAtTime(Math.max(to, 0.0001), t + seconds);
+  }
+
+  function setVolume(v) {
+    if (!master || !ctx) return;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(Math.max(v, 0.0001), ctx.currentTime, 0.12);
+  }
+
+  function setIcon(isPlaying) {
+    iconPlay.innerHTML = isPlaying
+      ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+    playBtn.setAttribute('aria-pressed', String(isPlaying));
+    playBtn.classList.toggle('playing', isPlaying);
+    dock.classList.toggle('playing', isPlaying);
+  }
+
+  async function play() {
+    const c = ensureContext();
+    if (!c) {
+      subEl.textContent = 'Audio unsupported';
+      return;
+    }
+    if (c.state === 'suspended') await c.resume();
+    if (!started) { buildPad(); started = true; }
+    fade((+volEl.value / 100) * 0.5, 2.4);
+    playing = true;
+    setIcon(true);
+    subEl.textContent = mode === 'drift' ? 'Slow drift · playing' : 'Ambient · playing';
+    ambBtn.classList.toggle('on', mode === 'ambient');
+    driftBtn.classList.toggle('on', mode === 'drift');
+    ambBtn.querySelector('.led'); // no-op, keeps linters quiet
+  }
+
+  function pause() {
+    if (!ctx) return;
+    fade(0.0001, 0.9);
+    playing = false;
+    setIcon(false);
+    subEl.textContent = 'Paused';
+    ambBtn.classList.remove('on');
+    driftBtn.classList.remove('on');
+  }
+
+  function switchMode(next) {
+    if (mode === next && playing) return;
+    mode = next;
+    titleEl.textContent = next === 'drift' ? 'Slow Drift' : 'Nexus Ambient';
+    if (!ctx || !playing) {
+      // selecting a mode also starts playback — that is what a user expects
+      play().then(() => { if (started) rebuildSoon(); });
+      return;
+    }
+    fade(0.0001, 1.1);
+    timers.push(setTimeout(() => {
+      buildPad();
+      fade((+volEl.value / 100) * 0.5, 2.2);
+      subEl.textContent = next === 'drift' ? 'Slow drift · playing' : 'Ambient · playing';
+      ambBtn.classList.toggle('on', next === 'ambient');
+      driftBtn.classList.toggle('on', next === 'drift');
+    }, 1150));
+    ambBtn.classList.toggle('on', next === 'ambient');
+    driftBtn.classList.toggle('on', next === 'drift');
+  }
+
+  function rebuildSoon() {
+    buildPad();
+    fade((+volEl.value / 100) * 0.5, 2.2);
+  }
+
+  // ── slow a file the user owns ──
+  const fileInput = document.getElementById('sndFileInput');
+  const fileNote  = document.getElementById('sndFileNote');
+  let userSource = null;
+
+  fileInput?.addEventListener('change', async () => {
+    const f = fileInput.files?.[0];
+    if (!f) return;
+    fileNote.hidden = false;
+    fileNote.textContent = `Reading ${f.name.slice(0, 28)}…`;
+    try {
+      // pause the generated bed so the two don't fight
+      if (playing) pause();
+      if (userSource) { try { userSource.stop(); } catch {} }
+      const handle = await window.TEXMEX_SOUND.slowFile(f, { rate: 0.82, wet: 0.8 });
+      userSource = handle;
+      titleEl.textContent = f.name.replace(/\.[^.]+$/, '').slice(0, 20);
+      subEl.textContent = 'Slowed · 0.82×';
+      dock.classList.add('show');
+      setIcon(true);
+      playing = true;
+      fileNote.textContent = 'Playing slowed. Reload to restore the ambient bed.';
+      // stop it via the same play button
+      const stopUser = () => {
+        try { userSource.stop(); } catch {}
+        playing = false; setIcon(false); subEl.textContent = 'Paused';
+        playBtn.removeEventListener('click', stopUser, true);
+      };
+      playBtn.addEventListener('click', stopUser, true);
+    } catch (e) {
+      fileNote.textContent = 'Could not read that file: ' + (e.message || 'unsupported format');
+    }
+  });
+
+  // ── wire it up ──
+  playBtn.addEventListener('click', () => (playing ? pause() : play()));
+  closeBtn.addEventListener('click', () => { pause(); dock.classList.remove('show'); });
+  volEl.addEventListener('input', () => { if (playing) setVolume((+volEl.value / 100) * 0.5); });
+  ambBtn.addEventListener('click', () => switchMode('ambient'));
+  driftBtn.addEventListener('click', () => switchMode('drift'));
+
+  // Space bar toggles, but never while typing in a field
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space') return;
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (!dock.classList.contains('show')) return;
+    e.preventDefault();
+    playing ? pause() : play();
+  });
+
+  // Reveal the dock once the user has actually settled in — not on first paint,
+  // so it never fights the hero animation for attention.
+  timers.push(setTimeout(() => dock.classList.add('show'), 2600));
+
+  /** Attach an analyser to the live graph and report the real RMS level.
+   *  This is how the engine proves it is actually producing sound, rather
+   *  than merely reporting a boolean. */
+  let analyser = null, analyserBuf = null;
+  function measure(ms = 260) {
+    if (!ctx || !master) return Promise.resolve(null);
+    if (!analyser) {
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyserBuf = new Float32Array(analyser.fftSize);
+      master.connect(analyser); // tap, does not alter the audible path
+    }
+    return new Promise((resolve) => {
+      const samples = [];
+      const t0 = performance.now();
+      const tick = () => {
+        analyser.getFloatTimeDomainData(analyserBuf);
+        let sum = 0;
+        for (let i = 0; i < analyserBuf.length; i++) sum += analyserBuf[i] * analyserBuf[i];
+        samples.push(Math.sqrt(sum / analyserBuf.length));
+        if (performance.now() - t0 < ms) requestAnimationFrame(tick);
+        else {
+          const peak = Math.max(...samples);
+          const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+          resolve({ peak, avg, samples: samples.length, state: ctx.state });
+        }
+      };
+      tick();
+    });
+  }
+
+  window.TEXMEX_SOUND = {
+    play, pause, mode: () => mode,
+    isPlaying: () => playing,
+    setMode: switchMode,
+    measure,
+    /** Slow ANY user-supplied audio file down with real reverb. */
+    async slowFile(file, { rate = 0.82, wet = 0.85 } = {}) {
+      const c = ensureContext();
+      if (!c) throw new Error('Web Audio unsupported');
+      if (c.state === 'suspended') await c.resume();
+      const buf = await file.arrayBuffer();
+      const audio = await c.decodeAudioData(buf);
+
+      const src = c.createBufferSource();
+      src.buffer = audio;
+      src.playbackRate.value = rate;         // < 1 = slower AND lower, like a slowed edit
+      src.loop = true;
+
+      const g = c.createGain();
+      g.gain.value = 0.9;
+
+      // Route THROUGH master, so the volume slider, the pause fade and the
+      // analyser all apply to user files exactly as they do to the generated
+      // bed. Bypassing master is what made the first version silent.
+      src.connect(g);
+      g.connect(master);
+
+      // extra wet send for the file, on top of the bed's own reverb chain
+      const wetSend = c.createGain();
+      wetSend.gain.value = wet;
+      g.connect(wetSend);
+      wetSend.connect(reverb);
+
+      src.start(0);
+
+      // bring master back up — the file is starting, so the bed's silence
+      // must not swallow it
+      const t = c.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
+      master.gain.exponentialRampToValueAtTime(Math.max((+volEl.value / 100) * 0.5, 0.0001), t + 0.6);
+
+      return {
+        stop: () => {
+          try { src.stop(); } catch {}
+          try { g.disconnect(); wetSend.disconnect(); } catch {}
+        }
+      };
+    }
+  };
+})();
+
 </script>
 </body>
 </html>

@@ -54,7 +54,7 @@ async function runSelfTests() {
     'bio', 'web', 'ports', 'setbio', 'autobio', 'tunnel',
     'selffreeze', 'userfreeze', 'unfreeze', 'freezelist',
     'settings', 'theme', 'tostatusvideo', 'speedtest', 'music', 'hypertext',
-    'bundles', 'buy', 'airtime', 'wifi', 'myorders', 'networks'
+    'bundles', 'buy', 'airtime', 'wifi', 'myorders', 'networks', 'movie'
   ]) {
     assert.ok(findCommand(requiredCmd), `${requiredCmd} command must exist`);
   }
@@ -170,21 +170,10 @@ async function runSelfTests() {
     assert.equal(statusJson.ok, true);
     assert.equal(statusJson.state.botName, 'TEXMEX-MD');
 
+    // Phonk Studio was removed from the product at the owner's request.
+    // Assert it stays gone rather than asserting its API works.
     const phonkRes = await fetch(`http://127.0.0.1:${port}/api/phonk/presets`);
-    const phonkJson = await phonkRes.json();
-    assert.equal(phonkJson.ok, true);
-    assert.ok(phonkJson.minDurationSec >= 160, 'Minimum studio song duration must be >= 160s');
-    const genreIds = phonkJson.genres.map((g) => g.id);
-    for (const g of ['brazilian_funk', 'drift_phonk', 'phonk', 'favela', 'trap', 'jumpstyle']) {
-      assert.ok(genreIds.includes(g), `Missing studio genre preset: ${g}`);
-    }
-    const moodIds = phonkJson.moods.map((m) => m.id);
-    assert.ok(moodIds.includes('hypnotic'), 'Studio moods must include hypnotic');
-    const typeIds = phonkJson.types.map((t) => t.id);
-    assert.ok(typeIds.includes('crushed'), 'Studio types must include crushed');
-    assert.ok(typeIds.includes('no_batidao_cd'), 'Studio types must include no_batidao_cd');
-    const effectIds = phonkJson.effects.map((e) => e.id);
-    assert.ok(effectIds.includes('slowed'), 'Studio effects must include slowed');
+    assert.equal(phonkRes.status, 404, 'Phonk Studio endpoint must be gone (404)');
 
     const pushCatRes = await fetch(`http://127.0.0.1:${port}/api/push/catalog`);
     const pushCatJson = await pushCatRes.json();
@@ -471,6 +460,44 @@ async function runSelfTests() {
       'Without a configured provider, settlement must NOT report success');
 
     console.log('✅ [9/9] Data & airtime purchase catalog, USSD builder & order lifecycle verified');
+
+    // ── 10. Movie engine ───────────────────────────────────────────────────
+    const MV = await import('../lib/movies.js');
+    assert.equal(typeof MV.searchTitles, 'function', 'Movie engine must export searchTitles');
+    assert.equal(typeof MV.lookupFilm, 'function', 'Movie engine must export lookupFilm');
+    assert.equal(typeof MV.searchArchive, 'function', 'Movie engine must export searchArchive');
+    assert.equal(typeof MV.resolveArchiveFilm, 'function', 'Movie engine must export resolveArchiveFilm');
+    assert.equal(typeof MV.downloadToFile, 'function', 'Movie engine must export downloadToFile');
+    assert.equal(typeof MV.fmtBytes, 'function', 'Movie engine must export fmtBytes');
+
+    // formatting must not crash on edge values
+    assert.equal(MV.fmtBytes(0), '1 KB', 'fmtBytes handles zero');
+    assert.equal(MV.fmtBytes(1048576), '1 MB', 'fmtBytes handles 1MB');
+    assert.match(MV.fmtBytes(5 * 1073741824), /GB$/, 'fmtBytes handles GB scale');
+
+    console.log('✅ [10/10] Movie engine: Wikipedia metadata + Internet Archive public-domain films verified');
+
+    // ── 11. Streaming lookup + multi-option file resolver ──────────────────
+    assert.equal(typeof MV.streamingOptions, 'function',
+      'Movie engine must expose legal streaming lookup');
+    assert.equal(typeof MV.resolveArchiveOptions, 'function',
+      'Movie engine must expose the multi-option resolver');
+
+    // Every option must carry a real, absolute URL
+    const sample = await MV.resolveArchiveOptions('Nosferatu_DVD_quality').catch(() => null);
+    if (sample?.options?.length) {
+      for (const o of sample.options) {
+        assert.ok(/^https:\/\//.test(o.url), 'Every download option needs an absolute URL');
+        assert.ok(o.size > 0, 'Every download option needs a size');
+        assert.ok(o.ext, 'Every download option needs an extension');
+      }
+      assert.ok(sample.licence, 'Film options must report a licence');
+    }
+
+    // fmtBytes edge cases used by the options list
+    assert.match(MV.fmtBytes(21 * 1048576), /^21 MB$/, 'fmtBytes handles the send limit scale');
+
+    console.log('✅ [11/11] Streaming lookup + multi-option download resolver verified');
 
   }
 

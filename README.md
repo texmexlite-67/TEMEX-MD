@@ -9,8 +9,8 @@
 <a href="https://github.com/texmexlite-67/TEMEX-MD">
   <img src="https://img.shields.io/badge/VERSION-2.0.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
 </a>
-<img src="https://img.shields.io/badge/COMMANDS-184-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
-<img src="https://img.shields.io/badge/ALIASES-400-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
+<img src="https://img.shields.io/badge/COMMANDS-178-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
+<img src="https://img.shields.io/badge/ALIASES-389-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
 <img src="https://img.shields.io/badge/NODE-%E2%89%A520-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="node" />
 
 <br><br>
@@ -45,7 +45,7 @@
 ---
 
 > ⚡ **TEXMEX-MD** — a self-hosted, environment-adaptive Multi-Device WhatsApp engine.
-> **184 commands** across **12 modules**, a Nothi-style web control room, and a
+> **178 commands** across **12 modules**, a Nothi-style web control room, and a
 > single-grey-tick DM freeze shield. Deploy anywhere you control the box.
 
 
@@ -61,11 +61,12 @@
    - Automatically falls back to writable temp storage on read-only container root filesystems.
    - Hybrid Sticker Engine: uses fast prebuilt **Sharp** binaries first and seamlessly falls back to **FFmpeg**, stamping `Pack: TEXMEX-MD | Author: TEXMEX-MD` EXIF metadata via pure-JS `node-webpmux`.
    - Full Baileys v7 **LID (`@lid`) + Phone Number (`@s.whatsapp.net`)** compatibility in groups and DMs.
-3. **165 Built-In Commands (330+ Aliases) Across 11 Modular Plugins + 3D BAZE WebGL Hub & AI Phonk Studio**
+3. **178 Built-In Commands (389 Aliases) Across 13 Modular Plugins**
    - **Core, Bio & Public Tunnel (`plugins/core.js`):** `.menu` (Sci-Fi Nexus + Anime AI DP), `.alive`, `.botdp`, `.ping`, `.runtime`, `.owner`, `.repo`, `.sysinfo`, `.web`, `.ports`, `.tunnel` / `.publicurl` / `.shareweb` (Official Cloudflare All-Devices HTTPS URL)
-   - **AI Phonk & 2020s Brazilian Funk Studio (`plugins/phonk.js` + `lib/phonk-studio.js`):** `.phonk`, `.brazilianfunk` / `.automotivo`, `.driftphonk` / `.cowbell`, `.favela`, `.trapbeat`, `.jumpstyle`, `.pushphonk` — prompts for **BPM, Genre, Mood & Concept**, enhances with AI, synthesizes 2020s bass melodies + energetic rhythms + AI vocal chops across 6 genre kits, pairs a theme-matched **HD Anime Background**, and exports consistent **1280×720 MP4 Visualizer + 320kbps MP3**!
    - **AI Neural Voice & Audio Status Studio (`plugins/voice.js`):** `.tts` / `.say` / `.speak`, `.bibleaudio`, `.prayeraudio`, `.motivateaudio`, `.quoteaudio`, `.psychaudio`, `.voiceai`, `.pushvoice` (Voice Note directly to WhatsApp Status), `.setvoice` (Andrew, Aria, Kenyan Chilemba/Asilia, British Ryan, Swahili Rafiki), `.autovoice <on|off>`
    - **Downloader Hub (`plugins/downloader.js`):** `.ytmp4` / `.youtube` (YouTube Video Downloader), `.ytmp3` / `.play` (YouTube Audio), `.instagram` / `.ig`, `.facebook` / `.fb`, `.tiktok` / `.tt` (No-Watermark HD), `.mediafire` / `.mf`, `.img` (High-Res Image Downloader), `.video` / `.videod` (Universal Video Downloader)
+   - **Movies & Streaming (`plugins/movies.js` + `lib/movies.js`):** `.movie` / `.films` / `.watch` / `.cinema` — `.movie Inception` (plot, cast, poster from Wikipedia + Wikidata), `.movie where Inception US` (legal streaming offers via JustWatch), `.movie find dracula` + `.movie options 2` + `.movie pick 1` (free public-domain films from the Internet Archive, 15 variants per title)
+   - **Data, Airtime & WiFi (`plugins/bundles.js` + `lib/bundles.js`):** `.bundles`, `.buy`, `.airtime`, `.wifi`, `.myorders`, `.networks` — 40 bundles across 4 carriers, E.164-guessed carrier, USSD handoff
    - **Group Controller (`plugins/group.js`):** `.gclink`, `.tag`, `.tagall`, `.hidetag`, `.adminstag`, `.chatmute` (`.chat mute`), `.chatunmute` (`.chat unmute`), `.pin`, `.unpin`, `.kick` (`.kickmember`), `.add` (`.addmember`), `.invitemember`, `.gstatusmention` (Group Status Mention), `.gprofile`, `.gabout`, `.antilink`, `.antilinkwarn`, `.antispam`, `.antistatusmention`, `.antibadword`, `.addword`, `.delword`, `.welcome`, `.goodbye`, `.setwelcome`, `.setgoodbye`, `.warn`, `.resetwarn`, `.warnings`, `.revoke`, `.ginfo`, `.setgname`, `.gsettings`, `.approveall`, `.poll`
    - **Mind, Spirit, Bible & 10 Specialized Prayers (`plugins/mind_spirit.js`):** `.motivate`, `.quote`, `.psychology`, `.affirm`, `.advice`, `.bible` (live Scripture lookup), `.spiritual`, `.prayer`, `.morningprayer`, `.nightprayer`, `.fastingprayer`, `.warfareprayer`, `.healingprayer`, `.breakthroughprayer`, `.protectionprayer`, `.examprayer`, `.familyprayer`, `.thanksgivingprayer`, `.prayerlist`
    - **Push to Status Hub (`plugins/status.js`):** `.pushstatus` (`.tostatus`, `.poststatus`, `.upstatus`, `.push to status` — push any replied image/video/audio/text or generated category to WhatsApp Status), `.pushbible`, `.pushprayer`, `.pushmotivate`, `.pushpsych`, `.pushquote`, `.autostatuspush <on|off> [mins] [category]`, `.statusaudience`
@@ -185,7 +186,7 @@ links to its relatives, so you can walk the graph instead of reading a list.
 | **Downloader** | music, ytmp3, ytmp4, tiktok, instagram, facebook | `.music` |
 | **Status** | tostatusvideo, pushstatus, statusaudience, autostatuspush | `.tostatusvideo` |
 | **Group** | antilink, antispam, kick, add, tag, pin, welcome | `.gsettings` |
-| **Media** | sticker, emoji, viewonce | `.sticker` |
+| **Media** | movie, sticker, emoji, viewonce | `.movie` |
 | **Tools** | speedtest, bundles, buy, airtime, wifi, hypertext, math, qr | `.bundles` |
 | **AI** | ai, imagine, animeai, chatbot | `.ai` |
 | **Mind & Spirit** | bible, prayer, motivate, psychology | `.bible` |
@@ -370,6 +371,161 @@ reachable — it tells you exactly what to fix instead of failing silently.
 
 ---
 
+
+## 🎬 Movies
+
+```
+.movie                      # hub + popular free classics
+.movie Inception            # full card: plot, cast, poster, links
+.movie where Inception      # where to watch legally (subscription/rent/buy)
+.movie where Inception US   # pick a region
+.movie find dracula         # free films you can download NOW
+.movie options 2            # every file variant for hit #2
+.movie pick 1               # download one specific variant
+.movie link 2               # just the archive page
+.movie trailer Dune         # YouTube trailer link
+```
+
+<table>
+<tr><td width="50%" valign="top">
+
+**Metadata for any film**
+
+Pulled from Wikipedia + Wikidata — no API key needed:
+
+- Plot, year, runtime, genres
+- Director and top-billed cast
+- Poster image
+- Wikipedia link
+
+</td><td width="50%" valign="top">
+
+**Free films, actually delivered**
+
+Public-domain titles from the Internet Archive:
+
+- `Nosferatu` · `Night of the Living Dead`
+- `Dracula 1931` · `Carnival of Souls`
+- `His Girl Friday` and ~29,000 more
+
+Files under 48 MB are sent straight to chat;
+larger ones return the download page.
+
+</td></tr>
+</table>
+
+> **This bot will not scrape pirate sites.** Everything `.movie get` and
+> `.movie pick` deliver comes from archive.org public-domain collections with a
+> verifiable free licence, so the bot stays legal to run publicly.
+>
+> `.movie where` uses **JustWatch** to show the licensed platforms for your
+> region — subscriptions, rentals, purchases and free-with-ads. That is the
+> legitimate answer to "where can I watch this?", and it is the only
+> recommendation the bot gives for copyrighted films.
+
+**Sources, and why**
+
+| Source | Status | Use |
+|---|---|---|
+| Wikipedia REST + Wikidata | ✅ free, no key | all film metadata |
+| Internet Archive | ✅ free, no key | free film downloads |
+| JustWatch GraphQL | ✅ free, no key | legal streaming offers |
+| iTunes Search API | ❌ returns 0 results | — |
+| TMDB / OMDb | ⚠️ needs a paid key | optional upgrade |
+
+**Region coverage** — JustWatch licenses differ per country, so `.movie where`
+takes an optional ISO country. Kenya has limited catalogue coverage; `US`, `GB`,
+`ZA` and `NG` return richer results.
+
+---
+
+
+## 🖥️ Pairing Dashboard
+
+`https://texmex-md.vercel.app/` — the page where a new user actually links their number.
+
+<table>
+<tr><td width="50%" valign="top">
+
+**Right-hand drawer menu**
+
+Everything a first-timer needs, one tap away:
+
+- **Global Pairing** → open server, get an 8-digit code
+- **Country Code** → 204 E.164 dial codes
+- **Settings** → prefix, mode, freeze, vault
+- **Theme** → 8 palettes, remembered
+- **Bible & Motivation** → daily verse
+- **Bot Health** → live endpoint check
+
+</td><td width="50%" valign="top">
+
+**Cursor-reactive sci-fi hero**
+
+The README's title, rebuilt for the browser:
+
+- 45–150 particles in an animated constellation
+- Lines link to each other **and to your cursor**
+- **Click or tap fires a shockwave** that pushes the field apart
+- Follows mouse on desktop, finger on Android
+- Pauses off-screen to save phone battery
+- Respects `prefers-reduced-motion`
+
+</td></tr>
+</table>
+
+**Themes** — Nothi Ink · Cyber Violet · Signal Cyan · Ember · Mint · Rose Quartz ·
+Paper (light) · Follow system. Stored in `localStorage`, applied instantly, and every
+surface (topbar, panels, hero, drawer) carries its own token so light mode never
+leaks a dark panel.
+
+**The field is honest about your hardware** — it swaps its hint to
+*"Tap the field to fire a shockwave"* on touch devices, and stops drawing the
+moment it scrolls out of view.
+
+---
+
+
+## 🎧 Soundtrack
+
+A player docks bottom-left after a couple of seconds. Two moods, plus your own files.
+
+| Control | What it does |
+|---|---|
+| **Ambient** | A-minor 9 pad — the unresolved interval slowed edits live on |
+| **Slow Drift** | D-minor equivalent, slower filter sweep, deeper detune |
+| **Play / Pause** | Or press `Space` anywhere outside a text field |
+| **Volume** | Slider, works instantly |
+| **Slow my own file** | Drop an mp3/wav/m4a/ogg — it plays at **0.82×** through the reverb |
+
+**Everything is synthesised at runtime with the Web Audio API.** No audio file is
+downloaded, hosted, or licensed:
+
+- Seven detuned sine/triangle oscillators in a minor-9 voicing
+- A **reverb impulse generated in the browser** from decaying noise — this is the
+  same "hall tail" a slowed+reverb edit gets, built from scratch
+- Slow LFO amplitude drift so the pad breathes instead of sitting flat
+- A low-pass at 1.75 kHz keeps it warm and never harsh
+
+**Why not YouTube?** Ripping audio from a YouTube URL breaks YouTube's Terms of
+Service, and "no copyright" tracks on YouTube are usually still licensed — the
+label means *no copyright claim on that platform*, not *public domain*. A
+self-contained synth sidesteps the whole question: nothing is copied, so there is
+nothing to license, and it keeps working inside a sandboxed preview with no
+network at all.
+
+**Verified by measurement, not by flags.** The engine exposes an analyser tap, and
+the test suite reads real sample data:
+
+```
+playing   → peak 0.0269
+paused    → peak 0.000007   (2 000× quieter)
+volume 42 vs 12 → 0.0239 → 0.0065
+slowed user file → peak 0.0491
+```
+
+---
+
 ## 🌐 Endpoints
 
 All endpoints are served by the embedded control room. There is **no hosted
@@ -380,7 +536,7 @@ instance** — run it yourself and point your own domain at it.
 | `GET` | `/` | Nothi-style control room |
 | `GET` | `/health` | Liveness probe for your host |
 | `GET` | `/api/status` | Full engine + cluster state |
-| `GET` | `/api/plugins` | 184 commands, grouped by category |
+| `GET` | `/api/plugins` | 178 commands, grouped by category |
 | `GET` | `/api/freeze` | Current freeze state |
 | `POST` | `/api/freeze/self` | Toggle self-freeze |
 | `POST` | `/api/freeze/user` | Freeze one number |
