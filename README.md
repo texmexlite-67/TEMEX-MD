@@ -9,8 +9,8 @@
 <a href="https://github.com/texmexlite-67/TEMEX-MD">
   <img src="https://img.shields.io/badge/VERSION-2.0.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
 </a>
-<img src="https://img.shields.io/badge/COMMANDS-178-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
-<img src="https://img.shields.io/badge/ALIASES-389-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
+<img src="https://img.shields.io/badge/COMMANDS-182-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
+<img src="https://img.shields.io/badge/ALIASES-399-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
 <img src="https://img.shields.io/badge/NODE-%E2%89%A520-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="node" />
 
 <br><br>
@@ -45,7 +45,7 @@
 ---
 
 > ⚡ **TEXMEX-MD** — a self-hosted, environment-adaptive Multi-Device WhatsApp engine.
-> **178 commands** across **12 modules**, a Nothi-style web control room, and a
+> **182 commands** across **12 modules**, a Nothi-style web control room, and a
 > single-grey-tick DM freeze shield. Deploy anywhere you control the box.
 
 
@@ -61,7 +61,7 @@
    - Automatically falls back to writable temp storage on read-only container root filesystems.
    - Hybrid Sticker Engine: uses fast prebuilt **Sharp** binaries first and seamlessly falls back to **FFmpeg**, stamping `Pack: TEXMEX-MD | Author: TEXMEX-MD` EXIF metadata via pure-JS `node-webpmux`.
    - Full Baileys v7 **LID (`@lid`) + Phone Number (`@s.whatsapp.net`)** compatibility in groups and DMs.
-3. **178 Built-In Commands (389 Aliases) Across 13 Modular Plugins**
+3. **182 Built-In Commands (399 Aliases) Across 13 Modular Plugins**
    - **Core, Bio & Public Tunnel (`plugins/core.js`):** `.menu` (Sci-Fi Nexus + Anime AI DP), `.alive`, `.botdp`, `.ping`, `.runtime`, `.owner`, `.repo`, `.sysinfo`, `.web`, `.ports`, `.tunnel` / `.publicurl` / `.shareweb` (Official Cloudflare All-Devices HTTPS URL)
    - **AI Neural Voice & Audio Status Studio (`plugins/voice.js`):** `.tts` / `.say` / `.speak`, `.bibleaudio`, `.prayeraudio`, `.motivateaudio`, `.quoteaudio`, `.psychaudio`, `.voiceai`, `.pushvoice` (Voice Note directly to WhatsApp Status), `.setvoice` (Andrew, Aria, Kenyan Chilemba/Asilia, British Ryan, Swahili Rafiki), `.autovoice <on|off>`
    - **Downloader Hub (`plugins/downloader.js`):** `.ytmp4` / `.youtube` (YouTube Video Downloader), `.ytmp3` / `.play` (YouTube Audio), `.instagram` / `.ig`, `.facebook` / `.fb`, `.tiktok` / `.tt` (No-Watermark HD), `.mediafire` / `.mf`, `.img` (High-Res Image Downloader), `.video` / `.videod` (Universal Video Downloader)
@@ -384,6 +384,9 @@ reachable — it tells you exactly what to fix instead of failing silently.
 .movie pick 1               # download one specific variant
 .movie link 2               # just the archive page
 .movie trailer Dune         # YouTube trailer link
+.movie open Inception       # 6 browser options (JustWatch, Archive, Letterboxd…)
+.movie tv Breaking Bad      # TV series lookup + where it streams
+.movie tv Stranger Things GB  # with a region override
 ```
 
 <table>
@@ -526,6 +529,39 @@ slowed user file → peak 0.0491
 
 ---
 
+
+## 🎵 Music
+
+```
+.spotify blinding lights     # search Spotify catalogue
+.apple daft punk             # search Apple Music
+.track 2                     # full card: artwork, links, lyrics
+.shazam                      # reply to a voice note to identify it
+.shazam starboy              # ...or search by name
+```
+
+| Command | Source | Reality |
+|---|---|---|
+| `.apple` | iTunes Search API | ✅ Apple's own public endpoint — no key, no login |
+| `.spotify` | Deezer catalogue | ✅ real metadata + 30s preview |
+| `.shazam` | AudD / ACRCloud | ⚠️ **needs a key** |
+
+**Why `.spotify` reads Deezer:** Spotify's Web API needs a client secret, and their
+anonymous token endpoint returns **403 URL Blocked** from datacentre IPs. Deezer's
+public API returns the same shape — title, artist, album, duration, artwork, and a
+playable 30-second preview — so you get a real result instead of an error. Every
+card links out to real Spotify search.
+
+**Why Shazam needs a key:** Shazam's own endpoint is Cloudflare-guarded and wants an
+Apple-signed device token, so a bot can't call it. AudD (10 free lookups/day) and
+ACRCloud are the supported routes. Add `AUDD_API_KEY=` to `.env` and replying
+`.shazam` to a voice note starts working — no code changes.
+
+**Until a key is set, the bot says so plainly** rather than pretending it listened.
+`.shazam <song>` searches both catalogues by name and always works.
+
+---
+
 ## 🌐 Endpoints
 
 All endpoints are served by the embedded control room. There is **no hosted
@@ -536,7 +572,7 @@ instance** — run it yourself and point your own domain at it.
 | `GET` | `/` | Nothi-style control room |
 | `GET` | `/health` | Liveness probe for your host |
 | `GET` | `/api/status` | Full engine + cluster state |
-| `GET` | `/api/plugins` | 178 commands, grouped by category |
+| `GET` | `/api/plugins` | 182 commands, grouped by category |
 | `GET` | `/api/freeze` | Current freeze state |
 | `POST` | `/api/freeze/self` | Toggle self-freeze |
 | `POST` | `/api/freeze/user` | Freeze one number |

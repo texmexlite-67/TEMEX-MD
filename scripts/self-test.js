@@ -480,6 +480,7 @@ async function runSelfTests() {
     // ── 11. Streaming lookup + multi-option file resolver ──────────────────
     assert.equal(typeof MV.streamingOptions, 'function',
       'Movie engine must expose legal streaming lookup');
+    assert.equal(typeof MV.lookupShow, 'function', 'TV lookup must exist');
     assert.equal(typeof MV.resolveArchiveOptions, 'function',
       'Movie engine must expose the multi-option resolver');
 
@@ -498,6 +499,34 @@ async function runSelfTests() {
     assert.match(MV.fmtBytes(21 * 1048576), /^21 MB$/, 'fmtBytes handles the send limit scale');
 
     console.log('✅ [11/11] Streaming lookup + multi-option download resolver verified');
+
+    // ── 12. Music lookup ───────────────────────────────────────────────────
+    const MU = await import('../lib/music.js');
+    assert.equal(typeof MU.searchAppleMusic, 'function', 'Apple Music search must exist');
+    assert.equal(typeof MU.searchSpotify, 'function', 'Spotify catalogue search must exist');
+    assert.equal(typeof MU.identifyAudio, 'function', 'Audio identification must exist');
+    assert.equal(typeof MU.recognitionStatus, 'function', 'Recognition status must exist');
+
+    // formatting helpers
+    assert.equal(MU.fmtDuration(0), '0:00', 'fmtDuration handles zero');
+    assert.equal(MU.fmtDuration(200), '3:20', 'fmtDuration handles minutes');
+    assert.equal(MU.fmtDuration(5), '0:05', 'fmtDuration pads seconds');
+
+    // deep links must be real absolute URLs
+    const dlinks = MU.deepLinks({ title: 'Starboy', artist: 'The Weeknd' });
+    for (const k of ['spotify', 'apple', 'youtube', 'deezer', 'genius']) {
+      assert.ok(/^https:\/\//.test(dlinks[k]), `deepLinks.${k} must be an absolute URL`);
+    }
+
+    // recognition must never fabricate a match when unconfigured
+    const unconfigured = MU.recognitionStatus();
+    if (!unconfigured.enabled) {
+      const fake = await MU.identifyAudio(Buffer.from('not audio'), { filename: 'x.ogg' });
+      assert.equal(fake.ok, false, 'identifyAudio must not claim success when unconfigured');
+      assert.equal(fake.reason, 'unconfigured', 'identifyAudio must report unconfigured honestly');
+    }
+
+    console.log('✅ [12/12] Music lookup: Apple Music, Spotify catalogue & audio-recognition honesty verified');
 
   }
 

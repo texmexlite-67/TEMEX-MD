@@ -631,7 +631,7 @@ body[data-theme] .dot{box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 16%, tra
         </h2>
         <div class="sci-rule"></div>
         <p class="sci-sub">
-          Multi-device WhatsApp engine · <strong>178 commands</strong> · 204 dial codes ·
+          Multi-device WhatsApp engine · <strong>182 commands</strong> · 204 dial codes ·
           single-grey-tick freeze shield. Pick a free server, link your number, and you are live.
         </p>
         <div class="sci-cta">
@@ -661,7 +661,7 @@ body[data-theme] .dot{box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 16%, tra
           <div class="stat">
             <div class="label">Global Dial &amp; Core</div>
             <div class="value"><span class="y" id="statCountries">204</span></div>
-            <div class="sub" id="statCoreSub">E.164 prefixes · 178 cmds</div>
+            <div class="sub" id="statCoreSub">E.164 prefixes · 182 cmds</div>
           </div>
         </div>
       </div></div>
@@ -1030,7 +1030,7 @@ body[data-theme] .dot{box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 16%, tra
     <section class="section-block" id="sec-commands">
       <div class="panel"><div class="inner">
         <div class="section-title">
-          <h3><span id="cmdTotalCount">178</span> commands, <em style="font-style:italic;color:var(--acc)">interlinked</em></h3>
+          <h3><span id="cmdTotalCount">182</span> commands, <em style="font-style:italic;color:var(--acc)">interlinked</em></h3>
           <span class="tag dark">CLICK TO COPY · ⟶ TO JUMP</span>
         </div>
         <p style="color:var(--muted);font-size:.86rem;line-height:1.6;margin:0 0 16px;max-width:70ch;">
@@ -1043,7 +1043,7 @@ body[data-theme] .dot{box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 16%, tra
 
         <!-- live search -->
         <div class="search-row" style="grid-template-columns:1fr;">
-          <input id="cmdSearchInput" type="search" placeholder="Search 178 commands — try .movie, .bundles, .buy, .airtime, .hypertext…">
+          <input id="cmdSearchInput" type="search" placeholder="Search 182 commands — try .movie, .bundles, .buy, .airtime, .hypertext…">
         </div>
 
         <div class="cmd-grid" id="cmdGrid"></div>
@@ -1945,7 +1945,12 @@ const MANUAL_LINKS = {
   myorders:   ['buy','bundles','airtime'],
   networks:   ['bundles','wifi','airtime'],
   // movie cluster
-  movie:      ['movie','ytmp4','hypertext','music'],
+  movie:      ['movie','ytmp4','hypertext','open'],
+  open:       ['movie','ytmp4','where'],
+  spotify:    ['apple','track','shazam','ytmp3'],
+  apple:      ['spotify','track','shazam','music'],
+  track:      ['spotify','apple','shazam','ytmp3'],
+  shazam:     ['spotify','apple','track','music'],
   movies:     ['movie','ytmp4'],
   film:       ['movie','ytmp4'],
   ytmp4:      ['movie','ytmp3','music']

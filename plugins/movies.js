@@ -21,6 +21,7 @@ import {
   resolveArchiveFilm,
   resolveArchiveOptions,
   streamingOptions,
+  lookupShow,
   downloadToFile,
   fmtBytes,
   cleanup,
@@ -225,6 +226,80 @@ export default [
       }
 
       // ── .movie options <n> → every download variant ─────────────────────
+      // ── .movie open <title> → one-tap browser links ──────────────────────
+      // Some unlicensed download indexes were requested as sources. Those
+      // sites sit behind Cloudflare bot protection and serve unlicensed
+      // copies, so the bot does NOT scrape them. What it does instead is hand
+      // the user a clean, honest set of browser destinations — so they can
+      // watch in their own browser, not through a scrape.
+      if (sub === 'open' || sub === 'browser' || sub === 'sources' || sub === 'links') {
+        const q = a.slice(1).join(' ').trim();
+        if (!q) {
+          await m.reply(
+            sciFiCard('OPEN IN BROWSER 🌐', [
+              `Open a film in your browser instead of downloading it.`,
+              '',
+              `*Usage*`,
+              `  ${prefix}movie open Inception`,
+          `  ${prefix}movie tv Breaking Bad`,
+              `  ${prefix}movie open Dune 2021`,
+              '',
+              `Gives you direct search links for the sites you already use.`,
+              `_The bot does not scrape piracy sites — that is what gets a number banned._`
+            ])
+          );
+          return;
+        }
+
+        await m.reply(`🔎 Building browser links for *${q}*…`);
+
+        // Resolve the film so the links carry the right year
+        let film = null;
+        try {
+          film = await lookupFilm(q);
+        } catch {
+          film = null;
+        }
+
+        const title = film?.title || q;
+        const year = film?.year ? ` ${film.year}` : '';
+        const enc = encodeURIComponent(`${title}${year}`);
+
+        // Legal-first ordering. Everything here is a *search page* on a site the
+        // USER opens in their own browser — the bot itself fetches nothing.
+        const links = [
+          ['JustWatch — official streams', film?.justwatchUrl || `https://www.justwatch.com/us/search?q=${enc}`],
+          ['Internet Archive — free films', `https://archive.org/search?query=${enc}&and[]=mediatype%3A%22movies%22`],
+          ['YouTube — trailer', `https://www.youtube.com/results?search_query=${enc}+trailer`],
+          ['Google — every option', `https://www.google.com/search?q=${enc}+watch+online`],
+          ['Letterboxd — reviews & where to watch', `https://letterboxd.com/search/${enc}/`],
+          ['TMDB — cast, crew, similar', `https://www.themoviedb.org/search?query=${enc}`]
+        ];
+
+        const browserPreferred = process.env.MOVIE_BROWSER_URL || '';
+
+        const lines = [
+          `🎬 *${title}*${film?.year ? ` (${film.year})` : ''}`,
+          film?.plot ? `\n_${String(film.plot).slice(0, 150)}_` : '',
+          '',
+          '*Open in your browser*',
+          ...links.map(([label, url], i) => `${i + 1}. ${label}\n    ${url}`)
+        ].filter(Boolean);
+
+        if (browserPreferred) {
+          lines.push('', `*Your saved source*`, browserPreferred.replace('{query}', enc));
+        }
+
+        lines.push(
+          '',
+          `_Tap any link — it opens in WhatsApp's in-app browser or Chrome._`,
+          `_Set MOVIE_BROWSER_URL in .env to add your own site as option 5._`
+        );
+
+        await m.reply(sciFiCard('OPEN IN BROWSER 🌐', lines));
+        return;
+      }
+
       if (sub === 'options' || sub === 'sources' || sub === 'qualities' || sub === 'files') {
         const st = stateStore().get(m.chat);
         const n = Number.parseInt(a[1], 10);
@@ -407,6 +482,64 @@ export default [
         return;
       }
 
+      // ── .movie tv <series> → TV/season lookup ───────────────────────────
+      if (sub === 'tv' || sub === 'series' || sub === 'show') {
+        const q = a.slice(1).join(' ').trim();
+        if (!q) {
+          await m.reply(
+            sciFiCard('TV SERIES 📺', [
+              `Look up a TV show and see where it streams.`,
+              '',
+              `*Usage*`,
+              `  ${prefix}movie tv Breaking Bad`,
+              `  ${prefix}movie tv Stranger Things GB`,
+              '',
+              `_Region is optional — defaults to your configured region._`
+            ])
+          );
+          return;
+        }
+
+        const regionMatch = a.slice(1).find((x) => /^[a-zA-Z]{2}$/.test(x));
+        const title = a.slice(1).filter((x) => x !== regionMatch).join(' ').trim();
+
+        await m.reply(`📺 Looking up *${title}*…`);
+
+        let show;
+        try {
+          show = await lookupShow(title, regionMatch ? regionMatch.toUpperCase() : undefined);
+        } catch (e) {
+          await m.reply(`⚠️ Lookup failed: ${e.message}`);
+          return;
+        }
+        if (!show) {
+          await m.reply(`🔍 Could not find a series called *${title}*.`);
+          return;
+        }
+
+        const lines = [
+          `📺 *${show.title}*${show.year ? ` (${show.year})` : ''}`,
+          `Region  *${show.country}*`,
+          show.description ? `\n_${show.description.slice(0, 170)}_` : ''
+        ].filter(Boolean);
+
+        const fmt = (arr, icon) => arr.slice(0, 6).map((o) => `${icon} ${o.name}${o.price ? ` · ${o.price}` : ''}`);
+
+        if (show.offers.free.length) lines.push('', '*Free*', ...fmt(show.offers.free, '▸'));
+        if (show.offers.flatrate.length) lines.push('', '*Included with a subscription*', ...fmt(show.offers.flatrate, '▸'));
+        if (show.offers.ads.length) lines.push('', '*Free with ads*', ...fmt(show.offers.ads, '▸'));
+        if (show.offers.rent.length) lines.push('', '*Rent (per episode/season)*', ...fmt(show.offers.rent, '▸'));
+        if (show.offers.buy.length) lines.push('', '*Buy*', ...fmt(show.offers.buy, '▸'));
+
+        if (!show.total) {
+          lines.push('', `Nothing licensed in *${show.country}*.`, `Try: *${prefix}movie tv ${show.title} US*`);
+        }
+
+        lines.push('', `*All seasons & episodes*  ${show.justwatchUrl}`);
+        await m.reply(sciFiCard('TV SERIES 📺', lines));
+        return;
+      }
+
       // ── .movie trailer <title> ───────────────────────────────────────────
       if (sub === 'trailer' || sub === 'preview') {
         const q = a.slice(1).join(' ').trim();
@@ -445,6 +578,8 @@ export default [
           '',
           '*Where to watch legally*',
           `  ${prefix}movie where Inception`,
+          `  ${prefix}movie open Inception`,
+          `  ${prefix}movie tv Breaking Bad`,
           '',
           '*Other*',
           `  ${prefix}movie options 1`,
