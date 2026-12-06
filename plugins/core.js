@@ -51,6 +51,27 @@ export default [
       const query = (args[0] || '').toLowerCase();
       const grouped = getCommandsByCategory();
 
+      // Bare .menu → offer the tap-to-pick list first. If the client refuses
+      // native lists, sendSelectable falls back to numbered text and we then
+      // show the full classic matrix below, so nothing is lost either way.
+      if (!query) {
+        let landed = null;
+        try {
+          const { sendCommandPicker } = await import('./menu_select.js');
+          landed = await sendCommandPicker(
+            sock,
+            m,
+            Object.values(grouped).flat(),
+            prefix
+          );
+        } catch {
+          landed = null;
+        }
+        if (landed?.method === 'list' || landed?.method === 'buttons') {
+          return; // native sheet already delivered
+        }
+      }
+
       // Specific category or command lookup
       if (query) {
         if (grouped[query]) {

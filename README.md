@@ -9,8 +9,8 @@
 <a href="https://github.com/texmexlite-67/TEMEX-MD">
   <img src="https://img.shields.io/badge/VERSION-2.0.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
 </a>
-<img src="https://img.shields.io/badge/COMMANDS-182-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
-<img src="https://img.shields.io/badge/ALIASES-399-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
+<img src="https://img.shields.io/badge/COMMANDS-188-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
+<img src="https://img.shields.io/badge/ALIASES-415-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
 <img src="https://img.shields.io/badge/NODE-%E2%89%A520-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="node" />
 
 <br><br>
@@ -45,7 +45,7 @@
 ---
 
 > ⚡ **TEXMEX-MD** — a self-hosted, environment-adaptive Multi-Device WhatsApp engine.
-> **182 commands** across **12 modules**, a Nothi-style web control room, and a
+> **188 commands** across **17 plugin modules**, a Nothi-style web control room, and a
 > single-grey-tick DM freeze shield. Deploy anywhere you control the box.
 
 
@@ -61,7 +61,7 @@
    - Automatically falls back to writable temp storage on read-only container root filesystems.
    - Hybrid Sticker Engine: uses fast prebuilt **Sharp** binaries first and seamlessly falls back to **FFmpeg**, stamping `Pack: TEXMEX-MD | Author: TEXMEX-MD` EXIF metadata via pure-JS `node-webpmux`.
    - Full Baileys v7 **LID (`@lid`) + Phone Number (`@s.whatsapp.net`)** compatibility in groups and DMs.
-3. **182 Built-In Commands (399 Aliases) Across 13 Modular Plugins**
+3. **188 Built-In Commands (415 Aliases) Across 17 Modular Plugins**
    - **Core, Bio & Public Tunnel (`plugins/core.js`):** `.menu` (Sci-Fi Nexus + Anime AI DP), `.alive`, `.botdp`, `.ping`, `.runtime`, `.owner`, `.repo`, `.sysinfo`, `.web`, `.ports`, `.tunnel` / `.publicurl` / `.shareweb` (Official Cloudflare All-Devices HTTPS URL)
    - **AI Neural Voice & Audio Status Studio (`plugins/voice.js`):** `.tts` / `.say` / `.speak`, `.bibleaudio`, `.prayeraudio`, `.motivateaudio`, `.quoteaudio`, `.psychaudio`, `.voiceai`, `.pushvoice` (Voice Note directly to WhatsApp Status), `.setvoice` (Andrew, Aria, Kenyan Chilemba/Asilia, British Ryan, Swahili Rafiki), `.autovoice <on|off>`
    - **Downloader Hub (`plugins/downloader.js`):** `.ytmp4` / `.youtube` (YouTube Video Downloader), `.ytmp3` / `.play` (YouTube Audio), `.instagram` / `.ig`, `.facebook` / `.fb`, `.tiktok` / `.tt` (No-Watermark HD), `.mediafire` / `.mf`, `.img` (High-Res Image Downloader), `.video` / `.videod` (Universal Video Downloader)
@@ -255,6 +255,29 @@ leaks into a DM, and a self theme never affects others.
 
 Renders real HD video (up to 1080×1920) with 7 styles:
 `neon` `glitch` `chrome` `fire` `frost` `gold` `rainbow`
+
+### 🗂️ Tap-to-pick menus
+```
+.menu          # opens a native WhatsApp list sheet (tap, don't type)
+.pick 3        # works on every client, even ones that drop lists
+categories     # browse by category, then pick a number
+```
+Falls back to numbered text automatically when a client refuses lists.
+
+### 📸 `.mypictoai` — casual photo studio
+```
+.mypictoai a girl in a black hoodie at golden hour
+.skill         # list loaded skill files
+.whodis        # show a member's profile photo + name
+```
+Prompt sculpting is driven by `skills/casual-photo/SKILL.md`. Without an
+`IMAGE_MODEL_API_KEY` the bot shows you the resolved prompt instead of
+pretending it rendered something.
+
+### 🖼️ 4K status posts
+```
+.status4k      # reply to an image/video → posts it to your status in HD
+```
 
 </td>
 <td width="50%" valign="top">
@@ -572,7 +595,7 @@ instance** — run it yourself and point your own domain at it.
 | `GET` | `/` | Nothi-style control room |
 | `GET` | `/health` | Liveness probe for your host |
 | `GET` | `/api/status` | Full engine + cluster state |
-| `GET` | `/api/plugins` | 182 commands, grouped by category |
+| `GET` | `/api/plugins` | 188 commands, grouped by category |
 | `GET` | `/api/freeze` | Current freeze state |
 | `POST` | `/api/freeze/self` | Toggle self-freeze |
 | `POST` | `/api/freeze/user` | Freeze one number |
