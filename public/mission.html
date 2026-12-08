@@ -1,0 +1,1610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TEXMEX-MD // MISSION CONTROL</title>
+<script>
+/* apply the saved theme before first paint — prevents a mint→violet flash */
+(function(){
+  try {
+    var t = localStorage.getItem('mc.theme') || 'mint';
+    document.documentElement.setAttribute('data-theme', t);
+  } catch(e) { document.documentElement.setAttribute('data-theme','mint'); }
+})();
+</script>
+<style>
+/* ══════════════════════════════════════════════════════════════════
+   TEXMEX-MD // MISSION CONTROL
+   Cyber-terminal skin: near-black grid, mint accent, mono type.
+   Colour used sparingly and semantically:
+     mint  = healthy / online      amber = degraded / awaiting
+     red   = offline / error       pink  = human/chat metrics
+     amber-gold = message volume
+   ══════════════════════════════════════════════════════════════════ */
+@import url('/fonts/fonts.css');
+
+:root{
+  --bg:#05070a;
+  --bg-2:#070a0f;
+  --panel:#0a0e14;
+  --panel-2:#0c1118;
+  --line:#152028;
+  --line-soft:#101820;
+  --txt:#d6e4e2;
+  --txt-dim:#7c8f92;
+  --txt-faint:#4e5f63;
+  /* accent is the themeable one — everything else derives from it */
+  --acc:#2effa6;
+  --acc-dim:#1aa876;
+  --acc-rgb:46,255,166;
+  --mint:var(--acc);
+  --mint-dim:var(--acc-dim);
+  --pink-rgb:255,46,154;
+  --amber-rgb:255,176,46;
+  --red-rgb:255,77,94;
+  --blue-rgb:92,200,255;
+  --mint-glow:rgba(var(--acc-rgb),.14);
+  --amber:#ffb02e;
+  --red:#ff4d5e;
+  --pink:#ff2e9a;
+  --gold:#ffb02e;
+  /* sci-fi stack, self-hosted */
+  --mono:'Share Tech Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Rajdhani','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --display:'Orbitron','Rajdhani',system-ui,sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--txt);
+  font-family:var(--sans);font-size:13px;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+/* the faint engineering grid that sits under everything */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse 90% 80% at 50% 0%,#000 40%,transparent 100%);
+}
+/* vignette + scanlines */
+body::after{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse 80% 60% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%);
+  opacity:.5;
+}
+
+
+.mono{font-family:var(--mono)}
+
+/* ───────────── shell ───────────── */
+.shell{position:relative;z-index:2;display:grid;grid-template-columns:238px 1fr;height:100vh}
+
+/* ───────────── sidebar ───────────── */
+.side{
+  background:linear-gradient(180deg,var(--bg-2),var(--bg));
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0;
+}
+.brand{
+  display:flex;align-items:center;gap:11px;
+  padding:17px 18px 15px;border-bottom:1px solid var(--line-soft);
+}
+.brand-mark{
+  width:35px;height:35px;border-radius:9px;flex:none;
+  border:1px solid rgba(var(--acc-rgb),.42);
+  background:linear-gradient(145deg,rgba(var(--acc-rgb),.20),rgba(var(--acc-rgb),.03));
+  display:grid;place-items:center;
+  box-shadow:0 0 18px -4px var(--mint-glow),inset 0 0 14px -6px var(--mint-glow);
+}
+.brand-mark svg{width:19px;height:19px;stroke:var(--acc);fill:none;stroke-width:1.7}
+.brand-txt{min-width:0}
+.brand-txt b{
+  display:block;font-family:var(--display);font-size:14.5px;font-weight:900;
+  letter-spacing:.12em;color:#eaf7f3;line-height:1.1;
+}
+.brand-txt span{
+  display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.22em;
+  color:var(--txt-faint);margin-top:3px;
+}
+.side-status{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 18px;border-bottom:1px solid var(--line-soft);
+}
+.conn{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;color:var(--mint)}
+.conn.off{color:var(--amber)}
+.conn.err{color:var(--red)}
+.conn i{
+  width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;
+  box-shadow:0 0 8px currentColor;animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.28}}
+.ver{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--txt-faint);
+  border:1px solid var(--line);border-radius:5px;padding:3px 6px;
+}
+.nav{flex:1;overflow-y:auto;padding:10px 0}
+.nav::-webkit-scrollbar{width:5px}
+.nav::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.nav button{
+  all:unset;display:flex;align-items:center;gap:11px;width:100%;
+  padding:9.5px 18px;cursor:pointer;color:var(--txt-dim);
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.01em;
+  border-left:2px solid transparent;transition:.14s;
+}
+.nav button:hover{color:var(--txt);background:rgba(var(--acc-rgb),.035)}
+.nav button.on{
+  color:var(--mint);background:rgba(var(--acc-rgb),.075);
+  border-left-color:var(--mint);
+}
+.nav button svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;opacity:.9}
+.nav .count{
+  margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--txt-faint);
+  border:1px solid var(--line);border-radius:4px;padding:1px 5px;
+}
+.side-foot{
+  padding:13px 18px;border-top:1px solid var(--line-soft);
+  font-family:var(--mono);font-size:9px;line-height:1.75;color:var(--txt-faint);
+}
+.side-foot b{color:var(--txt-dim);font-weight:500}
+.side-foot a{color:var(--mint-dim);text-decoration:none}
+.side-foot a:hover{color:var(--mint)}
+
+/* ───────────── main ───────────── */
+.main{overflow-y:auto;min-height:0;position:relative}
+.main::-webkit-scrollbar{width:7px}
+.main::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.topbar{
+  display:flex;align-items:center;gap:9px;
+  padding:11px 22px;border-bottom:1px solid var(--line-soft);
+  background:rgba(7,10,15,.86);backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:20;
+}
+.topbar svg{width:14px;height:14px;stroke:var(--acc);fill:none;stroke-width:1.7}
+.topbar b{
+  font-family:var(--display);font-size:10px;letter-spacing:.2em;color:var(--txt-dim);font-weight:700;
+}
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:9.5px;color:var(--txt-faint)}
+.topbar .host{display:flex;align-items:center;gap:6px;color:var(--txt-dim)}
+.topbar .host i{width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 7px var(--mint)}
+.pad{padding:24px 22px 40px;max-width:1500px}
+
+/* ───────────── hero ───────────── */
+.hero{margin-bottom:20px}
+.hero h1{
+  margin:0;font-family:var(--display);font-size:27px;font-weight:900;
+  letter-spacing:.02em;color:#f2fbf8;line-height:1.15;
+  text-shadow:0 0 34px rgba(var(--acc-rgb),.22),0 2px 20px rgba(0,0,0,.8);
+}
+.hero h1 em{font-style:normal;color:var(--mint)}
+.hero p{
+  margin:7px 0 0;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.055em;color:var(--txt-faint);
+}
+
+/* ───────────── ident banner ───────────── */
+.ident{
+  position:relative;border:1px solid rgba(var(--acc-rgb),.26);border-radius:var(--r);
+  background:
+    linear-gradient(180deg,rgba(var(--acc-rgb),.045),rgba(var(--acc-rgb),.012)),
+    var(--panel);
+  padding:17px 20px;margin-bottom:18px;
+  box-shadow:inset 0 0 40px -20px var(--mint-glow);
+}
+.ident::before,.ident::after{
+  content:'';position:absolute;width:11px;height:11px;
+  border-color:var(--mint);border-style:solid;opacity:.75;
+}
+.ident::before{top:-1px;left:-1px;border-width:1.5px 0 0 1.5px;border-radius:3px 0 0 0}
+.ident::after{bottom:-1px;right:-1px;border-width:0 1.5px 1.5px 0;border-radius:0 0 3px 0}
+.ident pre{
+  margin:0;font-family:var(--mono);font-size:11.5px;line-height:2;
+  color:var(--mint);letter-spacing:.03em;white-space:pre-wrap;word-break:break-word;
+}
+.ident pre .k{color:var(--txt-faint)}
+.ident pre .v{color:var(--mint)}
+.ident pre .t{color:#eaf7f3;font-weight:700;letter-spacing:.09em}
+
+/* ───────────── stat cards ───────────── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:26px}
+.stat{
+  position:relative;border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  padding:14px 16px 15px;overflow:hidden;transition:.18s;
+}
+.stat:hover{border-color:#1d2c36;transform:translateY(-1px)}
+.stat .lab{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.185em;
+  color:var(--txt-faint);text-transform:uppercase;
+}
+.stat .val{
+  font-family:var(--mono);font-size:26px;font-weight:700;line-height:1.15;
+  margin:9px 0 5px;letter-spacing:-.5px;
+}
+.stat .sub{font-family:var(--mono);font-size:9px;letter-spacing:.045em;color:var(--txt-faint)}
+.stat .ico{
+  position:absolute;top:13px;right:13px;width:26px;height:26px;border-radius:7px;
+  display:grid;place-items:center;border:1px solid var(--line);
+}
+.stat .ico svg{width:13px;height:13px;fill:none;stroke-width:1.7}
+.stat.mint .val{color:var(--mint)}   .stat.mint .ico{background:rgba(var(--acc-rgb),.07);border-color:rgba(var(--acc-rgb),.28)}
+.stat.mint .ico svg{stroke:var(--acc)}
+.stat.blue .val{color:#5cc8ff}       .stat.blue .ico{background:rgba(var(--blue-rgb),.07);border-color:rgba(var(--blue-rgb),.28)}
+.stat.blue .ico svg{stroke:#5cc8ff}
+.stat.pink .val{color:var(--pink)}   .stat.pink .ico{background:rgba(var(--pink-rgb),.07);border-color:rgba(var(--pink-rgb),.28)}
+.stat.pink .ico svg{stroke:var(--pink)}
+.stat.gold .val{color:var(--gold)}   .stat.gold .ico{background:rgba(var(--amber-rgb),.07);border-color:rgba(var(--amber-rgb),.28)}
+.stat.gold .ico svg{stroke:var(--gold)}
+
+/* ───────────── section headings ───────────── */
+.sechead{
+  display:flex;align-items:center;gap:8px;margin:0 0 11px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.185em;
+  color:var(--txt-dim);text-transform:uppercase;
+}
+.sechead svg{width:13px;height:13px;stroke:var(--acc);fill:none;stroke-width:1.8}
+.sechead .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.sechead .note{font-size:8.5px;letter-spacing:.1em;color:var(--txt-faint);text-transform:none}
+
+/* ───────────── two column ───────────── */
+.cols{display:grid;grid-template-columns:1fr 372px;gap:16px;align-items:start}
+
+/* ───────────── service list ───────────── */
+.card{
+  border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  overflow:hidden;
+}
+.svc{display:flex;align-items:center;gap:13px;padding:12.5px 15px;border-top:1px solid var(--line-soft)}
+.svc:first-child{border-top:0}
+.svc .ico{
+  width:31px;height:31px;flex:none;border-radius:8px;display:grid;place-items:center;
+  border:1px solid var(--line);background:rgba(var(--acc-rgb),.04);
+}
+.svc .ico svg{width:15px;height:15px;stroke:var(--acc);fill:none;stroke-width:1.6;opacity:.85}
+.svc.off .ico{border-color:rgba(var(--amber-rgb),.3);background:rgba(var(--amber-rgb),.06)}
+.svc.off .ico svg{stroke:var(--amber)}
+.svc.err .ico{border-color:rgba(var(--red-rgb),.3);background:rgba(var(--red-rgb),.06)}
+.svc.err .ico svg{stroke:var(--red)}
+.svc .txt{min-width:0;flex:1}
+.svc .txt b{display:block;font-size:12.5px;font-weight:500;color:#dfeeea;line-height:1.35}
+.svc .txt span{
+  display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.035em;
+  color:var(--txt-faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;flex:none;
+  font-family:var(--mono);font-size:8px;letter-spacing:.16em;font-weight:600;
+  padding:3.5px 8px;border-radius:5px;text-transform:uppercase;
+}
+.badge.ok{color:var(--mint);background:rgba(var(--acc-rgb),.09);border:1px solid rgba(var(--acc-rgb),.32)}
+.badge.warn{color:var(--amber);background:rgba(var(--amber-rgb),.09);border:1px solid rgba(var(--amber-rgb),.32)}
+.badge.bad{color:var(--red);background:rgba(var(--red-rgb),.09);border:1px solid rgba(var(--red-rgb),.32)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+
+/* ───────────── gauges / charts ───────────── */
+.gaugewrap{padding:14px 15px 15px}
+.gaugewrap .ghead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+.gaugewrap .ghead .n{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;color:var(--txt-faint);text-transform:uppercase}
+.gaugewrap .ghead .v{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--mint)}
+canvas.spark{display:block;width:100%;height:52px}
+.bar-outer{height:5px;border-radius:3px;background:#0e161d;overflow:hidden;margin-top:2px}
+.bar-inner{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--acc-dim),var(--acc));box-shadow:0 0 12px -2px var(--acc);transition:width .5s}
+.stack{display:flex;flex-direction:column;gap:13px}
+.mini-note{font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:var(--txt-faint);margin-top:7px}
+
+/* ───────────── logs / table ───────────── */
+.logs{max-height:280px;overflow-y:auto;font-family:var(--mono);font-size:10.5px}
+.logs::-webkit-scrollbar{width:5px}
+.logs::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.logrow{display:flex;gap:10px;padding:7px 15px;border-top:1px solid var(--line-soft);line-height:1.5}
+.logrow:first-child{border-top:0}
+.logrow .ts{color:var(--txt-faint);flex:none;font-size:9.5px}
+.logrow .lv{flex:none;font-size:8.5px;letter-spacing:.1em;padding:1px 5px;border-radius:3px;height:15px}
+.logrow .lv.OK{color:var(--mint);background:rgba(var(--acc-rgb),.1)}
+.logrow .lv.INFO{color:#5cc8ff;background:rgba(var(--blue-rgb),.1)}
+.logrow .lv.WARN{color:var(--amber);background:rgba(var(--amber-rgb),.1)}
+.logrow .lv.ERROR{color:var(--red);background:rgba(var(--red-rgb),.1)}
+.logrow .msg{color:var(--txt-dim);word-break:break-word}
+
+/* ───────────── commands ───────────── */
+.toolbar{display:flex;gap:9px;margin-bottom:13px;flex-wrap:wrap}
+.search{
+  flex:1;min-width:200px;display:flex;align-items:center;gap:8px;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel);
+  padding:0 11px;transition:.16s;
+}
+.search:focus-within{border-color:rgba(var(--acc-rgb),.45);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.07)}
+.search svg{width:13px;height:13px;stroke:var(--txt-faint);fill:none;stroke-width:1.8;flex:none}
+.search input{
+  all:unset;flex:1;padding:9px 0;font-family:var(--mono);font-size:11.5px;color:var(--txt);
+}
+.search input::placeholder{color:var(--txt-faint)}
+.chip{
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--panel);color:var(--txt-dim);cursor:pointer;transition:.14s;
+}
+.chip:hover{color:var(--txt);border-color:#20303a}
+.chip.on{color:var(--mint);border-color:rgba(var(--acc-rgb),.4);background:rgba(var(--acc-rgb),.07)}
+.cmdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:9px}
+.cmd{
+  border:1px solid var(--line);border-radius:8px;
+  background:var(--panel);
+  padding:10px 12px;transition:.14s;
+}
+.cmd:hover{border-color:rgba(var(--acc-rgb),.3);background:var(--panel-2)}
+.cmd .nm{font-family:var(--mono);font-size:11.5px;color:var(--mint);font-weight:600}
+.cmd .nm .px{color:var(--txt-faint)}
+.cmd .ds{font-size:10.5px;color:var(--txt-dim);margin-top:4px;line-height:1.45}
+.cmd .al{font-family:var(--mono);font-size:8.5px;color:var(--txt-faint);margin-top:5px;letter-spacing:.03em}
+.empty{
+  padding:38px;text-align:center;font-family:var(--mono);font-size:11px;
+  color:var(--txt-faint);letter-spacing:.08em;
+}
+
+/* ───────────── pairing ───────────── */
+.pairgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px}
+.slot{
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--panel);
+  padding:14px;transition:.15s;
+}
+.slot:hover{border-color:#20303a}
+.slot .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.slot .lbl{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--txt-faint)}
+.slot .qrbox{
+  aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:#fff;
+  display:grid;place-items:center;overflow:hidden;margin-bottom:10px;
+}
+.slot .qrbox img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.slot .qrbox .ph{color:#5a6a70;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-align:center;padding:10px}
+.slot .meta{font-family:var(--mono);font-size:8.5px;color:var(--txt-faint);line-height:1.7;letter-spacing:.03em}
+.slot .meta b{color:var(--txt-dim);font-weight:500}
+
+/* ───────────── misc ───────────── */
+
+/* ══════════════════════════════════════════════════════════════════
+   FLOATING LAYER — React-style mount/float primitives
+   `.float-in` staggers on mount; `.lift` adds pointer-tracked tilt.
+   Both degrade to nothing under prefers-reduced-motion.
+   ══════════════════════════════════════════════════════════════════ */
+@keyframes floatIn{
+  from{opacity:0; transform:translateY(14px) scale(.985)}
+  to  {opacity:1; transform:none}
+}
+@keyframes bob{
+  0%,100%{transform:translateY(0)}
+  50%    {transform:translateY(-5px)}
+}
+.float-in{animation:floatIn .5s cubic-bezier(.22,1,.36,1) both}
+.float-in:nth-child(1){animation-delay:.02s}
+.float-in:nth-child(2){animation-delay:.07s}
+.float-in:nth-child(3){animation-delay:.12s}
+.float-in:nth-child(4){animation-delay:.17s}
+.float-in:nth-child(5){animation-delay:.22s}
+.float-in:nth-child(6){animation-delay:.27s}
+
+/* subtle idle bob on the stat cards so the page feels alive */
+.stat.bob{animation:bob 6.5s ease-in-out infinite}
+.stat:nth-child(2).bob{animation-delay:-1.6s}
+.stat:nth-child(3).bob{animation-delay:-3.2s}
+.stat:nth-child(4).bob{animation-delay:-4.8s}
+
+/* pointer-tracked tilt: --mx/--my are set by JS in -1..1 */
+.lift{
+  transform-style:preserve-3d;
+  transition:transform .18s cubic-bezier(.22,1,.36,1), box-shadow .25s, border-color .25s;
+}
+.lift:hover{
+  transform:perspective(900px) rotateX(calc(var(--my,0) * -3.2deg)) rotateY(calc(var(--mx,0) * 3.6deg)) translateY(-3px);
+  border-color:rgba(var(--acc-rgb),.42) !important;
+  box-shadow:0 18px 44px -22px rgba(0,0,0,.95), 0 0 34px -16px var(--mint-glow);
+  z-index:5;
+}
+/* the mint sweep that rides the top edge of a card on hover */
+.lift{position:relative;overflow:hidden}
+.lift::after{
+  content:'';position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--mint),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.lift:hover::after{opacity:.85}
+
+/* live status dot pulse reused by the conn badge */
+@keyframes ring{
+  0%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.5)}
+  70%{box-shadow:0 0 0 7px rgba(var(--acc-rgb),0)}
+  100%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),0)}
+}
+.conn i{animation:pulse 2.4s ease-in-out infinite, ring 2.4s ease-out infinite}
+
+@media (prefers-reduced-motion: reduce){
+  .float-in,.stat.bob,body::before,.conn i{animation:none !important}
+  .lift:hover{transform:none}
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   THEME SYSTEM
+   Each theme re-declares the same token set on :root, so switching
+   is a single attribute change — no reflow, no reload.
+   ══════════════════════════════════════════════════════════════════ */
+html[data-theme="mint"]{
+  --bg:#05070a; --bg-2:#070a0f; --panel:#0a0e14; --panel-2:#0c1118;
+  --line:#152028; --line-soft:#101820;
+  --txt:#d6e4e2; --txt-dim:#7c8f92; --txt-faint:#4e5f63;
+  --acc:#2effa6; --acc-dim:#1aa876; --acc-rgb:46,255,166;
+  --grid:rgba(var(--acc-rgb),.030);
+}
+html[data-theme="violet"]{
+  --bg:#07040f; --bg-2:#0a0616; --panel:#0e0919; --panel-2:#120c20;
+  --line:#241a3a; --line-soft:#1b1430;
+  --txt:#e2dcf5; --txt-dim:#9284b5; --txt-faint:#5f5280;
+  --acc:#a855f7; --acc-dim:#7c3aed; --acc-rgb:168,85,247;
+  --grid:rgba(var(--acc-rgb),.045);
+}
+html[data-theme="ember"]{
+  --bg:#0b0604; --bg-2:#100806; --panel:#150c08; --panel-2:#1a100a;
+  --line:#2e1c12; --line-soft:#241610;
+  --txt:#f0e0d4; --txt-dim:#a88c78; --txt-faint:#6b5546;
+  --acc:#ff7a45; --acc-dim:#c2410c; --acc-rgb:255,122,69;
+  --grid:rgba(var(--acc-rgb),.038);
+}
+html[data-theme="ice"]{
+  --bg:#04080d; --bg-2:#060b12; --panel:#081017; --panel-2:#0a141d;
+  --line:#122633; --line-soft:#0e1d28;
+  --txt:#d4e8f2; --txt-dim:#7ba0b5; --txt-faint:#4a6a7d;
+  --acc:#38bdf8; --acc-dim:#0284c7; --acc-rgb:56,189,248;
+  --grid:rgba(var(--acc-rgb),.040);
+}
+html[data-theme="gold"]{
+  --bg:#08060a; --bg-2:#0b0810; --panel:#100c14; --panel-2:#140f19;
+  --line:#2a2030; --line-soft:#201828;
+  --txt:#f2e9d8; --txt-dim:#a89578; --txt-faint:#6d5f4a;
+  --acc:#e8b93a; --acc-dim:#a67c00; --acc-rgb:232,185,58;
+  --grid:rgba(var(--acc-rgb),.034);
+}
+html[data-theme="sakura"]{
+  --bg:#0a0508; --bg-2:#0e070b; --panel:#130a10; --panel-2:#180d14;
+  --line:#301c28; --line-soft:#261620;
+  --txt:#f5dee8; --txt-dim:#b58a9f; --txt-faint:#7d5a6b;
+  --acc:#ff6fa5; --acc-dim:#d63f7c; --acc-rgb:255,111,165;
+  --grid:rgba(var(--acc-rgb),.040);
+}
+html[data-theme="crimson"]{
+  --bg:#0a0405; --bg-2:#0e0608; --panel:#14090b; --panel-2:#1a0c0f;
+  --line:#331519; --line-soft:#281014;
+  --txt:#f5dcdd; --txt-dim:#b0878a; --txt-faint:#7a575a;
+  --acc:#ff4d5e; --acc-dim:#b91c2e; --acc-rgb:255,77,94;
+  --grid:rgba(var(--acc-rgb),.038);
+}
+
+/* every theme transition is smooth, never jarring */
+html.theming *,html.theming *::before,html.theming *::after{
+  transition:background-color .45s ease, border-color .45s ease, color .45s ease, box-shadow .45s ease !important;
+}
+
+
+/* ── 3D room embed ── */
+.roomwrap{display:flex;flex-direction:column;height:calc(100vh - 44px);min-height:560px}
+.roombar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 22px;border-bottom:1px solid var(--line-soft);
+  background:rgba(7,10,15,.86);backdrop-filter:blur(10px);flex:none;
+}
+.roombar .rl{display:flex;align-items:center;gap:9px}
+.roombar svg{width:15px;height:15px;stroke:var(--acc);fill:none;stroke-width:1.7}
+.roombar b{
+  font-family:var(--display);font-size:10.5px;letter-spacing:.19em;
+  color:var(--txt-dim);font-weight:700;
+}
+.rlive{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:8px;letter-spacing:.16em;
+  color:var(--acc);background:rgba(var(--acc-rgb),.09);
+  border:1px solid rgba(var(--acc-rgb),.3);border-radius:5px;padding:2px 7px;
+}
+.rlive i{width:5px;height:5px;border-radius:50%;background:var(--acc);box-shadow:0 0 7px var(--acc);animation:pulse 2.2s ease-in-out infinite}
+.roombar .rr{display:flex;gap:7px}
+.roomctl{
+  all:unset;cursor:pointer;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;
+  color:var(--txt-dim);border:1px solid var(--line);border-radius:6px;padding:5px 9px;
+  transition:.15s;
+}
+.roomctl:hover{color:var(--acc);border-color:rgba(var(--acc-rgb),.4)}
+#roomFrame,#nwFrame{
+  flex:1;width:100%;border:0;display:block;background:#05070a;
+}
+.roomhint{
+  padding:8px 22px;border-top:1px solid var(--line-soft);flex:none;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:var(--txt-faint);
+  background:rgba(7,10,15,.8);
+}
+.roomhint kbd{
+  font-family:var(--mono);font-size:8px;padding:1px 4px;border-radius:3px;
+  border:1px solid var(--line);color:var(--txt-dim);background:rgba(255,255,255,.03);
+}
+
+/* ── the theme picker ── */
+#themeBtn{
+  all:unset;display:flex;align-items:center;gap:7px;cursor:pointer;
+  padding:5px 9px;border-radius:8px;border:1px solid var(--line);
+  background:rgba(255,255,255,.02);transition:.16s;
+  font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:var(--txt-dim);
+}
+#themeBtn:hover{border-color:rgba(var(--acc-rgb),.45);color:var(--txt)}
+#themeBtn .sw{
+  width:9px;height:9px;border-radius:50%;background:var(--acc);
+  box-shadow:0 0 9px var(--acc);flex:none;
+}
+#themePop{
+  position:fixed;top:56px;right:20px;z-index:120;width:266px;
+  border:1px solid var(--line);border-radius:13px;overflow:hidden;
+  background:rgba(9,12,17,.97);
+  box-shadow:0 26px 70px -24px #000, 0 0 0 1px rgba(var(--acc-rgb),.08);
+  backdrop-filter:blur(18px) saturate(1.2);
+  opacity:0;transform:translateY(-7px) scale(.985);pointer-events:none;
+  transition:opacity .18s ease, transform .18s ease;
+}
+#themePop.open{opacity:1;transform:none;pointer-events:auto}
+#themePop .head{
+  padding:11px 13px 9px;border-bottom:1px solid var(--line-soft);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.19em;
+  color:var(--txt-faint);text-transform:uppercase;
+}
+#themePop .list{padding:6px}
+#themePop .opt{
+  all:unset;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+  padding:8px 9px;border-radius:8px;cursor:pointer;transition:.13s;
+}
+#themePop .opt:hover{background:rgba(var(--acc-rgb),.06)}
+#themePop .opt.on{background:rgba(var(--acc-rgb),.11)}
+#themePop .opt .dot{
+  width:16px;height:16px;border-radius:50%;flex:none;position:relative;
+  border:1px solid rgba(255,255,255,.14);
+}
+#themePop .opt .dot::after{
+  content:'';position:absolute;inset:-3px;border-radius:50%;
+  border:1.5px solid transparent;transition:.15s;
+}
+#themePop .opt.on .dot::after{border-color:var(--acc)}
+#themePop .opt .nm{
+  font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--txt);
+  letter-spacing:.01em;
+}
+#themePop .opt .ds{
+  font-family:var(--mono);font-size:8.5px;color:var(--txt-faint);
+  letter-spacing:.05em;margin-top:1px;
+}
+#themePop .opt .tick{
+  margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--acc);
+  opacity:0;transition:.15s;
+}
+#themePop .opt.on .tick{opacity:1}
+
+.toastwrap{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;flex-direction:column;gap:8px}
+.tst{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  padding:10px 14px;border-radius:8px;
+  background:rgba(10,14,20,.97);border:1px solid rgba(var(--acc-rgb),.4);
+  color:var(--mint);box-shadow:0 8px 30px rgba(0,0,0,.6);
+  animation:tin .22s ease both;
+}
+.tst.bad{border-color:rgba(var(--red-rgb),.45);color:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.skel{color:var(--txt-faint);font-family:var(--mono);font-size:11px;padding:20px;text-align:center;letter-spacing:.1em}
+
+@media(max-width:1180px){
+  .cols{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:820px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:238px;z-index:60;transform:translateX(-100%);transition:.2s}
+  .side.open{transform:none}
+  .pad{padding:18px 14px 34px}
+  .hero h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24"><polyline points="13 2 4 14 11 14 10 22 20 9 13 9 13 2"/></svg>
+      </div>
+      <div class="brand-txt">
+        <b>TEXMEX-MD</b>
+        <span>CYBER-MD NEXUS</span>
+      </div>
+    </div>
+
+    <div class="side-status">
+      <div class="conn" id="connBadge"><i></i><span id="connTxt">CONNECTING</span></div>
+      <div class="ver" id="verBadge">v—</div>
+    </div>
+
+    <nav class="nav" id="nav"></nav>
+
+    <div class="side-foot">
+      <b>Owner</b> · <span id="footOwner">—</span><br>
+      <a id="footRepo" href="https://github.com/texmexlite-67/TEMEX-MD" target="_blank" rel="noopener">texmexlite-67/TEMEX-MD</a><br>
+      <span id="footDev">Developed by TEXMEX with ❤️</span>
+      <div style="margin-top:7px"><a href="/index.html">← classic dashboard</a></div>
+    </div>
+  </aside>
+
+  <!-- ══════════ MAIN ══════════ -->
+  <div class="main">
+    <div class="topbar">
+      <svg viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7z"/></svg>
+      <b>TEXMEX-MD // CYBER-MD NEXUS</b>
+      <div class="right">
+        <button id="themeBtn" title="Change theme (T)">
+          <span class="sw"></span><span id="themeName">MINT</span>
+        </button>
+        <span class="host"><i></i><span id="hostTxt">—</span></span>
+        <span id="clockTxt">--:--</span>
+      </div>
+    </div>
+
+    <!-- ── OVERVIEW ── -->
+    <section class="pad" id="view-overview">
+      <div class="hero">
+        <h1>Mission <em>Control</em></h1>
+        <p>Live telemetry for your WhatsApp bot — engine, hub, tunnel and store.</p>
+      </div>
+
+      <div class="ident">
+        <pre id="identPre">loading identity…</pre>
+      </div>
+
+      <div class="stats" id="statCards">
+        <div class="stat mint">
+          <div class="lab">Uptime</div>
+          <div class="val" id="sUptime">—</div>
+          <div class="sub" id="sUptimeSub">since last deploy</div>
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        </div>
+        <div class="stat blue">
+          <div class="lab">Linked devices</div>
+          <div class="val" id="sDevices">—</div>
+          <div class="sub" id="sDevicesSub">—</div>
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 18h4"/></svg></div>
+        </div>
+        <div class="stat pink">
+          <div class="lab">Messages processed</div>
+          <div class="val" id="sChats">—</div>
+          <div class="sub" id="sChatsSub">—</div>
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></div>
+        </div>
+        <div class="stat gold">
+          <div class="lab">Commands loaded</div>
+          <div class="val" id="sCmds">—</div>
+          <div class="sub" id="sCmdsSub">—</div>
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg></div>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div>
+          <div class="sechead">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Core services <span class="line"></span><span class="note" id="svcNote">checking…</span>
+          </div>
+          <div class="card" id="svcList"><div class="skel">probeing services…</div></div>
+
+          <div class="sechead" style="margin-top:24px">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            Recent activity <span class="line"></span><span class="note">live log ring</span>
+          </div>
+          <div class="card"><div class="logs" id="logList"><div class="skel">no entries</div></div></div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="gaugewrap">
+              <div class="ghead"><span class="n">CPU load</span><span class="v" id="cpuVal">—</span></div>
+              <canvas class="spark" id="cpuSpark" data-color="#2effa6"></canvas>
+              <div class="mini-note" id="cpuNote">1-min load average ÷ cores</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="gaugewrap">
+              <div class="ghead"><span class="n">Memory · RSS</span><span class="v" id="memVal">—</span></div>
+              <div class="bar-outer"><div class="bar-inner" id="memBar" style="width:0%"></div></div>
+              <div class="mini-note" id="memNote">—</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="gaugewrap">
+              <div class="ghead"><span class="n">Message rate</span><span class="v" id="rateVal" style="color:var(--pink)">—</span></div>
+              <canvas class="spark" id="rateSpark" data-color="#ff2e9a"></canvas>
+              <div class="mini-note">messages seen in the last 60s</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="gaugewrap">
+              <div class="ghead"><span class="n">Cluster slots</span><span class="v" id="slotVal">—</span></div>
+              <div class="bar-outer"><div class="bar-inner" id="slotBar" style="width:0%"></div></div>
+              <div class="mini-note" id="slotNote">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PAIRING ── -->
+    <section class="pad" id="view-pairing" hidden>
+      <div class="hero"><h1>Pairing <em>Hub</em></h1>
+        <p>Scan a QR with WhatsApp → Linked devices to bring a slot online.</p></div>
+      <div class="pairgrid" id="pairGrid"><div class="skel">loading slots…</div></div>
+    </section>
+
+    <!-- ── HEALTH ── -->
+    <section class="pad" id="view-health" hidden>
+      <div class="hero"><h1>Health <em>Server</em></h1>
+        <p>Raw endpoints, exactly as an uptime monitor sees them.</p></div>
+      <div class="card" id="healthCard"><div class="skel">loading…</div></div>
+    </section>
+
+    <!-- ── PLUGINS ── -->
+    <section class="pad" id="view-plugins" hidden>
+      <div class="hero"><h1>Plugins <em>&amp; Commands</em></h1>
+        <p id="plugSub">Loading the command index…</p></div>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="cmdSearch" placeholder="search commands, aliases, descriptions…" autocomplete="off" />
+        </div>
+        <div id="catChips" style="display:flex;gap:7px;flex-wrap:wrap"></div>
+      </div>
+      <div class="cmdgrid" id="cmdGrid"><div class="skel">loading…</div></div>
+    </section>
+
+    <!-- ── LOGS ── -->
+    <section class="pad" id="view-logs" hidden>
+      <div class="hero"><h1>Logs</h1><p>The in-memory ring buffer — newest last.</p></div>
+      <div class="card"><div class="logs" id="logFull" style="max-height:none"><div class="skel">loading…</div></div></div>
+    </section>
+
+    <!-- ── 3D ROOM ── -->
+    <section class="pad" id="view-room" hidden style="padding:0">
+      <div class="roomwrap">
+        <div class="roombar">
+          <div class="rl">
+            <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/></svg>
+            <b>BAZE // 3D ROOM</b>
+            <span class="rlive"><i></i>LIVE</span>
+          </div>
+          <div class="rr">
+            <button class="roomctl" id="roomReload" title="reload the room">↻ RELOAD</button>
+            <button class="roomctl" id="roomPop" title="open fullscreen">⤢ FULLSCREEN</button>
+          </div>
+        </div>
+        <iframe id="roomFrame" title="BAZE 3D room" src="about:blank"
+                allow="autoplay; fullscreen" loading="lazy"></iframe>
+        <div class="roomhint">
+          click an orb to spotlight a member · press <kbd>1</kbd>–<kbd>7</kbd> for moods ·
+          <kbd>O</kbd> oracle · <kbd>D</kbd> dev panel · <kbd>S</kbd> sound
+        </div>
+      </div>
+    </section>
+
+    <!-- ── NODEWAVE ── -->
+    <section class="pad" id="view-nodewave" hidden style="padding:0">
+      <div class="roomwrap">
+        <div class="roombar">
+          <div class="rl">
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6.5 10.5 10.5 6.5M13.5 6.5l4 4M17.5 13.5l-4 4M10.5 17.5l-4-4"/></svg>
+            <b>NODEWAVE // COMMUNITY PORTFOLIO</b>
+            <span class="rlive"><i></i>LIVE</span>
+          </div>
+          <div class="rr">
+            <button class="roomctl" id="nwReload" title="reload nodewave">↻ RELOAD</button>
+            <button class="roomctl" id="nwPop" title="open fullscreen">⤢ FULLSCREEN</button>
+          </div>
+        </div>
+        <iframe id="nwFrame" title="Nodewave community portfolio" src="about:blank"
+                allow="clipboard-write; fullscreen" loading="lazy"></iframe>
+        <div class="roomhint">
+          roster · bot fleet · command catalog · live console — press <kbd>⌘K</kbd> to search,
+          <kbd>T</kbd> to tune the accent
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SETTINGS ── -->
+    <section class="pad" id="view-settings" hidden>
+      <div class="hero"><h1>Settings</h1><p>Runtime configuration of the active slot.</p></div>
+      <div class="card" id="settingsCard"><div class="skel">loading…</div></div>
+    </section>
+  </div>
+</div>
+
+<div class="toastwrap" id="toasts"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   MISSION CONTROL — data layer
+   Everything below is fed by the real API on this origin. Where a
+   value is not exposed by the server it is shown as "—" rather than
+   invented. Two sparklines (CPU, message rate) are sampled locally
+   from real process data; they are not random walks.
+   ══════════════════════════════════════════════════════════════ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* The API nests things: { }, state{}, stats{}, settings{}, cluster{}.
+   Normalise once here instead of guessing paths in eight render functions. */
+function normStatus(d) {
+  if (!d) return null;
+  const st = d.state || {};
+  return {
+    ok: d.ok,
+    title: d.title,
+    owner: st.ownerName ?? d.owner ?? '—',
+    version: st.version ?? d.version ?? '—',
+    botName: st.botName ?? '—',
+    repository: d.repository ?? '',
+    links: d.links || {},
+    whatsappStatus: st.status ?? d.whatsappStatus ?? 'unknown',
+    uptimeSeconds: st.uptimeSeconds ?? d.uptimeSeconds ?? 0,
+    memoryMb: st.memoryMb,
+    platform: st.platform?.name ?? d.platform ?? '—',
+    mode: st.mode ?? d.settings?.mode,
+    prefix: st.prefix ?? d.settings?.prefix,
+    waVersion: st.waVersion,
+    lastError: st.lastError,
+    cluster: d.cluster || {},
+    stats: d.stats || {},
+    settings: d.settings || {},
+    capabilities: d.capabilities || {},
+    locked: d.locked,
+  };
+}
+
+const state = {
+  status: null, servers: null, plugins: null, telemetry: null,
+  logs: [], view: 'overview',
+  cpuHist: new Array(60).fill(0),
+  rateHist: new Array(60).fill(0),
+  msgWindows: [], // timestamps of log entries, used for rate
+};
+
+/* ── tiny helpers ── */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function toast(msg, bad = false) {
+  const el = document.createElement('div');
+  el.className = 'tst' + (bad ? ' bad' : '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = '.3s'; }, 3200);
+  setTimeout(() => el.remove(), 3600);
+}
+
+function fmtUptime(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600),
+        m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  let out = '';
+  if (d) out += d + 'd ';
+  out += String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(s).padStart(2, '0') + 's';
+  return out.trim();
+}
+
+async function jget(url) {
+  const r = await fetch(url, { headers: { accept: 'application/json' } });
+  if (!r.ok) throw new Error(url + ' → ' + r.status);
+  return r.json();
+}
+
+/* ══════════ nav ══════════ */
+const NAV = [
+  { id: 'overview', label: 'Overview', icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>' },
+  { id: 'pairing', label: 'Pairing Hub', icon: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h3v3h-6z"/>' },
+  { id: 'health', label: 'Health Server', icon: '<path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 1 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>' },
+  { id: 'plugins', label: 'Plugins', icon: '<path d="M10 3H4v6h6zM20 3h-6v6h6zM10 15H4v6h6zM20 15h-6v6h6z"/>' },
+  { id: 'logs', label: 'Logs', icon: '<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>' },
+  { id: 'room', label: '3D Room', icon: '<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/>' },
+  { id: 'nodewave', label: 'Nodewave', icon: '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6.5 10.5 10.5 6.5M13.5 6.5l4 4M17.5 13.5l-4 4M10.5 17.5l-4-4"/>' },
+  { id: 'settings', label: 'Settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2 2M17.1 17.1l2 2M19.1 4.9l-2 2M6.9 17.1l-2 2"/>' },
+];
+
+function renderNav() {
+  $('#nav').innerHTML = NAV.map((n) => `
+    <button data-view="${n.id}" class="${state.view === n.id ? 'on' : ''}">
+      <svg viewBox="0 0 24 24">${n.icon}</svg>
+      <span>${n.label}</span>
+      ${n.id === 'plugins' && state.plugins ? `<span class="count">${state.plugins.totalCommands}</span>` : ''}
+      ${n.id === 'logs' && state.logs.length ? `<span class="count">${state.logs.length}</span>` : ''}
+    </button>`).join('');
+
+  $$('#nav button').forEach((b) => {
+    b.onclick = () => {
+      state.view = b.dataset.view;
+      renderNav();
+      $$('.pad').forEach((p) => { p.hidden = p.id !== 'view-' + state.view; });
+      $('.main').scrollTop = 0;
+      if (state.view === 'pairing') loadPairing();
+      if (state.view === 'plugins' && !state.plugins) loadPlugins();
+      if (state.view === 'logs') renderFullLogs();
+      if (state.view === 'settings') renderSettings();
+      if (state.view === 'health') renderHealth();
+      if (state.view === 'room') loadRoom();
+      if (state.view === 'nodewave') loadNodewave();
+    };
+  });
+}
+
+/* ══════════ overview ══════════ */
+const SVC = {
+  hub:      { name: 'Web Pairing Hub & Health Server', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/>' },
+  tunnel:   { name: 'Public Tunnel',                  icon: '<circle cx="12" cy="12" r="9"/><path d="M2 12h20"/>' },
+  keepalive:{ name: 'Keep-Alive Self-Pinger',         icon: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>' },
+  baileys:  { name: 'Baileys Multi-Device Engine',    icon: '<path d="M5 12a7 7 0 0 1 14 0v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M12 3v4"/>' },
+  store:    { name: 'JSON Database Store',            icon: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/>' },
+  plugins:  { name: 'Plugin Loader',                  icon: '<path d="M10 3H4v6h6zM20 3h-6v6h6zM10 15H4v6h6zM20 15h-6v6h6z"/>' },
+};
+
+function serviceRows() {
+  const s = state.status || {};
+  const srv = state.servers || {};
+  const tel = state.telemetry?.sample;
+  const primary = (srv.servers || []).find((x) => x.isPrimary) || (srv.servers || [])[0];
+
+  const wa = s.whatsappStatus || 'unknown';
+  const waOk = wa === 'connected';
+
+  const rows = [];
+
+  rows.push({
+    key: 'hub', st: 'ok', sub: `0.0.0.0:${s.links?.port ?? '—'} · responding`,
+    badge: 'ONLINE',
+  });
+
+  const tun = s.links?.tunnelUrl;
+  rows.push({
+    key: 'tunnel', st: tun ? 'ok' : 'off',
+    sub: tun || 'not configured (optional — set TUNNEL_URL)',
+    badge: tun ? 'ONLINE' : 'OFF',
+  });
+
+  rows.push({
+    key: 'keepalive', st: 'ok',
+    sub: state.capabilities?.node
+      ? `anti-sleep pinger · node ${state.capabilities.node}`
+      : 'anti-sleep pinger',
+    badge: 'ONLINE',
+  });
+
+  rows.push({
+    key: 'baileys', st: waOk ? 'ok' : 'off',
+    sub: `Baileys · WA ${s.waVersion ?? primary?.waVersion ?? '—'} · ${waOk ? 'paired' : wa.replace(/_/g, ' ')}`,
+    badge: waOk ? 'ONLINE' : 'AWAIT',
+  });
+
+  const dbOk = !!state.storeOk;
+  rows.push({
+    key: 'store', st: dbOk ? 'ok' : 'off',
+    sub: dbOk
+      ? `${state.statsMsgs ?? 0} msgs · ${state.statsCmds ?? 0} cmds persisted · data/texmex-db.json`
+      : 'store endpoint unreachable',
+    badge: dbOk ? 'ONLINE' : 'DOWN',
+  });
+
+  const pl = state.pluginsLite;
+  rows.push({
+    key: 'plugins', st: pl ? 'ok' : 'off',
+    sub: pl ? `${pl.totalCommands} commands · ${pl.totalAliases} aliases · ${pl.categories} categories`
+            : 'loading command index…',
+    badge: pl ? 'ONLINE' : 'WAIT',
+  });
+
+  return rows;
+}
+
+function renderServices() {
+  if (!state.status && !state.servers) return; // keep whatever we last drew
+  const rows = serviceRows();
+  $('#svcList').innerHTML = rows.map((r) => `
+    <div class="svc ${r.st === 'off' ? 'off' : ''} ${r.st === 'err' ? 'err' : ''}">
+      <div class="ico"><svg viewBox="0 0 24 24">${SVC[r.key].icon}</svg></div>
+      <div class="txt"><b>${esc(SVC[r.key].name)}</b><span>${esc(r.sub)}</span></div>
+      <div class="badge ${r.st === 'ok' ? 'ok' : r.st === 'err' ? 'bad' : 'warn'}">
+        ${esc(r.badge)}<span class="dot"></span>
+      </div>
+    </div>`).join('');
+  const okCount = rows.filter((r) => r.st === 'ok').length;
+  $('#svcNote').textContent = `${okCount}/${rows.length} online`;
+}
+
+function renderIdent() {
+  const s = state.status;
+  if (!s) { $('#identPre').textContent = 'status endpoint unreachable'; return; }
+  const c = s.cluster || {};
+  $('#identPre').innerHTML =
+    `<span class="t">⚡ TEXMEX-MD // CYBER-MD NEXUS ⚡ (v${esc(s.version || '—')})</span>\n` +
+    `<span class="k">👑 Owner  :</span> <span class="v">${esc(s.owner || '—')}</span>\n` +
+    `<span class="k">🐙 Repo   :</span> <span class="v">${esc((s.links?.repoWebUrl || s.repository || '—').replace(/^https?:\/\//, ''))}</span>\n` +
+    `<span class="k">☁️ Host   :</span> <span class="v">${esc(state.telemetry?.sample?.platform || s.platform || '—')}</span>\n` +
+    `<span class="k">🧩 Node   :</span> <span class="v">${esc(state.capabilities?.node ?? state.telemetry?.sample?.node ?? '—')}</span>\n` +
+    `<span class="k">❤️ Credit :</span> <span class="v">Developed by TEXMEX with ❤️</span>`;
+  $('#verBadge').textContent = 'v' + (s.version || '—');
+  $('#footOwner').textContent = s.owner || '—';
+  $('#hostTxt').textContent = `${state.telemetry?.sample?.platform || s.platform || '—'} · ${(state.servers?.totalServers ?? '—')} slots`;
+}
+
+function renderStats() {
+  const s = state.status || {};
+  const srv = state.servers || {};
+  const primary = (srv.servers || []).find((x) => x.isPrimary) || (srv.servers || [])[0];
+
+  $('#sUptime').textContent = fmtUptime(s.uptimeSeconds ?? primary?.uptimeSeconds);
+  $('#sUptimeSub').textContent = `pid ${state.telemetry?.sample?.pid ?? '—'} · since boot`;
+
+  const connected = srv.connectedCount || 0;
+  $('#sDevices').textContent = connected;
+  $('#sDevicesSub').textContent = connected
+    ? `primary linked · ${srv.totalServers} slot${srv.totalServers === 1 ? '' : 's'}`
+    : `${srv.freeCount ?? '—'} free of ${srv.totalServers ?? '—'} · awaiting scan`;
+
+  // messagesProcessed / commandsExecuted come straight from the stats block
+  const msgs = s.stats?.messagesProcessed;
+  const cmds = s.stats?.commandsExecuted;
+  $('#sChats').textContent = msgs != null ? msgs.toLocaleString() : '—';
+  $('#sChatsSub').textContent = cmds != null
+    ? `${cmds.toLocaleString()} commands executed`
+    : 'no stats reported yet';
+
+  const plug = state.pluginsLite;
+  if (plug) {
+    $('#sCmds').textContent = plug.totalCommands;
+    $('#sCmdsSub').textContent = `${plug.totalAliases} aliases · ${plug.categories} categories`;
+  }
+}
+
+/* ── sparklines ── */
+function drawSpark(canvas, data, color) {
+  if (!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+    canvas.width = w * dpr; canvas.height = h * dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const n = data.length;
+  const max = Math.max(0.06, ...data) * 1.18;
+  const x = (i) => (i / (n - 1)) * w;
+  const y = (v) => h - 2 - (v / max) * (h - 6);
+
+  // gridlines
+  ctx.strokeStyle = color + '12';
+  ctx.lineWidth = 1;
+  for (let g = 1; g <= 2; g++) {
+    const gy = (h / 3) * g;
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+  }
+
+  // filled area
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, color + '44');
+  grad.addColorStop(1, color + '00');
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  data.forEach((v, i) => ctx.lineTo(x(i), y(v)));
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // the line
+  ctx.beginPath();
+  data.forEach((v, i) => (i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v))));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.6;
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 7;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // head dot
+  const lx = x(n - 1), ly = y(data[n - 1]);
+  ctx.beginPath(); ctx.arc(lx, ly, 2.2, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill();
+}
+
+function renderGauges() {
+  const t = state.telemetry?.sample;
+  if (t) {
+    $('#cpuVal').textContent = Math.round(t.cpu * 100) + '%';
+    $('#cpuNote').textContent = `load ${t.load1.toFixed(2)} ÷ ${t.cores} core${t.cores === 1 ? '' : 's'} · ${t.node}`;
+    $('#memVal').textContent = Math.round(t.memUsedMb) + ' MB';
+    $('#memBar').style.width = Math.min(100, (t.memUsedMb / t.memTotalMb) * 100).toFixed(1) + '%';
+    $('#memNote').textContent = `heap ${t.heapUsedMb} MB · ${t.memTotalMb} MB host total`;
+
+    state.cpuHist.push(t.cpu);
+    if (state.cpuHist.length > 60) state.cpuHist.shift();
+  }
+
+  // message rate: log entries seen in the last 60 s (real, not simulated)
+  const now = Date.now();
+  const recent = state.logs.filter((l) => now - new Date(l.ts).getTime() < 60000).length;
+  state.rateHist.push(recent);
+  if (state.rateHist.length > 60) state.rateHist.shift();
+  $('#rateVal').textContent = recent + ' /min';
+
+  const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#2effa6';
+  drawSpark($('#cpuSpark'), state.cpuHist, acc);
+  drawSpark($('#rateSpark'), state.rateHist, '#ff2e9a');
+
+  const srv = state.servers || state.status?.cluster;
+  if (srv && srv.totalServers) {
+    const used = (srv.totalServers || 0) - (srv.freeCount || 0);
+    $('#slotVal').textContent = `${used} / ${srv.totalServers}`;
+    $('#slotBar').style.width = ((used / (srv.totalServers || 1)) * 100).toFixed(1) + '%';
+    $('#slotNote').textContent = `${srv.connectedCount || 0} connected · ${srv.freeCount || 0} free`;
+  }
+}
+
+function logRow(l) {
+  const d = new Date(l.ts);
+  const hhmmss = d.toLocaleTimeString([], { hour12: false });
+  return `<div class="logrow">
+    <span class="ts">${hhmmss}</span>
+    <span class="lv ${esc(l.level)}">${esc(l.level)}</span>
+    <span class="msg">${esc(l.message)}</span>
+  </div>`;
+}
+
+function renderLogs() {
+  const el = $('#logList');
+  if (!state.logs.length) { el.innerHTML = '<div class="skel">no entries</div>'; return; }
+  el.innerHTML = state.logs.slice(-40).map(logRow).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function renderFullLogs() {
+  const el = $('#logFull');
+  if (!state.logs.length) { el.innerHTML = '<div class="skel">no entries</div>'; return; }
+  el.innerHTML = [...state.logs].reverse().map(logRow).join('');
+}
+
+function renderConn() {
+  const s = state.status;
+  const badge = $('#connBadge');
+  const wa = s?.whatsappStatus;
+  if (!s) { badge.className = 'conn err'; $('#connTxt').textContent = 'OFFLINE'; return; }
+  if (wa === 'connected') { badge.className = 'conn'; $('#connTxt').textContent = 'CONNECTED'; }
+  else { badge.className = 'conn off'; $('#connTxt').textContent = 'AWAITING SCAN'; }
+}
+
+/* ══════════ pairing ══════════ */
+async function loadPairing() {
+  const el = $('#pairGrid');
+  try {
+    const d = await jget('/api/servers');
+    state.servers = d;
+    el.innerHTML = (d.servers || []).map((s) => {
+      const st = s.status === 'connected' ? 'ok' : s.status === 'awaiting_scan' ? 'warn' : s.occupied ? 'ok' : 'warn';
+      return `<div class="slot">
+        <div class="top">
+          <span class="lbl">${esc(s.slotLabel || s.slotId)}</span>
+          <span class="badge ${st === 'ok' ? 'ok' : 'warn'}">${esc((s.status || '').replace(/_/g, ' '))}<span class="dot"></span></span>
+        </div>
+        <div class="qrbox">${
+          s.qrDataUrl
+            ? `<img src="${s.qrDataUrl}" alt="QR for ${esc(s.slotId)}" />`
+            : `<div class="ph">${s.status === 'connected' ? 'PAIRED' : 'NO QR'}</div>`
+        }</div>
+        <div class="meta">
+          <b>${esc(s.botName || '—')}</b> · ${esc(s.mode || '—')}<br>
+          ${s.memoryMb ? esc(s.memoryMb) + ' MB · ' : ''}${esc(fmtUptime(s.uptimeSeconds))}<br>
+          ${s.pairingCode ? 'code · ' + esc(s.pairingCode) : 'scan QR to pair'}
+        </div>
+      </div>`;
+    }).join('');
+    applyFloatAnimations(el);
+  } catch (e) {
+    el.innerHTML = `<div class="empty">could not load slots — ${esc(e.message)}</div>`;
+  }
+}
+
+/* ══════════ health ══════════ */
+async function renderHealth() {
+  const el = $('#healthCard');
+  const rows = [
+    ['GET /health', '/health'],
+    ['GET /api/status', '/api/status'],
+    ['GET /api/plugins', '/api/plugins'],
+    ['GET /api/servers', '/api/servers'],
+    ['GET /api/freeze', '/api/freeze'],
+    ['GET /api/telemetry', '/api/telemetry'],
+  ];
+  const results = [];
+  for (const [label, url] of rows) {
+    const t0 = performance.now();
+    try {
+      const r = await fetch(url, { headers: { accept: 'application/json' } });
+      const ms = (performance.now() - t0).toFixed(0);
+      results.push({ label, url, code: r.status, ms, ok: r.ok });
+    } catch (e) {
+      results.push({ label, url, code: 'ERR', ms: '—', ok: false });
+    }
+  }
+  el.innerHTML = results.map((r) => `
+    <div class="svc ${r.ok ? '' : 'err'}">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.6l-1-1a5.5 5.5 0 1 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
+      <div class="txt"><b>${esc(r.url)}</b><span>${esc(r.ms)} ms round-trip</span></div>
+      <div class="badge ${r.ok ? 'ok' : 'bad'}">${esc(r.code)}<span class="dot"></span></div>
+    </div>`).join('');
+}
+
+/* ══════════ plugins ══════════ */
+let activeCat = 'all';
+
+async function loadPlugins() {
+  try {
+    const d = await jget('/api/plugins');
+    state.plugins = d;
+    state.pluginsLite = {
+      totalCommands: d.totalCommands,
+      totalAliases: d.totalAliases,
+      categories: (d.categories || []).length,
+    };
+    renderStats();
+    renderServices();
+    $('#plugSub').textContent = `${d.totalCommands} commands · ${d.totalAliases} aliases across ${d.categories.length} categories.`;
+    const cats = ['all', ...d.categories.map((c) => c.category)];
+    $('#catChips').innerHTML = cats.map((c) => {
+      const n = c === 'all' ? d.totalCommands : d.categories.find((x) => x.category === c).count;
+      return `<button class="chip ${activeCat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)} ${n}</button>`;
+    }).join('');
+    $$('#catChips .chip').forEach((b) => {
+      b.onclick = () => { activeCat = b.dataset.cat; loadPlugins(); };
+    });
+    renderCommands();
+    applyFloatAnimations();
+    renderNav();
+  } catch (e) {
+    $('#cmdGrid').innerHTML = `<div class="empty">could not load commands — ${esc(e.message)}</div>`;
+  }
+}
+
+function renderCommands() {
+  const d = state.plugins;
+  if (!d) return;
+  const q = ($('#cmdSearch').value || '').trim().toLowerCase();
+  let list = [];
+  d.categories.forEach((c) => {
+    if (activeCat !== 'all' && c.category !== activeCat) return;
+    c.commands.forEach((cmd) => list.push({ ...cmd, category: c.category }));
+  });
+  if (q) {
+    list = list.filter((c) =>
+      c.name.toLowerCase().includes(q) ||
+      (c.desc || '').toLowerCase().includes(q) ||
+      (c.aliases || []).some((a) => a.toLowerCase().includes(q))
+    );
+  }
+  const el = $('#cmdGrid');
+  if (!list.length) { el.innerHTML = '<div class="empty">no commands match</div>'; return; }
+  el.innerHTML = list.slice(0, 400).map((c) => `
+    <div class="cmd">
+      <div class="nm"><span class="px">.</span>${esc(c.name)}</div>
+      <div class="ds">${esc(c.desc || '')}</div>
+      ${c.aliases?.length ? `<div class="al">alias · ${esc(c.aliases.join(', '))}</div>` : ''}
+    </div>`).join('');
+}
+
+/* ══════════ settings ══════════ */
+function renderSettings() {
+  const srv = state.servers?.servers || [];
+  const p = srv.find((x) => x.isPrimary) || srv[0] || {};
+  const rows = [
+    ['Slot', p.slotLabel || p.slotId || '—'],
+    ['Bot name', p.botName || '—'],
+    ['Owner', p.ownerName || '—'],
+    ['Version', p.version || '—'],
+    ['Mode', p.mode || '—'],
+    ['Prefix', p.prefix || '—'],
+    ['Multi-prefix', p.multiPrefix ? 'enabled' : 'disabled'],
+    ['WhatsApp version', p.waVersion || '—'],
+    ['Platform', p.platform?.name || '—'],
+    ['Self-freeze', p.freezeConfig?.selfFreeze ? 'ON' : 'off'],
+    ['Frozen users', String(p.freezeConfig?.frozenUsersCount ?? 0)],
+  ];
+  $('#settingsCard').innerHTML = rows.map(([k, v]) => `
+    <div class="svc" style="border-top:0">
+      <div class="txt"><b style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt-faint)">${esc(k)}</b></div>
+      <div class="badge ok" style="font-size:9px;letter-spacing:.06em">${esc(v)}</div>
+    </div>`).join('');
+}
+
+/* ══════════ pollers ══════════ */
+async function tickStatus() {
+  try {
+    state.status = normStatus(await jget('/api/status'));
+    state.statsMsgs = state.status.stats?.messagesProcessed ?? 0;
+    state.statsCmds = state.status.stats?.commandsExecuted ?? 0;
+    renderConn(); renderIdent(); renderStats(); renderServices();
+  } catch {
+    $('#connBadge').className = 'conn err';
+    $('#connTxt').textContent = 'OFFLINE';
+  }
+}
+
+async function tickServers() {
+  try {
+    const d = await jget('/api/servers');
+    state.servers = d;
+    renderStats(); renderServices(); renderGauges();
+    if (state.view === 'pairing') loadPairing();
+    if (state.view === 'settings') renderSettings();
+  } catch { /* keep last known */ }
+}
+
+async function tickTelemetry() {
+  try {
+    state.telemetry = await jget('/api/telemetry');
+    renderGauges();
+    renderIdent();
+  } catch { /* telemetry optional */ }
+}
+
+async function tickLogs() {
+  try {
+    const d = await jget('/api/logs');
+    state.logs = d.logs || [];
+    renderLogs(); renderGauges();
+    if (state.view === 'logs') renderFullLogs();
+    renderNav();
+  } catch { /* ignore */ }
+}
+
+async function tickStore() {
+  // only used to honestly describe the JSON store tile
+  try {
+    const r = await fetch('/api/freeze', { headers: { accept: 'application/json' } });
+    state.storeOk = r.ok;
+  } catch { state.storeOk = false; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   FLOAT LAYER — stagger on mount + pointer-tracked tilt
+   ══════════════════════════════════════════════════════════════════ */
+function applyFloatAnimations(root = document) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  root.querySelectorAll('.stat, .card, .slot, .cmd').forEach((el) => {
+    if (!el.classList.contains('float-in')) el.classList.add('float-in');
+  });
+  root.querySelectorAll('.stat').forEach((el) => el.classList.add('bob'));
+
+  if (reduce) return;
+
+  root.querySelectorAll('.stat, .card, .slot').forEach((el) => {
+    if (el.dataset.liftBound) return;
+    el.dataset.liftBound = '1';
+    el.classList.add('lift');
+
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const mx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      const my = ((e.clientY - r.top) / r.height) * 2 - 1;
+      el.style.setProperty('--mx', mx.toFixed(3));
+      el.style.setProperty('--my', my.toFixed(3));
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.setProperty('--mx', '0');
+      el.style.setProperty('--my', '0');
+    });
+  });
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   THEME ENGINE
+   Seven curated palettes. Chosen value is persisted and applied before
+   first paint by an inline guard in <head>, so there is no flash.
+   ══════════════════════════════════════════════════════════════════ */
+const THEMES = [
+  { id: 'mint',    name: 'Mint',     desc: 'terminal green · default', swatch: '#2effa6' },
+  { id: 'ice',     name: 'Ice',      desc: 'arctic blue · cold clean',  swatch: '#38bdf8' },
+  { id: 'violet',  name: 'Violet',   desc: 'deep purple · neon',        swatch: '#a855f7' },
+  { id: 'sakura',  name: 'Sakura',   desc: 'soft pink · anime',         swatch: '#ff6fa5' },
+  { id: 'ember',   name: 'Ember',    desc: 'burnt orange · warm',       swatch: '#ff7a45' },
+  { id: 'gold',    name: 'Gold',     desc: 'brushed brass · luxury',    swatch: '#e8b93a' },
+  { id: 'crimson', name: 'Crimson',  desc: 'deep red · aggressive',     swatch: '#ff4d5e' },
+];
+
+const themeState = {
+  current: localStorage.getItem('mc.theme') || 'mint',
+};
+
+function applyTheme(id, animate = true) {
+  if (!THEMES.some((t) => t.id === id)) id = 'mint';
+  themeState.current = id;
+  localStorage.setItem('mc.theme', id);
+
+  if (animate) {
+    document.documentElement.classList.add('theming');
+    setTimeout(() => document.documentElement.classList.remove('theming'), 500);
+  }
+  document.documentElement.setAttribute('data-theme', id);
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const t = THEMES.find((x) => x.id === id);
+  if (meta && t) meta.setAttribute('content', t.swatch);
+
+  const nm = document.getElementById('themeName');
+  if (nm && t) nm.textContent = t.name.toUpperCase();
+  document.querySelectorAll('#themePop .opt').forEach((el) => {
+    el.classList.toggle('on', el.dataset.theme === id);
+  });
+  // canvas charts cache their stroke colour — repaint them for the new accent
+  if (typeof renderGauges === 'function' && state.status) setTimeout(renderGauges, 60);
+}
+
+function buildThemePopover() {
+  const pop = document.createElement('div');
+  pop.id = 'themePop';
+  pop.innerHTML =
+    `<div class="head">Interface theme</div>
+     <div class="list">` +
+    THEMES.map(
+      (t) => `
+      <button class="opt" data-theme="${t.id}">
+        <span class="dot" style="background:${t.swatch};box-shadow:0 0 12px -2px ${t.swatch}"></span>
+        <span><span class="nm">${t.name}</span><br><span class="ds">${t.desc}</span></span>
+        <span class="tick">✓</span>
+      </button>`
+    ).join('') +
+    `</div>`;
+  document.body.appendChild(pop);
+
+  pop.querySelectorAll('.opt').forEach((opt) => {
+    opt.onclick = () => {
+      applyTheme(opt.dataset.theme);
+      pop.classList.remove('open');
+      toast(`theme → ${opt.querySelector('.nm').textContent.toLowerCase()}`);
+    };
+  });
+
+  document.getElementById('themeBtn').onclick = (e) => {
+    e.stopPropagation();
+    pop.classList.toggle('open');
+  };
+  document.addEventListener('click', (e) => {
+    if (!pop.contains(e.target) && e.target.id !== 'themeBtn' && !e.target.closest('#themeBtn')) {
+      pop.classList.remove('open');
+    }
+  });
+
+  applyTheme(themeState.current, false);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   3D ROOM EMBED
+   Served same-origin from /room/. The iframe is only given a src the
+   first time the tab is opened, so it costs nothing on page load.
+   ══════════════════════════════════════════════════════════════════ */
+const roomState = { loaded: false, src: '/room/' };
+
+function loadRoom(force = false) {
+  const frame = document.getElementById('roomFrame');
+  if (!frame) return;
+  if (!roomState.loaded || force) {
+    frame.src = roomState.src + (force ? '?r=' + Date.now() : '');
+    roomState.loaded = true;
+  }
+}
+
+const nwState = { loaded: false, src: '/nodewave/' };
+
+function loadNodewave(force = false) {
+  const frame = document.getElementById('nwFrame');
+  if (!frame) return;
+  if (!nwState.loaded || force) {
+    frame.src = nwState.src + (force ? '?r=' + Date.now() : '');
+    nwState.loaded = true;
+  }
+}
+
+function wireNodewave() {
+  const reload = document.getElementById('nwReload');
+  const pop = document.getElementById('nwPop');
+  if (reload) reload.onclick = () => { loadNodewave(true); toast('nodewave reloaded'); };
+  if (pop) {
+    pop.onclick = () => {
+      const frame = document.getElementById('nwFrame');
+      if (!frame) return;
+      loadNodewave();
+      if (frame.requestFullscreen) frame.requestFullscreen().catch(() => toast('fullscreen blocked by the browser', true));
+      else toast('fullscreen not supported here', true);
+    };
+  }
+}
+
+function wireRoom() {
+  const reload = document.getElementById('roomReload');
+  const pop = document.getElementById('roomPop');
+  if (reload) reload.onclick = () => { loadRoom(true); toast('3d room reloaded'); };
+  if (pop) {
+    pop.onclick = () => {
+      const frame = document.getElementById('roomFrame');
+      if (!frame) return;
+      loadRoom();
+      if (frame.requestFullscreen) frame.requestFullscreen().catch(() => toast('fullscreen blocked by the browser', true));
+      else toast('fullscreen not supported here', true);
+    };
+  }
+}
+
+/* ══════════ boot ══════════ */
+function clock() {
+  const now = new Date();
+  $('#clockTxt').textContent = now.toLocaleTimeString([], { hour12: false });
+}
+
+function boot() {
+  buildThemePopover();
+  wireRoom();
+  wireNodewave();
+
+  renderNav();
+  clock(); setInterval(clock, 1000);
+
+  tickStore();
+  tickStatus();
+  tickServers();
+  tickTelemetry();
+  tickLogs();
+  loadPlugins();
+
+  setInterval(tickStatus, 5000);
+  setInterval(tickServers, 8000);
+  setInterval(tickTelemetry, 3000);
+  setInterval(tickLogs, 6000);
+
+  $('#cmdSearch').addEventListener('input', () => renderCommands());
+
+  // redraw sparklines on resize so they stay crisp
+  let rt;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => renderGauges(), 120);
+  });
+
+  // mobile nav toggle
+  document.addEventListener('click', (e) => {
+    const side = $('#side');
+    if (window.innerWidth <= 820 && !side.contains(e.target)) side.classList.remove('open');
+  });
+
+  applyFloatAnimations();
+  requestAnimationFrame(() => applyFloatAnimations());
+
+  toast('mission control online');
+}
+boot();
+</script>
+</body>
+</html>

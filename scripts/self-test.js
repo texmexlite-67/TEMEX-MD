@@ -184,26 +184,21 @@ async function runSelfTests() {
     const htmlRes = await fetch(`http://127.0.0.1:${port}/`);
     const html = await htmlRes.text();
     assert.ok(html.includes('TEXMEX-MD'), 'Dashboard HTML must render TEXMEX-MD UI');
-    assert.ok(html.includes('NEXUS COMM'), 'Dashboard HTML must render NEXUS COMM UI');
-    assert.ok(html.includes('sec-servers'), 'Dashboard HTML must render Multi-Server Cluster Grid');
-    assert.ok(html.includes('sec-tickpush'), 'Dashboard HTML must render Tick-Box Push Center');
-    assert.ok(html.includes('toggleSelfFreezeBtn'), 'Web Vault must include Single-Grey-Tick Self Freeze toggle');
+    assert.ok(html.includes('MISSION CONTROL'), 'Dashboard HTML must render Mission Control UI');
+    assert.ok(html.includes('slotVal'), 'Dashboard HTML must render Multi-Server Cluster Grid');
+    assert.ok(html.includes('/api/telemetry'), 'Dashboard HTML must wire live system telemetry');
+    assert.ok(html.includes('Pairing Hub'), 'Dashboard HTML must render Web Pairing Hub');
+    assert.ok(html.includes('Health Server'), 'Dashboard HTML must render Health Server panel');
+    assert.ok(html.includes('cmdSearch'), 'Command explorer must include the searchable command list');
 
     // Phonk Studio must be fully removed from the UI
     assert.ok(!/phonk/i.test(html), 'Dashboard must NOT contain any Phonk Studio remnants');
     assert.ok(!html.includes('sec-phonk'), 'Dashboard must NOT contain the Phonk section');
 
-    // Nothi-style design system + interlinked command explorer must be present
-    assert.ok(html.includes('NOTHI LABS DESIGN SYSTEM'), 'Dashboard must use the Nothi Labs design tokens');
-    assert.ok(html.includes('--acc:#E9DFC9'), 'Dashboard must use the cream accent (#E9DFC9)');
-    assert.ok(html.includes('cmdRail'), 'Command explorer must include the category rail');
-    assert.ok(html.includes('cmdDetail'), 'Command explorer must include the interlinked detail panel');
-    assert.ok(html.includes('relatedTo'), 'Command explorer must compute interlinked related commands');
-
     // Render must no longer be offered as a hosting target
     assert.ok(!html.includes('render.yaml'), 'Dashboard must not advertise render.yaml');
 
-    console.log('✅ [6/7] NEXUS COMM, Tick-Box Push, Nothi design system & interlinked command explorer verified');
+    console.log('✅ [6/7] Mission Control, live telemetry, cluster grid & command explorer verified');
   } finally {
     srv.close();
   }

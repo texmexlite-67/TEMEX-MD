@@ -1,8 +1,50 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import axios from 'axios';
 import { askTexmexAi, clearUserAiMemory } from '../lib/ai.js';
 import { generateAiImageBuffer } from '../lib/avatar.js';
 import { updateSettings } from '../lib/store.js';
 import { sciFiCard } from '../lib/style.js';
+
+
+/* ══════════════════════════════════════════════════════════════════
+   LOCAL ANIME LIBRARY
+   assets/anime/*.jpg — full-resolution artwork bundled with the bot.
+   Used first (zero network, always available), with the public APIs as
+   a fallback so the command never dies if the folder is empty.
+   ══════════════════════════════════════════════════════════════════ */
+const ANIME_DIR = path.resolve(process.cwd(), 'assets', 'anime');
+const ANIME_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const ANIME_LABELS = {
+  'lucy-night-city': 'Lucy · Night City',
+  'goku-rain': 'Goku · Rain',
+  'rooftop-moonlit': 'Rooftop · Moonlit',
+  'gt3r-studio': 'GT3 R · Studio',
+  'gt3rs-dark': 'GT3 RS · Dark',
+};
+
+function listLocalAnime() {
+  try {
+    return fs
+      .readdirSync(ANIME_DIR)
+      .filter((f) => ANIME_EXT.has(path.extname(f).toLowerCase()))
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+function localAnimeLabel(file) {
+  const base = path.basename(file, path.extname(file));
+  return ANIME_LABELS[base] || base.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function pickLocalAnime() {
+  const files = listLocalAnime();
+  if (!files.length) return null;
+  const file = files[Math.floor(Math.random() * files.length)];
+  return { path: path.join(ANIME_DIR, file), label: localAnimeLabel(file) };
+}
 
 const FANCY_MAPS = [
   { name: 'Bold Serif', upper: 0x1d400, lower: 0x1d41a },
@@ -328,10 +370,32 @@ export default [
     name: 'waifu',
     aliases: ['animepic', 'anime'],
     category: 'ai',
-    desc: 'Fetch a random high-resolution SFW anime character illustration',
+    desc: 'Send a high-resolution anime / cyberpunk illustration from the bundled library',
     usage: '.waifu',
     react: '🌸',
     async execute({ sock, m, config }) {
+      // 1) bundled artwork first — instant, no network, never rate-limited
+      const local = pickLocalAnime();
+      if (local) {
+        try {
+          const imgBuf = fs.readFileSync(local.path);
+          return sock.sendMessage(
+            m.chat,
+            {
+              image: imgBuf,
+              caption: sciFiCard(`${config.botName} // ANIME`, [
+                `🎨 *${local.label}*`,
+                `🖼️ ${listLocalAnime().length} artworks in the local archive`
+              ])
+            },
+            { quoted: m.raw }
+          );
+        } catch {
+          // fall through to the online sources
+        }
+      }
+
+      // 2) online fallback so the command still works on a bare install
       let imgUrl = '';
       try {
         const { data } = await axios.get('https://nekos.best/api/v2/waifu', { timeout: 9000 });
@@ -350,6 +414,49 @@ export default [
         m.chat,
         { image: { url: imgUrl }, caption: `🌸 *Anime Art · ${config.botName}*` },
         { quoted: m.raw }
+      );
+    }
+  },
+  {
+    name: 'animepics',
+    aliases: ['animegallery', 'animearchive', 'wallpapers'],
+    category: 'ai',
+    desc: 'List the bundled anime / cyberpunk artwork archive',
+    usage: '.animepics [number]',
+    react: '🖼️',
+    async execute({ sock, m, config, args }) {
+      const files = listLocalAnime();
+      if (!files.length) {
+        return m.reply('⚠️ The local anime archive is empty. Use *.waifu* for an online pick.');
+      }
+
+      // .animepics 3 → send that specific artwork
+      const want = parseInt(args?.[0], 10);
+      if (Number.isInteger(want) && want >= 1 && want <= files.length) {
+        const file = files[want - 1];
+        const imgBuf = fs.readFileSync(path.join(ANIME_DIR, file));
+        return sock.sendMessage(
+          m.chat,
+          {
+            image: imgBuf,
+            caption: sciFiCard(`${config.botName} // ANIME ARCHIVE`, [
+              `🎨 *${localAnimeLabel(file)}*`,
+              `📁 ${want} of ${files.length}`
+            ])
+          },
+          { quoted: m.raw }
+        );
+      }
+
+      // one entry per line so the card's border is applied to every row
+      // (a single multi-line string only gets a border on its first line)
+      const rows = files.map((f, i) => `${String(i + 1).padStart(2, '0')} · ${localAnimeLabel(f)}`);
+      return m.reply(
+        sciFiCard(`${config.botName} // ANIME ARCHIVE`, [
+          `🖼️ *${files.length} artworks*`,
+          ...rows,
+          `_Send .animepics <n> to post one, or .waifu for a random pick._`
+        ])
       );
     }
   },
