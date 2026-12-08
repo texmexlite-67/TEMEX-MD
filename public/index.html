@@ -775,6 +775,11 @@ html.theming *,html.theming *::before,html.theming *::after{
     <!-- ── LOGS ── -->
     <section class="pad" id="view-logs" hidden>
       <div class="hero"><h1>Logs</h1><p>The in-memory ring buffer — newest last.</p></div>
+      <div class="toolbar">
+        <button class="chip" id="logClear" type="button">Clear logs</button>
+        <button class="chip" id="logLoop" type="button">Auto-loop: ON</button>
+        <span class="mini-note" id="logMeta" style="margin-left:auto;align-self:center"></span>
+      </div>
       <div class="card"><div class="logs" id="logFull" style="max-height:none"><div class="skel">loading…</div></div></div>
     </section>
 
@@ -877,6 +882,7 @@ function normStatus(d) {
 const state = {
   status: null, servers: null, plugins: null, telemetry: null,
   logs: [], view: 'overview',
+  logLoop: localStorage.getItem('mc.logLoop') !== 'off',
   cpuHist: new Array(60).fill(0),
   rateHist: new Array(60).fill(0),
   msgWindows: [], // timestamps of log entries, used for rate
@@ -939,7 +945,7 @@ function renderNav() {
       $('.main').scrollTop = 0;
       if (state.view === 'pairing') loadPairing();
       if (state.view === 'plugins' && !state.plugins) loadPlugins();
-      if (state.view === 'logs') renderFullLogs();
+      if (state.view === 'logs') { renderFullLogs(); paintLogLoop(); }
       if (state.view === 'settings') renderSettings();
       if (state.view === 'health') renderHealth();
       if (state.view === 'room') loadRoom();
@@ -1186,6 +1192,46 @@ function renderFullLogs() {
   el.innerHTML = [...state.logs].reverse().map(logRow).join('');
 }
 
+function paintLogLoop() {
+  const btn = $('#logLoop');
+  if (btn) {
+    btn.classList.toggle('on', state.logLoop);
+    btn.textContent = `Auto-loop: ${state.logLoop ? 'ON' : 'OFF'}`;
+  }
+  const meta = $('#logMeta');
+  if (meta) meta.textContent = `${state.logs.length} entries · ${state.logLoop ? 'refresh every 6s' : 'paused'}`;
+}
+
+async function clearLogs() {
+  const btn = $('#logClear');
+  if (btn) { btn.disabled = true; btn.textContent = 'Clearing…'; }
+  try {
+    const r = await fetch('/api/logs/clear', { method: 'POST', headers: { accept: 'application/json' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    state.logs = [];
+    renderLogs(); renderFullLogs(); renderGauges();
+    toast('Log buffer cleared');
+  } catch (e) {
+    toast('Could not clear logs — ' + e.message, true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Clear logs'; }
+    paintLogLoop();
+  }
+}
+
+function wireLogs() {
+  const clear = $('#logClear');
+  const loop = $('#logLoop');
+  if (clear) clear.onclick = clearLogs;
+  if (loop) loop.onclick = () => {
+    state.logLoop = !state.logLoop;
+    localStorage.setItem('mc.logLoop', state.logLoop ? 'on' : 'off');
+    paintLogLoop();
+    toast(`Log auto-loop ${state.logLoop ? 'enabled' : 'paused'}`);
+  };
+  paintLogLoop();
+}
+
 function renderConn() {
   const s = state.status;
   const badge = $('#connBadge');
@@ -1374,6 +1420,7 @@ async function tickLogs() {
     state.logs = d.logs || [];
     renderLogs(); renderGauges();
     if (state.view === 'logs') renderFullLogs();
+    paintLogLoop();
     renderNav();
   } catch { /* ignore */ }
 }
@@ -1568,6 +1615,7 @@ function boot() {
   buildThemePopover();
   wireRoom();
   wireNodewave();
+  wireLogs();
 
   renderNav();
   clock(); setInterval(clock, 1000);
@@ -1582,7 +1630,7 @@ function boot() {
   setInterval(tickStatus, 5000);
   setInterval(tickServers, 8000);
   setInterval(tickTelemetry, 3000);
-  setInterval(tickLogs, 6000);
+  setInterval(() => { if (state.logLoop) tickLogs(); }, 6000);
 
   $('#cmdSearch').addEventListener('input', () => renderCommands());
 
