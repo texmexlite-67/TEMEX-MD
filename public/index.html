@@ -369,6 +369,61 @@ canvas.spark{display:block;width:100%;height:52px}
 .slot .meta{font-family:var(--mono);font-size:8.5px;color:var(--txt-faint);line-height:1.7;letter-spacing:.03em}
 .slot .meta b{color:var(--txt-dim);font-weight:500}
 
+/* global number pairing console */
+.pairconsole{padding:15px}
+.pc-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.pc-grid{grid-template-columns:1fr}}
+.pc-form{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pc-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-faint);margin-top:3px}
+.country-list{max-height:244px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#070c11}
+.country-list::-webkit-scrollbar{width:5px}
+.country-list::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.country-item{
+  all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:9px;
+  padding:8px 10px;border-bottom:1px solid var(--line-soft);cursor:pointer;align-items:center;transition:.12s;
+}
+.country-item:last-child{border-bottom:0}
+.country-item:hover{background:rgba(var(--acc-rgb),.05)}
+.country-item.active{background:rgba(var(--acc-rgb),.10);box-shadow:inset 2px 0 0 var(--acc)}
+.country-item .dial{font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--mint)}
+.country-item .nm{font-size:10.5px;color:var(--txt-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.country-item .code{font-family:var(--mono);font-size:8px;letter-spacing:.04em;color:var(--txt-faint)}
+.pc-selected{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--mint)}
+.pc-selected .note{font-size:8.5px;color:var(--txt-faint);letter-spacing:.08em}
+.pc-phone{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px}
+.dial-pill{
+  display:grid;place-items:center;border:1px solid rgba(var(--acc-rgb),.35);border-radius:8px;
+  background:rgba(var(--acc-rgb),.08);color:var(--mint);
+  font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.04em;
+}
+.pc-phone input,.sel,.pc-key{
+  box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel);color:var(--txt);font-family:var(--mono);font-size:11.5px;
+  padding:9px 11px;outline:none;transition:.15s;
+}
+.pc-phone input:focus,.sel:focus,.pc-key:focus{border-color:rgba(var(--acc-rgb),.45);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.07)}
+.pc-phone input::placeholder,.pc-key::placeholder{color:var(--txt-faint)}
+.sel{appearance:auto;cursor:pointer}
+.pc-e164{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--txt-faint)}
+.pc-e164 b{color:var(--mint);font-weight:700}
+.pair-result{
+  margin-top:4px;border:1px solid rgba(var(--acc-rgb),.4);border-radius:9px;
+  background:rgba(var(--acc-rgb),.045);padding:13px;text-align:center;
+}
+.pair-result .note{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;color:var(--txt-faint);line-height:1.6}
+.pair-result .note b{color:var(--txt-dim);font-weight:600}
+.pair-code{
+  font-family:var(--mono);font-size:clamp(22px,4vw,34px);font-weight:900;letter-spacing:.16em;
+  color:var(--mint);text-shadow:0 0 22px rgba(var(--acc-rgb),.38);margin:6px 0 8px;
+}
+.pair-hint{
+  margin-top:auto;padding-top:10px;border-top:1px solid var(--line-soft);
+  font-family:var(--mono);font-size:8.5px;line-height:1.65;color:var(--txt-faint);
+}
+.pair-hint b{color:var(--txt-dim);font-weight:600}
+.pc-keyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.pc-keyrow .chip{align-self:stretch}
+
 /* ───────────── misc ───────────── */
 
 /* ══════════════════════════════════════════════════════════════════
@@ -747,7 +802,65 @@ html.theming *,html.theming *::before,html.theming *::after{
     <!-- ── PAIRING ── -->
     <section class="pad" id="view-pairing" hidden>
       <div class="hero"><h1>Pairing <em>Hub</em></h1>
-        <p>Scan a QR with WhatsApp → Linked devices to bring a slot online.</p></div>
+        <p>Pick your country, enter your number and pair with an 8-digit code — or scan a live QR.</p></div>
+
+      <div class="card pairconsole">
+        <div class="pc-grid">
+          <div>
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input id="countrySearch" type="search" placeholder="search country, ISO code or +dial…" autocomplete="off" />
+            </div>
+            <div class="toolbar" id="regionChips" style="margin:9px 0 8px"></div>
+            <div class="country-list" id="countryList" role="listbox" aria-label="Country dial codes"></div>
+          </div>
+
+          <div class="pc-form">
+            <div class="pc-selected">
+              <span id="selectedCountryMeta">Kenya (KE) · +254</span>
+              <span class="note" id="countryCount"></span>
+            </div>
+
+            <label class="pc-label" for="localPhoneInput">WhatsApp number</label>
+            <div class="pc-phone">
+              <span class="dial-pill" id="dialPrefixBox">+254</span>
+              <input id="localPhoneInput" type="tel" inputmode="numeric" placeholder="712345678 (no leading 0)" autocomplete="tel" />
+            </div>
+            <div class="pc-e164">E.164: <b id="fullE164Preview">+254…</b></div>
+
+            <label class="pc-label" for="pairSlotSelect">Server slot</label>
+            <select id="pairSlotSelect" class="sel">
+              <option value="auto">Auto — grab a free slot (recommended)</option>
+            </select>
+
+            <div class="pc-keyrow" id="keyRow" hidden>
+              <input id="dashKeyInput" class="pc-key" type="password" placeholder="dashboard key (only if locked)" autocomplete="off" />
+              <button class="chip" id="saveKeyBtn" type="button">Save key</button>
+            </div>
+
+            <div class="toolbar" style="margin-top:3px">
+              <button class="chip on" id="reqPairCodeBtn" type="button" disabled>Get pairing code</button>
+              <button class="chip" id="reqQrBtn" type="button">Generate live QR</button>
+            </div>
+
+            <div class="pair-result" id="pairResultBox" hidden>
+              <div class="note" id="pairAssignedSlotLabel">assigned to SRV-01</div>
+              <div class="pair-code" id="pairCodeDisplay">----</div>
+              <div class="note">WhatsApp → Linked devices → Link a device → <b>Link with phone number instead</b>, then enter this code.</div>
+              <div class="toolbar" style="justify-content:center;margin:10px 0 0">
+                <button class="chip" id="copyPairCodeBtn" type="button">Copy code</button>
+              </div>
+            </div>
+
+            <div class="pair-hint"><b>No logout, ever:</b> if the selected slot is busy, the hub automatically assigns a free server slot. Dial codes cover every country and territory.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sechead" style="margin-top:22px">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Live slots <span class="line"></span><span class="note">scan QR or pair by number</span>
+      </div>
       <div class="pairgrid" id="pairGrid"><div class="skel">loading slots…</div></div>
     </section>
 
@@ -910,10 +1023,27 @@ function fmtUptime(sec) {
   return out.trim();
 }
 
+function dashKey() {
+  try { return (localStorage.getItem('texmex_dash_key') || '').trim(); } catch { return ''; }
+}
+
 async function jget(url) {
-  const r = await fetch(url, { headers: { accept: 'application/json' } });
+  const headers = { accept: 'application/json' };
+  const k = dashKey();
+  if (k) headers['x-dashboard-key'] = k;
+  const r = await fetch(url, { headers });
   if (!r.ok) throw new Error(url + ' → ' + r.status);
   return r.json();
+}
+
+async function jpost(url, body) {
+  const headers = { accept: 'application/json', 'content-type': 'application/json' };
+  const k = dashKey();
+  if (k) headers['x-dashboard-key'] = k;
+  const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.ok === false) throw new Error(d.error || (url + ' → ' + r.status));
+  return d;
 }
 
 /* ══════════ nav ══════════ */
@@ -1242,34 +1372,293 @@ function renderConn() {
 }
 
 /* ══════════ pairing ══════════ */
+/* ISO 3166 + E.164 dial codes — 240 countries and territories. */
+const COUNTRIES = [
+  ["Afghanistan","+93","AF","Asia"],["Albania","+355","AL","Europe"],["Algeria","+213","DZ","Africa"],["American Samoa","+1684","AS","Oceania"],["Andorra","+376","AD","Europe"],
+  ["Angola","+244","AO","Africa"],["Anguilla","+1264","AI","Americas"],["Antigua and Barbuda","+1268","AG","Americas"],["Argentina","+54","AR","Americas"],["Armenia","+374","AM","Asia"],
+  ["Aruba","+297","AW","Americas"],["Australia","+61","AU","Oceania"],["Austria","+43","AT","Europe"],["Azerbaijan","+994","AZ","Asia"],["Bahamas","+1242","BS","Americas"],
+  ["Bahrain","+973","BH","Asia"],["Bangladesh","+880","BD","Asia"],["Barbados","+1246","BB","Americas"],["Belarus","+375","BY","Europe"],["Belgium","+32","BE","Europe"],
+  ["Belize","+501","BZ","Americas"],["Benin","+229","BJ","Africa"],["Bermuda","+1441","BM","Americas"],["Bhutan","+975","BT","Asia"],["Bolivia","+591","BO","Americas"],
+  ["Bosnia and Herzegovina","+387","BA","Europe"],["Botswana","+267","BW","Africa"],["Brazil","+55","BR","Americas"],["British Indian Ocean Territory","+246","IO","Asia"],["British Virgin Islands","+1284","VG","Americas"],
+  ["Brunei","+673","BN","Asia"],["Bulgaria","+359","BG","Europe"],["Burkina Faso","+226","BF","Africa"],["Burundi","+257","BI","Africa"],["Cabo Verde","+238","CV","Africa"],
+  ["Cambodia","+855","KH","Asia"],["Cameroon","+237","CM","Africa"],["Canada","+1","CA","Americas"],["Cayman Islands","+1345","KY","Americas"],["Central African Republic","+236","CF","Africa"],
+  ["Chad","+235","TD","Africa"],["Chile","+56","CL","Americas"],["China","+86","CN","Asia"],["Colombia","+57","CO","Americas"],["Comoros","+269","KM","Africa"],
+  ["Congo (Congo-Brazzaville)","+242","CG","Africa"],["Congo (DRC)","+243","CD","Africa"],["Cook Islands","+682","CK","Oceania"],["Costa Rica","+506","CR","Americas"],["Côte d’Ivoire","+225","CI","Africa"],
+  ["Croatia","+385","HR","Europe"],["Cuba","+53","CU","Americas"],["Curaçao","+599","CW","Americas"],["Cyprus","+357","CY","Europe"],["Czechia","+420","CZ","Europe"],
+  ["Denmark","+45","DK","Europe"],["Djibouti","+253","DJ","Africa"],["Dominica","+1767","DM","Americas"],["Dominican Republic","+1809","DO","Americas"],["Ecuador","+593","EC","Americas"],
+  ["Egypt","+20","EG","Africa"],["El Salvador","+503","SV","Americas"],["Equatorial Guinea","+240","GQ","Africa"],["Eritrea","+291","ER","Africa"],["Estonia","+372","EE","Europe"],
+  ["Eswatini","+268","SZ","Africa"],["Ethiopia","+251","ET","Africa"],["Falkland Islands","+500","FK","Americas"],["Faroe Islands","+298","FO","Europe"],["Fiji","+679","FJ","Oceania"],
+  ["Finland","+358","FI","Europe"],["France","+33","FR","Europe"],["French Guiana","+594","GF","Americas"],["French Polynesia","+689","PF","Oceania"],["Gabon","+241","GA","Africa"],
+  ["Gambia","+220","GM","Africa"],["Georgia","+995","GE","Asia"],["Germany","+49","DE","Europe"],["Ghana","+233","GH","Africa"],["Gibraltar","+350","GI","Europe"],
+  ["Greece","+30","GR","Europe"],["Greenland","+299","GL","Americas"],["Grenada","+1473","GD","Americas"],["Guadeloupe","+590","GP","Americas"],["Guam","+1671","GU","Oceania"],
+  ["Guatemala","+502","GT","Americas"],["Guernsey","+44","GG","Europe"],["Guinea","+224","GN","Africa"],["Guinea-Bissau","+245","GW","Africa"],["Guyana","+592","GY","Americas"],
+  ["Haiti","+509","HT","Americas"],["Honduras","+504","HN","Americas"],["Hong Kong","+852","HK","Asia"],["Hungary","+36","HU","Europe"],["Iceland","+354","IS","Europe"],
+  ["India","+91","IN","Asia"],["Indonesia","+62","ID","Asia"],["Iran","+98","IR","Asia"],["Iraq","+964","IQ","Asia"],["Ireland","+353","IE","Europe"],
+  ["Isle of Man","+44","IM","Europe"],["Israel","+972","IL","Asia"],["Italy","+39","IT","Europe"],["Jamaica","+1876","JM","Americas"],["Japan","+81","JP","Asia"],
+  ["Jersey","+44","JE","Europe"],["Jordan","+962","JO","Asia"],["Kazakhstan","+7","KZ","Asia"],["Kenya","+254","KE","Africa"],["Kiribati","+686","KI","Oceania"],
+  ["Kuwait","+965","KW","Asia"],["Kyrgyzstan","+996","KG","Asia"],["Laos","+856","LA","Asia"],["Latvia","+371","LV","Europe"],["Lebanon","+961","LB","Asia"],
+  ["Lesotho","+266","LS","Africa"],["Liberia","+231","LR","Africa"],["Libya","+218","LY","Africa"],["Liechtenstein","+423","LI","Europe"],["Lithuania","+370","LT","Europe"],
+  ["Luxembourg","+352","LU","Europe"],["Macao","+853","MO","Asia"],["Madagascar","+261","MG","Africa"],["Malawi","+265","MW","Africa"],["Malaysia","+60","MY","Asia"],
+  ["Maldives","+960","MV","Asia"],["Mali","+223","ML","Africa"],["Malta","+356","MT","Europe"],["Marshall Islands","+692","MH","Oceania"],["Martinique","+596","MQ","Americas"],
+  ["Mauritania","+222","MR","Africa"],["Mauritius","+230","MU","Africa"],["Mayotte","+262","YT","Africa"],["Mexico","+52","MX","Americas"],["Micronesia","+691","FM","Oceania"],
+  ["Moldova","+373","MD","Europe"],["Monaco","+377","MC","Europe"],["Mongolia","+976","MN","Asia"],["Montenegro","+382","ME","Europe"],["Montserrat","+1664","MS","Americas"],
+  ["Morocco","+212","MA","Africa"],["Mozambique","+258","MZ","Africa"],["Myanmar","+95","MM","Asia"],["Namibia","+264","NA","Africa"],["Nauru","+674","NR","Oceania"],
+  ["Nepal","+977","NP","Asia"],["Netherlands","+31","NL","Europe"],["New Caledonia","+687","NC","Oceania"],["New Zealand","+64","NZ","Oceania"],["Nicaragua","+505","NI","Americas"],
+  ["Niger","+227","NE","Africa"],["Nigeria","+234","NG","Africa"],["Niue","+683","NU","Oceania"],["Norfolk Island","+672","NF","Oceania"],["North Korea","+850","KP","Asia"],
+  ["North Macedonia","+389","MK","Europe"],["Northern Mariana Islands","+1670","MP","Oceania"],["Norway","+47","NO","Europe"],["Oman","+968","OM","Asia"],["Pakistan","+92","PK","Asia"],
+  ["Palau","+680","PW","Oceania"],["Palestine","+970","PS","Asia"],["Panama","+507","PA","Americas"],["Papua New Guinea","+675","PG","Oceania"],["Paraguay","+595","PY","Americas"],
+  ["Peru","+51","PE","Americas"],["Philippines","+63","PH","Asia"],["Poland","+48","PL","Europe"],["Portugal","+351","PT","Europe"],["Puerto Rico","+1787","PR","Americas"],
+  ["Qatar","+974","QA","Asia"],["Réunion","+262","RE","Africa"],["Romania","+40","RO","Europe"],["Russia","+7","RU","Europe"],["Rwanda","+250","RW","Africa"],
+  ["Saint Barthélemy","+590","BL","Americas"],["Saint Helena","+290","SH","Africa"],["Saint Kitts and Nevis","+1869","KN","Americas"],["Saint Lucia","+1758","LC","Americas"],["Saint Martin","+590","MF","Americas"],
+  ["Saint Pierre and Miquelon","+508","PM","Americas"],["Saint Vincent and the Grenadines","+1784","VC","Americas"],["Samoa","+685","WS","Oceania"],["San Marino","+378","SM","Europe"],["São Tomé and Príncipe","+239","ST","Africa"],
+  ["Saudi Arabia","+966","SA","Asia"],["Senegal","+221","SN","Africa"],["Serbia","+381","RS","Europe"],["Seychelles","+248","SC","Africa"],["Sierra Leone","+232","SL","Africa"],
+  ["Singapore","+65","SG","Asia"],["Sint Maarten","+1721","SX","Americas"],["Slovakia","+421","SK","Europe"],["Slovenia","+386","SI","Europe"],["Solomon Islands","+677","SB","Oceania"],
+  ["Somalia","+252","SO","Africa"],["South Africa","+27","ZA","Africa"],["South Korea","+82","KR","Asia"],["South Sudan","+211","SS","Africa"],["Spain","+34","ES","Europe"],
+  ["Sri Lanka","+94","LK","Asia"],["Sudan","+249","SD","Africa"],["Suriname","+597","SR","Americas"],["Svalbard and Jan Mayen","+47","SJ","Europe"],["Sweden","+46","SE","Europe"],
+  ["Switzerland","+41","CH","Europe"],["Syria","+963","SY","Asia"],["Taiwan","+886","TW","Asia"],["Tajikistan","+992","TJ","Asia"],["Tanzania","+255","TZ","Africa"],
+  ["Thailand","+66","TH","Asia"],["Timor-Leste","+670","TL","Asia"],["Togo","+228","TG","Africa"],["Tokelau","+690","TK","Oceania"],["Tonga","+676","TO","Oceania"],
+  ["Trinidad and Tobago","+1868","TT","Americas"],["Tunisia","+216","TN","Africa"],["Turkey","+90","TR","Asia"],["Turkmenistan","+993","TM","Asia"],["Turks and Caicos Islands","+1649","TC","Americas"],
+  ["Tuvalu","+688","TV","Oceania"],["U.S. Virgin Islands","+1340","VI","Americas"],["Uganda","+256","UG","Africa"],["Ukraine","+380","UA","Europe"],["United Arab Emirates","+971","AE","Asia"],
+  ["United Kingdom","+44","GB","Europe"],["United States","+1","US","Americas"],["Uruguay","+598","UY","Americas"],["Uzbekistan","+998","UZ","Asia"],["Vanuatu","+678","VU","Oceania"],
+  ["Vatican City","+39","VA","Europe"],["Venezuela","+58","VE","Americas"],["Vietnam","+84","VN","Asia"],["Wallis and Futuna","+681","WF","Oceania"],["Western Sahara","+212","EH","Africa"],
+  ["Yemen","+967","YE","Asia"],["Zambia","+260","ZM","Africa"],["Zimbabwe","+263","ZW","Africa"],["Kosovo","+383","XK","Europe"],["Åland Islands","+358","AX","Europe"]
+];
+const REGIONS = ['all', 'Africa', 'Americas', 'Asia', 'Europe', 'Oceania'];
+let selectedCountry = COUNTRIES.find((c) => c[2] === 'KE') || COUNTRIES[0];
+let pairingRegion = 'all';
+
+function dialDigits(country) { return country[1].replace(/[^0-9]/g, ''); }
+
+function computeE164() {
+  const dial = dialDigits(selectedCountry);
+  let local = ($('#localPhoneInput')?.value || '').replace(/[^0-9]/g, '');
+  if (local.startsWith('00')) local = local.slice(2);
+  if (local.startsWith(dial) && local.length > dial.length + 6) local = local.slice(dial.length);
+  if (local.startsWith('0')) local = local.replace(/^0+/, '');
+  return local ? `${dial}${local}` : '';
+}
+
+function paintE164() {
+  const full = computeE164();
+  const out = $('#fullE164Preview');
+  if (out) out.textContent = full ? `+${full}` : `${selectedCountry[1]}…`;
+  const btn = $('#reqPairCodeBtn');
+  if (btn) btn.disabled = !full || full.length < 8;
+}
+
+function renderRegionChips() {
+  const box = $('#regionChips');
+  if (!box) return;
+  box.innerHTML = REGIONS.map((r) =>
+    `<button type="button" class="chip ${pairingRegion === r ? 'on' : ''}" data-region="${r}">${r === 'all' ? 'All regions' : r}</button>`
+  ).join('');
+  $$('#regionChips .chip').forEach((b) => {
+    b.onclick = () => { pairingRegion = b.dataset.region; renderRegionChips(); renderCountries(); };
+  });
+}
+
+function renderCountries() {
+  const list = $('#countryList');
+  if (!list) return;
+  const q = ($('#countrySearch')?.value || '').trim().toLowerCase();
+  const items = COUNTRIES.filter((c) => {
+    if (pairingRegion !== 'all' && c[3] !== pairingRegion) return false;
+    if (!q) return true;
+    return c[0].toLowerCase().includes(q) || c[2].toLowerCase().includes(q) || c[1].includes(q);
+  });
+  list.innerHTML = items.length
+    ? items.map((c) => `
+      <button type="button" class="country-item ${selectedCountry[2] === c[2] && selectedCountry[1] === c[1] ? 'active' : ''}" data-code="${c[2]}" data-dial="${c[1]}">
+        <span class="dial">${c[1]}</span>
+        <span class="nm">${esc(c[0])}</span>
+        <span class="code">${c[2]} · ${c[3]}</span>
+      </button>`).join('')
+    : '<div class="empty" style="padding:22px">no country matches that search</div>';
+  const count = $('#countryCount');
+  if (count) count.textContent = `${items.length}/${COUNTRIES.length} codes`;
+}
+
+function selectCountry(code, dial) {
+  const found = COUNTRIES.find((c) => c[2] === code && c[1] === dial) || COUNTRIES.find((c) => c[2] === code);
+  if (!found) return;
+  selectedCountry = found;
+  const pill = $('#dialPrefixBox');
+  if (pill) pill.textContent = found[1];
+  const meta = $('#selectedCountryMeta');
+  if (meta) meta.textContent = `${found[0]} (${found[2]}) · ${found[1]}`;
+  paintE164();
+  renderCountries();
+}
+
+function slotOptionLabel(s) {
+  if (s.status === 'connected') {
+    const who = s.user?.maskedNumber || s.user?.number || 'online';
+    return `connected · ${who}`;
+  }
+  return s.pairingCode ? `pairing · ${s.pairingCode}` : 'free';
+}
+
+function fillPairSlots(servers) {
+  const sel = $('#pairSlotSelect');
+  if (!sel) return;
+  const sig = JSON.stringify(servers.map((s) => [s.slotId, s.status, s.pairingCode, s.user?.maskedNumber]));
+  if (sel.dataset.sig === sig) return;
+  sel.dataset.sig = sig;
+  const prev = sel.value || 'auto';
+  sel.innerHTML = '<option value="auto">Auto — grab a free slot (recommended)</option>' +
+    servers.map((s) => `<option value="${esc(s.slotId)}">${esc(String(s.slotLabel || s.slotId).toUpperCase())} — ${esc(slotOptionLabel(s))}</option>`).join('');
+  if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+}
+
+function renderPairGrid(servers) {
+  const el = $('#pairGrid');
+  if (!el) return;
+  el.innerHTML = (servers || []).map((s) => {
+    const st = s.status === 'connected' ? 'ok' : s.status === 'awaiting_scan' ? 'warn' : s.occupied ? 'ok' : 'warn';
+    return `<div class="slot" data-slot="${esc(s.slotId)}">
+      <div class="top">
+        <span class="lbl">${esc(s.slotLabel || s.slotId)}</span>
+        <span class="badge ${st === 'ok' ? 'ok' : 'warn'}">${esc((s.status || '').replace(/_/g, ' '))}<span class="dot"></span></span>
+      </div>
+      <div class="qrbox">${
+        s.qrDataUrl
+          ? `<img src="${s.qrDataUrl}" alt="QR for ${esc(s.slotId)}" />`
+          : `<div class="ph">${s.status === 'connected' ? 'PAIRED' : 'NO QR'}</div>`
+      }</div>
+      <div class="meta">
+        <b>${esc(s.botName || '—')}</b> · ${esc(s.mode || '—')}<br>
+        ${s.memoryMb ? esc(s.memoryMb) + ' MB · ' : ''}${esc(fmtUptime(s.uptimeSeconds))}<br>
+        ${s.pairingCode ? 'code · ' + esc(s.pairingCode) : 'scan QR or pair by number'}
+      </div>
+    </div>`;
+  }).join('');
+  applyFloatAnimations(el);
+}
+
 async function loadPairing() {
   const el = $('#pairGrid');
   try {
     const d = await jget('/api/servers');
     state.servers = d;
-    el.innerHTML = (d.servers || []).map((s) => {
-      const st = s.status === 'connected' ? 'ok' : s.status === 'awaiting_scan' ? 'warn' : s.occupied ? 'ok' : 'warn';
-      return `<div class="slot">
-        <div class="top">
-          <span class="lbl">${esc(s.slotLabel || s.slotId)}</span>
-          <span class="badge ${st === 'ok' ? 'ok' : 'warn'}">${esc((s.status || '').replace(/_/g, ' '))}<span class="dot"></span></span>
-        </div>
-        <div class="qrbox">${
-          s.qrDataUrl
-            ? `<img src="${s.qrDataUrl}" alt="QR for ${esc(s.slotId)}" />`
-            : `<div class="ph">${s.status === 'connected' ? 'PAIRED' : 'NO QR'}</div>`
-        }</div>
-        <div class="meta">
-          <b>${esc(s.botName || '—')}</b> · ${esc(s.mode || '—')}<br>
-          ${s.memoryMb ? esc(s.memoryMb) + ' MB · ' : ''}${esc(fmtUptime(s.uptimeSeconds))}<br>
-          ${s.pairingCode ? 'code · ' + esc(s.pairingCode) : 'scan QR to pair'}
-        </div>
-      </div>`;
-    }).join('');
-    applyFloatAnimations(el);
+    const servers = d.servers || [];
+    renderPairGrid(servers);
+    fillPairSlots(servers);
+    const keyRow = $('#keyRow');
+    if (keyRow) keyRow.hidden = !state.status?.locked;
   } catch (e) {
     el.innerHTML = `<div class="empty">could not load slots — ${esc(e.message)}</div>`;
   }
+}
+
+async function requestPairCode() {
+  const phone = computeE164();
+  if (!phone || phone.length < 8) {
+    toast('Enter your phone number first', true);
+    $('#localPhoneInput')?.focus();
+    return;
+  }
+  const btn = $('#reqPairCodeBtn');
+  const label = btn?.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = 'requesting…'; }
+  const slotId = $('#pairSlotSelect')?.value || 'auto';
+  try {
+    const d = await jpost('/api/pair', { phone, slotId, autoAssignFree: true });
+    const box = $('#pairResultBox');
+    if (box) box.hidden = false;
+    const slot = (d.slotId || (slotId === 'auto' ? 'srv-1' : slotId)).toUpperCase();
+    const assigned = $('#pairAssignedSlotLabel');
+    if (assigned) assigned.textContent = `${d.autoAssigned ? 'auto-assigned free slot' : 'pairing on'} · ${slot}`;
+    const codeEl = $('#pairCodeDisplay');
+    if (codeEl) codeEl.textContent = d.code || '----';
+    toast(`Pairing code ready on ${slot}: ${d.code}`);
+    if (d.cluster?.servers) {
+      state.servers = { ...state.servers, ...d.cluster };
+      renderPairGrid(d.cluster.servers);
+      fillPairSlots(d.cluster.servers);
+    } else {
+      loadPairing();
+    }
+  } catch (e) {
+    toast('Pairing failed — ' + e.message, true);
+    if (/dashboard key/i.test(e.message)) {
+      const row = $('#keyRow');
+      if (row) row.hidden = false;
+      $('#dashKeyInput')?.focus();
+    }
+  } finally {
+    if (btn) { btn.textContent = label; paintE164(); }
+  }
+}
+
+async function requestPairQr() {
+  const btn = $('#reqQrBtn');
+  const label = btn?.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = 'generating…'; }
+  const slotId = $('#pairSlotSelect')?.value || 'auto';
+  try {
+    const d = await jpost('/api/server/qr', { slotId });
+    const chosen = (d.slotId || slotId).toUpperCase();
+    if (d.state?.qrDataUrl) toast(`Live QR ready on ${chosen} — scan it now`);
+    else toast('Socket still warming up — generate the QR again in 2 seconds', true);
+    const sel = $('#pairSlotSelect');
+    if (sel && d.slotId && [...sel.options].some((o) => o.value === d.slotId)) sel.value = d.slotId;
+    await loadPairing();
+  } catch (e) {
+    toast('QR failed — ' + e.message, true);
+    if (/dashboard key/i.test(e.message)) {
+      const row = $('#keyRow');
+      if (row) row.hidden = false;
+      $('#dashKeyInput')?.focus();
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
+}
+
+async function copyPairCode() {
+  const code = ($('#pairCodeDisplay')?.textContent || '').trim();
+  if (!code || code === '----') return;
+  try {
+    await navigator.clipboard.writeText(code.replace(/-/g, ''));
+    toast(`Copied pairing code ${code}`);
+  } catch {
+    toast(`Pairing code: ${code}`);
+  }
+}
+
+function wirePairing() {
+  $('#countrySearch')?.addEventListener('input', renderCountries);
+  $('#countryList')?.addEventListener('click', (e) => {
+    const item = e.target.closest('.country-item');
+    if (item) selectCountry(item.dataset.code, item.dataset.dial);
+  });
+  $('#localPhoneInput')?.addEventListener('input', paintE164);
+  $('#reqPairCodeBtn')?.addEventListener('click', requestPairCode);
+  $('#reqQrBtn')?.addEventListener('click', requestPairQr);
+  $('#copyPairCodeBtn')?.addEventListener('click', copyPairCode);
+
+  const keyInput = $('#dashKeyInput');
+  if (keyInput) keyInput.value = dashKey();
+  $('#saveKeyBtn')?.addEventListener('click', () => {
+    const k = (keyInput?.value || '').trim();
+    try {
+      if (k) localStorage.setItem('texmex_dash_key', k);
+      else localStorage.removeItem('texmex_dash_key');
+    } catch { /* storage blocked */ }
+    toast(k ? 'Dashboard key saved' : 'Dashboard key cleared');
+  });
+
+  $('#pairGrid')?.addEventListener('click', (e) => {
+    const card = e.target.closest('.slot');
+    if (!card) return;
+    const slotId = card.dataset.slot;
+    const sel = $('#pairSlotSelect');
+    if (sel && [...sel.options].some((o) => o.value === slotId)) sel.value = slotId;
+    toast(`${String(slotId).toUpperCase()} selected — enter your number to pair`);
+  });
+
+  renderRegionChips();
+  selectCountry(selectedCountry[2], selectedCountry[1]);
 }
 
 /* ══════════ health ══════════ */
@@ -1616,6 +2005,7 @@ function boot() {
   wireRoom();
   wireNodewave();
   wireLogs();
+  wirePairing();
 
   renderNav();
   clock(); setInterval(clock, 1000);

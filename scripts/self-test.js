@@ -188,6 +188,8 @@ async function runSelfTests() {
     assert.ok(html.includes('slotVal'), 'Dashboard HTML must render Multi-Server Cluster Grid');
     assert.ok(html.includes('/api/telemetry'), 'Dashboard HTML must wire live system telemetry');
     assert.ok(html.includes('Pairing Hub'), 'Dashboard HTML must render Web Pairing Hub');
+    assert.ok(html.includes('countrySearch') && html.includes('countryList'), 'Pairing Hub must include the global dial-code selector');
+    assert.ok(html.includes('/api/pair'), 'Pairing Hub must wire 8-digit number pairing');
     assert.ok(html.includes('Health Server'), 'Dashboard HTML must render Health Server panel');
     assert.ok(html.includes('cmdSearch'), 'Command explorer must include the searchable command list');
 
