@@ -1,4 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import UseAnimations from 'react-useanimations';
+import sunAnim from 'react-useanimations/lib/sun';
 import { useStore, MAX_GLOW } from '../lib/store';
 import { ACCENTS } from '../data';
 import type { AccentKey, ThemeState } from '../types';
@@ -61,12 +63,43 @@ export function ThemeTuner() {
             </div>
 
             <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
-              <Seg
-                label="Mode"
-                value={theme.mode}
-                options={[{ v: 'dark' as const, l: 'Dark' }, { v: 'light' as const, l: 'Light' }]}
-                onChange={(v) => setTheme({ mode: v as ThemeState['mode'] })}
-              />
+              <div>
+                <div className="flex items-center justify-between">
+                  <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">
+                    Mode
+                  </p>
+                  <button
+                    onClick={() => setTheme({ mode: theme.mode === 'dark' ? 'light' : 'dark' })}
+                    title={theme.mode === 'dark' ? 'Switch to light' : 'Switch to dark'}
+                    aria-label={theme.mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                    className="-my-1 -mr-1 rounded-full p-1 transition-colors hover:bg-[var(--surface-2)]"
+                  >
+                    <UseAnimations
+                      animation={sunAnim}
+                      interaction="loop"
+                      size={26}
+                      strokeColor="currentColor"
+                      speed={theme.mode === 'light' ? 1 : 0.6}
+                      className="text-[rgb(var(--accent))]"
+                    />
+                  </button>
+                </div>
+                <div className="mt-1.5 flex gap-1 rounded-[calc(var(--radius)-8px)] border border-[var(--line)] bg-[var(--bg-2)] p-0.5">
+                  {[{ v: 'dark' as const, l: 'Dark' }, { v: 'light' as const, l: 'Light' }].map((o) => (
+                    <button
+                      key={o.v}
+                      onClick={() => setTheme({ mode: o.v })}
+                      className={`flex-1 rounded-[calc(var(--radius)-10px)] px-2 py-1 text-[11.5px] transition-colors ${
+                        theme.mode === o.v
+                          ? 'bg-[rgb(var(--accent)/0.16)] text-[rgb(var(--accent))]'
+                          : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {o.l}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div>
                 <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[var(--faint)]">Accent</p>

@@ -7,6 +7,7 @@ const LINKS = [
   { id: 'fleet', label: 'Fleet' },
   { id: 'commands', label: 'Commands' },
   { id: 'console', label: 'Console' },
+  { id: 'channels', label: 'Channels' },
   { id: 'join', label: 'Join' },
 ];
 

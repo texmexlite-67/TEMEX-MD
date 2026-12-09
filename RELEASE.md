@@ -1,141 +1,83 @@
-# TEXMEX-MD v2.1.0
+# TEXMEX-MD v2.2.0
 
-Release covering the NEXUS theme engine, the 3D room, and the Nodewave portfolio.
+Released 2026-11-20 · 192 commands / 428 aliases / 19 plugin modules
 
----
+## What's new since v2.1.0
 
-## What's new in 2.1.0
+### Greetings without a prefix
+Bare `hi` or `hello` now replies `poa` and sends a **one-tap action sheet**
+(`.menu`, `.alive`, `.ping`, `.sticker`, `.ai`, `.help`). Tapping a row runs
+the real prefixed command — the user never types a prefix.
 
-### Seven-theme interface
-Every accent in the dashboard is now a CSS custom property, so the whole UI
-repaints from a single attribute change — no reload, no reflow.
+- 10-minute per-chat cooldown so it stays quiet.
+- Groups only answer when the bot is mentioned or quoted.
+- Owner toggle: `.greet on | off | status`.
 
-| Theme     | Accent    | Character                |
-|-----------|-----------|--------------------------|
-| Mint      | `#2effa6` | terminal green (default) |
-| Ice       | `#38bdf8` | arctic blue              |
-| Violet    | `#a855f7` | deep purple              |
-| Sakura    | `#ff6fa5` | soft pink                |
-| Ember     | `#ff7a45` | burnt orange             |
-| Gold      | `#e8b93a` | brushed brass            |
-| Crimson   | `#ff4d5e` | deep red                 |
+Files: `lib/greetings_quick.js`, `plugins/greet.js`, hook in `lib/handler.js`.
 
-Access it from the swatch button in the topbar, or press `T` to cycle.
-The choice persists in `localStorage` under `mc.theme` and is applied by an
-inline guard in `<head>` **before first paint**, so there is no colour flash.
+### Anti-View-Once
+View-once media is captured to the **owner's own DM** before it expires.
 
-The canvas sparklines and the memory bar read `--acc` at draw time and repaint
-on theme change.
+Binding semantics — no notification in the chat, no visible change for the
+sender. Global owner toggle plus a per-group `inherit | on | off` override.
+Groups excluded from the freeze path (frozen DMs get a single grey tick).
 
-### 3D room (`/room/`)
-The BAZE room is embedded as a dashboard view. It is lazy-loaded — the iframe
-carries no `src` until you first open the tab. Ships with reload and
-fullscreen controls.
+File: `plugins/antiviewonce.js`.
 
-### Nodewave portfolio (`/nodewave/`)
-A React + Tailwind community portfolio: roster, bot fleet, command catalog
-and a sandbox console that resolves against the real catalog.
-
-It carries its own independent theme tuner (6 accents, light/dark, radius,
-density, glow, motion) persisted under `nodewave.theme`. Both theme systems
-are isolated from each other — Nodewave is served in its own document so its
-`--bg` / `--line` / `--ink` tokens cannot leak into the dashboard.
-
-Shortcuts: `⌘K` command palette · `T` theme tuner · `Esc` close.
-
----
-
-## Layout
+### Nodewave — server-backed invite
+The *Open invite* section carries a WhatsApp **channel** link stored on the
+server, so every visitor sees the same one rather than a per-browser value.
 
 ```
-TEXMEX-MD-v2.1.0/
-├── index.js                  entry point
-├── package.json
-├── lib/server.js             express server + dashboard API
-├── plugins/                  17 command modules
-├── data/texmex-db.json       clean schema shell (no live state)
-├── public/
-│   ├── index.html            NEXUS dashboard (copy of mission.html)
-│   ├── mission.html          dashboard source of truth
-│   ├── classic.html          previous cream-on-ink dashboard
-│   ├── room/                 compiled 3D room
-│   ├── nodewave/             compiled Nodewave portfolio
-│   └── fonts/                15 self-hosted woff2 files
-└── apps/                     rebuildable source
-    ├── baze-3d/              Vite + React source for public/room
-    └── nodewave/             Vite + React source for public/nodewave
+GET  /api/invite   → { ok, url }
+POST /api/invite   → normalise and save
 ```
 
----
+Accepts a channel (`whatsapp.com/channel/…`), a group invite
+(`chat.whatsapp.com/…`), or a bare code. All normalise to one canonical form.
+Saves are optimistic and roll back if the server rejects them.
 
-## Install
+### Nodewave Channels + reactions
+A **Channels** section lists broadcast channels, each with a five-emoji
+reaction bar (`👍 🔥 ❤️ 😂 😮`) backed by a server-side tally.
 
-```bash
-npm install
-cp .env.example .env        # then edit
-npm start
+```
+GET    /api/channels           → { channels, reactions, canCreate }
+POST   /api/channels           → add     (auth-gated)
+DELETE /api/channels/:id       → remove  (auth-gated)
+POST   /api/channels/:id/react → react   (emoji allowlisted)
 ```
 
-The dashboard is served on the port in `.env` (default `20241`).
+## ⚠️ Set DASHBOARD_KEY
 
-### Rebuilding the embedded apps
+Channel creation and deletion are gated by `checkDashboardAuth`. **When
+`DASHBOARD_KEY` is unset, that check is a no-op** — `if (!config.dashboardKey)
+return next()` — so those write routes are effectively open to anyone who can
+reach the port. Set it in `.env` before exposing the dashboard:
 
-Both are built with `base: './'` so their asset paths stay relative —
-this matters, because absolute `/assets/` paths would collide with the
-dashboard root.
-
-```bash
-cd apps/baze-3d && npm install && npm run build
-# then copy dist/* into ../../public/room/
+```
+DASHBOARD_KEY=some-long-random-string
 ```
 
-```bash
-cd apps/nodewave && npm install && npm run build
-# then copy dist/* into ../../public/nodewave/
-```
+Reads stay public, which is intended: the page renders the invite link and
+channel list for every visitor.
 
-Note: `npm run build` emits `src="/assets/…"` (absolute) even with
-`base: './'` because the reference lives in `index.html`. Rewrite to
-`./assets/…` after building, or the deployed copy will 404.
+## Upgrade notes
 
----
+- `data/texmex-db.json` is **not** included in this archive. The app creates it
+  on first run (`lib/store.js`). This also stops real contact and group data
+  from being published with the source.
+- `session/` is excluded for the same reason — pair with `.pair` after installing.
+- Nodewave is prebuilt in `public/nodewave/`; rebuild with
+  `cd nodewave-app && npm install && npm run build`, then copy `dist/` over
+  `public/nodewave/` and rebase absolute `/assets/` paths to `./assets/`.
 
-## Before deploying to Vercel
+## Verified
 
-`vercel.json` rewrites only `/`, `/dashboard` and `/health`. The embedded
-apps will 404 on Vercel as shipped, because `cleanUrls: true` and
-`trailingSlash: false` strip the trailing slash that directory indexing
-relies on.
-
-Add these rewrites:
-
-```json
-{ "source": "/room",                "destination": "/public/room/index.html" },
-{ "source": "/nodewave",            "destination": "/public/nodewave/index.html" },
-{ "source": "/room/assets/(.*)",    "destination": "/public/room/assets/$1" },
-{ "source": "/nodewave/assets/(.*)","destination": "/public/nodewave/assets/$1" },
-{ "source": "/nodewave/fonts/(.*)", "destination": "/public/nodewave/fonts/$1" }
-```
-
----
-
-## Not included
-
-- `.env` — excluded, contains your local secrets. Use `.env.example`.
-- `node_modules/` — run `npm install`.
-- Live runtime state — `data/texmex-db.json` ships as a schema shell with
-  empty contacts, groups and sudo lists. Your deployment's contacts are not
-  in this archive.
-- Session credentials — never packaged.
-
----
-
-## Roster data note
-
-The names, commit counts and uptimes in the Nodewave roster are placeholder
-values in `apps/nodewave/src/data.ts`. Replace them with real figures before
-publishing.
-
----
-
-Bot: 189 commands / 418 aliases / 17 modules.
+- Greeting harness: 29/29 assertions.
+- Invite API: channel, group, `www.`/trailing-slash, bare code normalise;
+  junk host → 400.
+- Channels API: create → 200, duplicate → 409, non-channel URL → 400,
+  bad emoji → 400, delete → 200.
+- Fresh browser profile with empty `localStorage` still shows the invite link —
+  confirming it is server-side, not per-browser.

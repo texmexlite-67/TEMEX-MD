@@ -7,10 +7,10 @@
 <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&duration=2600&pause=800&color=E9DFC9&center=true&vCenter=true&multiline=true&width=900&height=140&lines=%E2%9A%A1+TEXMEX-MD+%2F%2F+CYBER-MD+NEXUS+%E2%9A%A1;MULTI-DEVICE+WHATSAPP+ENGINE" alt="TEXMEX-MD" />
 
 <a href="https://github.com/texmexlite-67/TEMEX-MD">
-  <img src="https://img.shields.io/badge/VERSION-2.0.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
+  <img src="https://img.shields.io/badge/VERSION-2.2.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
 </a>
-<img src="https://img.shields.io/badge/COMMANDS-188-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
-<img src="https://img.shields.io/badge/ALIASES-415-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
+<img src="https://img.shields.io/badge/COMMANDS-192-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
+<img src="https://img.shields.io/badge/ALIASES-428-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
 <img src="https://img.shields.io/badge/NODE-%E2%89%A520-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="node" />
 
 <br><br>
@@ -76,6 +76,93 @@
    - **Owner Matrix, Force-Extended Bold Bio & CD (`plugins/owner.js`):** `.setbio`, `.syncbio`, `.resetbio`, `.autobiolink`, `.cd` (Command Cooldown & Deploy Guide), `.anticall <on|off|reject|block>`, `.setbotdp`, `.fullpp`, `.delbotpp`, `.menuimage`, `.mode <public|private>`, `.setprefix`, `.multiprefix`, `.autostatus`, `.autoreactstatus`, `.antidelete <off|chat|dm>`, `.autoread`, `.autotyping`, `.autorecording`, `.addsudo`, `.delsudo`, `.listsudo`, `.block`, `.unblock`, `.join`, `.leave`, `.getsession`, `.reload`, `.restart`
 4. **Automated GitHub Actions CI/CD (`.github/workflows/ci-cd.yml`)**
    - Automatically runs `npm run doctor` & `npm test`, builds and pushes multi-platform container images (`ghcr.io/texmexlite-67/temex-md:latest`), and triggers optional cloud deploy webhooks (`DEPLOY_WEBHOOK_URL`) on every push to `main`.
+
+---
+
+## ✨ New in v2.2.0
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 👋 Greetings without a prefix
+
+Say `hi` or `hello` and the bot answers `poa` — no prefix needed.
+
+```
+hi                      # → poa + one-tap menu
+hello                   # same
+```
+
+The reply is a **single-tap sheet** of six actions
+(`.menu`, `.alive`, `.ping`, `.sticker`, `.ai`, `.help`);
+tapping one runs the real command. A 10-minute per-chat
+cooldown keeps it from becoming noise, and groups only
+answer when the bot is mentioned or quoted.
+
+```bash
+.greet on|off|status    # owner-only toggle
+```
+
+</td>
+<td width="50%" valign="top">
+
+### 👁️ Anti-View-Once
+
+View-once media is captured and sent to **your own DM**
+before it can vanish.
+
+- No notification in the chat, no visible change
+  for the sender — binding semantics.
+- Global toggle for the owner.
+- Per-group `inherit | on | off` override for group admins.
+
+```bash
+.antiviewonce           # available in the explorer
+```
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🌊 Nodewave — server-backed invite
+
+The *Open invite* section now carries a **WhatsApp channel**
+link, stored on the server so every visitor sees the same one:
+
+```
+GET  /api/invite    → { ok, url }
+POST /api/invite    → normalise + save
+```
+
+Accepts a channel (`whatsapp.com/channel/…`), a group
+invite (`chat.whatsapp.com/…`), or a bare code — all
+normalised to one canonical form. Saves are optimistic
+with rollback if the server rejects them.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎛️ Nodewave Channels + reactions
+
+A **Channels** section lists every broadcast channel,
+each with a five-emoji reaction bar.
+
+```
+GET    /api/channels           → { channels, reactions, canCreate }
+POST   /api/channels           → add (auth-gated)
+DELETE /api/channels/:id       → remove (auth-gated)
+POST   /api/channels/:id/react → react (allowlisted)
+```
+
+> **Note:** creation is gated by `DASHBOARD_KEY`.
+> While it is unset, `checkDashboardAuth` is a no-op and
+> writes are open — set the key in `.env` to lock it down.
+
+</td>
+</tr>
+</table>
 
 ---
 

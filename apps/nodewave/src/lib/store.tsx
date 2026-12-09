@@ -8,10 +8,11 @@ import {
   type ReactNode,
 } from 'react';
 import type { Member, ThemeState, AccentKey } from '../types';
-import { MEMBERS, ACCENTS } from '../data';
+import { MEMBERS, ACCENTS, COMMUNITY } from '../data';
 
 const THEME_KEY = 'nodewave.theme';
 const ROSTER_KEY = 'nodewave.roster';
+const INVITE_KEY = 'nodewave.invite';
 const MAX_GLOW = 1.4;
 
 const DEFAULT_THEME: ThemeState = {
@@ -36,6 +37,16 @@ const DENSITY: Record<ThemeState['density'], string> = {
 
 type Toast = { id: number; msg: string; kind: 'ok' | 'err' };
 
+export interface Channel {
+  id: string;
+  name: string;
+  url: string;
+  createdAt: string;
+  createdBy: string;
+}
+
+export type ReactionMap = Record<string, Record<string, number>>;
+
 interface Store {
   theme: ThemeState;
   setTheme: (patch: Partial<ThemeState>) => void;
@@ -43,6 +54,18 @@ interface Store {
 
   roster: Member[];
   addMember: (m: Member) => void;
+
+  inviteUrl: string;
+  setInviteUrl: (url: string) => Promise<{ ok: boolean; error?: string }>;
+  resetInviteUrl: () => Promise<void>;
+
+  channels: Channel[];
+  reactions: ReactionMap;
+  canCreate: boolean;
+  reloadChannels: () => Promise<void>;
+  addChannel: (name: string, url: string) => Promise<{ ok: boolean; error?: string }>;
+  removeChannel: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  react: (id: string, emoji: string) => Promise<{ ok: boolean; error?: string }>;
 
   paletteOpen: boolean;
   setPaletteOpen: (v: boolean) => void;
@@ -88,6 +111,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return MEMBERS;
     }
   });
+
+  const [inviteUrl, setInviteUrlState] = useState<string>(() => {
+    try {
+      return localStorage.getItem(INVITE_KEY) || COMMUNITY.inviteUrl;
+    } catch {
+      return COMMUNITY.inviteUrl;
+    }
+  });
+
+  const [channels, setChannels] = useState<Channel[]>([]);
+  const [reactions, setReactions] = useState<ReactionMap>({});
+  const [canCreate, setCanCreate] = useState(false);
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [activeMember, openMember] = useState<Member | null>(null);
@@ -153,6 +188,145 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [toast]
   );
 
+  // optimistic save — rolls back if the server rejects it
+  const setInviteUrl = useCallback(async (url: string): Promise<{ ok: boolean; error?: string }> => {
+    const clean = String(url || '').trim();
+    const previous = inviteUrl;
+    setInviteUrlState(clean);
+    try {
+      const r = await fetch('/api/invite', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url: clean })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) {
+        setInviteUrlState(previous);
+        return { ok: false, error: d.error || 'could not save the link' };
+      }
+      setInviteUrlState(d.url ?? clean);
+      try {
+        localStorage.setItem(INVITE_KEY, d.url ?? clean);
+      } catch {
+        /* cache only */
+      }
+      return { ok: true };
+    } catch (e) {
+      setInviteUrlState(previous);
+      return { ok: false, error: 'server unreachable — link not saved' };
+    }
+  }, [inviteUrl]);
+
+  const resetInviteUrl = useCallback(async () => {
+    const previous = inviteUrl;
+    setInviteUrlState('');
+    try {
+      const r = await fetch('/api/invite', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url: '' })
+      });
+      if (!r.ok) throw new Error('failed');
+      try {
+        localStorage.removeItem(INVITE_KEY);
+      } catch {
+        /* ignore */
+      }
+    } catch {
+      setInviteUrlState(previous);
+    }
+  }, [inviteUrl]);
+
+  // hydrate from the server once on mount; localStorage is only a cache
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const r = await fetch('/api/invite');
+        const d = await r.json();
+        if (alive && d?.ok && typeof d.url === 'string' && d.url) {
+          setInviteUrlState(d.url);
+          try {
+            localStorage.setItem(INVITE_KEY, d.url);
+          } catch {
+            /* ignore */
+          }
+        }
+      } catch {
+        /* offline → keep whatever the cache had */
+      }
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  const reloadChannels = useCallback(async () => {
+    try {
+      const r = await fetch('/api/channels');
+      const d = await r.json();
+      if (d?.ok) {
+        setChannels(Array.isArray(d.channels) ? d.channels : []);
+        setReactions(d.reactions || {});
+        setCanCreate(Boolean(d.canCreate));
+      }
+    } catch {
+      /* offline — leave the list as-is */
+    }
+  }, []);
+
+  const addChannel = useCallback(async (name: string, url: string) => {
+    try {
+      const r = await fetch('/api/channels', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name, url })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) return { ok: false, error: d.error || 'could not add the channel' };
+      setChannels(Array.isArray(d.channels) ? d.channels : []);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'server unreachable' };
+    }
+  }, []);
+
+  const removeChannel = useCallback(async (id: string) => {
+    try {
+      const r = await fetch(`/api/channels/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const d = await r.json();
+      if (!r.ok || !d.ok) return { ok: false, error: d.error || 'could not remove it' };
+      setChannels(Array.isArray(d.channels) ? d.channels : []);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'server unreachable' };
+    }
+  }, []);
+
+  const react = useCallback(async (id: string, emoji: string) => {
+    // optimistic bump, reconciled with the server tally
+    setReactions((prev) => {
+      const tally = { ...(prev[id] || {}) };
+      tally[emoji] = (Number(tally[emoji]) || 0) + 1;
+      return { ...prev, [id]: tally };
+    });
+    try {
+      const r = await fetch(`/api/channels/${encodeURIComponent(id)}/react`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ emoji })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) return { ok: false, error: d.error };
+      if (d.reactions) setReactions(d.reactions);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'server unreachable' };
+    }
+  }, []);
+
+  useEffect(() => {
+    reloadChannels();
+  }, [reloadChannels]);
+
   /* ── global shortcuts ── */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -188,6 +362,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       resetTheme,
       roster,
       addMember,
+      inviteUrl,
+      setInviteUrl,
+      resetInviteUrl,
+      channels,
+      reactions,
+      canCreate,
+      reloadChannels,
+      addChannel,
+      removeChannel,
+      react,
       paletteOpen,
       setPaletteOpen,
       activeMember,
@@ -206,6 +390,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       resetTheme,
       roster,
       addMember,
+      inviteUrl,
+      setInviteUrl,
+      resetInviteUrl,
+      channels,
+      reactions,
+      canCreate,
+      reloadChannels,
+      addChannel,
+      removeChannel,
+      react,
       paletteOpen,
       activeMember,
       formOpen,

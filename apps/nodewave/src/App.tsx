@@ -8,6 +8,7 @@ import { Fleet } from './components/Fleet';
 import { Commands } from './components/Commands';
 import { ConsoleSection } from './components/Console';
 import { JoinSection } from './components/JoinSection';
+import { Channels } from './components/Channels';
 import { Footer } from './components/Footer';
 import { MemberModal } from './components/MemberModal';
 import { MemberForm } from './components/MemberForm';
@@ -29,6 +30,7 @@ function Shell() {
           <Commands />
           <ConsoleSection />
           <JoinSection />
+          <Channels />
         </main>
         <Footer />
         <MemberModal />

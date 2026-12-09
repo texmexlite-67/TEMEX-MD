@@ -1,6 +1,6 @@
 {
   "name": "texmex-md",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "description": "TEXMEX-MD \u2014 Universal Multi-Device WhatsApp Bot built for all deployment platforms (Heroku, Koyeb, Railway, Docker, Pterodactyl/Panels, VPS, Termux)",
   "main": "index.js",
   "type": "module",

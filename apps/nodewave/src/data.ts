@@ -11,7 +11,7 @@ export const COMMUNITY: Community = {
   tagline: 'The people behind the bots.',
   description:
     'A collective of builders running WhatsApp bots in production — pairing hubs, plugin engines, media pipelines and the people who keep them alive at 3am.',
-  inviteUrl: 'https://chat.whatsapp.com/',
+  inviteUrl: 'https://whatsapp.com/channel/0029VbDqFfX9sBIErRjvcH1O',
   founded: '2023',
   botName: 'TEXMEX-MD',
   prefix: '.',
