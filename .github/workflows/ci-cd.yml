@@ -38,6 +38,10 @@ jobs:
     permissions:
       contents: read
       packages: write
+    # `secrets` is not allowed in a job-level `if`; expose it as an env var
+    # so the deploy step can test it without invalidating the workflow.
+    env:
+      DEPLOY_HOOK: ${{ secrets.DEPLOY_WEBHOOK_URL }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -62,7 +66,5 @@ jobs:
             ghcr.io/texmexlite-67/temex-md:${{ github.sha }}
 
       - name: Trigger Cloud Deploy Hook (Render / Koyeb / Railway)
-        if: ${{ secrets.DEPLOY_WEBHOOK_URL != '' }}
-        env:
-          HOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
-        run: curl -fsSL -X POST "$HOOK_URL"
+        if: env.DEPLOY_HOOK != ''
+        run: curl -fsSL -X POST "$DEPLOY_HOOK"
