@@ -841,6 +841,7 @@ html.theming *,html.theming *::before,html.theming *::after{
             <div class="toolbar" style="margin-top:3px">
               <button class="chip on" id="reqPairCodeBtn" type="button" disabled>Get pairing code</button>
               <button class="chip" id="reqQrBtn" type="button">Generate live QR</button>
+              <button class="chip" id="reconnectSlotBtn" type="button">Reconnect slot</button>
             </div>
 
             <div class="pair-result" id="pairResultBox" hidden>
@@ -1515,6 +1516,9 @@ function renderPairGrid(servers) {
   if (!el) return;
   el.innerHTML = (servers || []).map((s) => {
     const st = s.status === 'connected' ? 'ok' : s.status === 'awaiting_scan' ? 'warn' : s.occupied ? 'ok' : 'warn';
+    const sock = s.socket || {};
+    const live = s.status === 'connected' && sock.isOpen !== false;
+    const seen = sock.lastUpsertAt ? new Date(sock.lastUpsertAt).toLocaleTimeString() : 'no messages yet';
     return `<div class="slot" data-slot="${esc(s.slotId)}">
       <div class="top">
         <span class="lbl">${esc(s.slotLabel || s.slotId)}</span>
@@ -1528,7 +1532,8 @@ function renderPairGrid(servers) {
       <div class="meta">
         <b>${esc(s.botName || '—')}</b> · ${esc(s.mode || '—')}<br>
         ${s.memoryMb ? esc(s.memoryMb) + ' MB · ' : ''}${esc(fmtUptime(s.uptimeSeconds))}<br>
-        ${s.pairingCode ? 'code · ' + esc(s.pairingCode) : 'scan QR or pair by number'}
+        ${s.pairingCode ? 'code · ' + esc(s.pairingCode) : 'scan QR or pair by number'}<br>
+        ${s.status === 'connected' ? `socket ${live ? 'LIVE' : 'STALLED'} · seen ${sock.upsertCount || 0} msg · ${esc(seen)}` : ''}
       </div>
     </div>`;
   }).join('');
@@ -1615,6 +1620,40 @@ async function requestPairQr() {
   }
 }
 
+async function reconnectSelectedSlot() {
+  const btn = $('#reconnectSlotBtn');
+  const label = btn?.textContent;
+  let slotId = $('#pairSlotSelect')?.value || 'auto';
+  if (slotId === 'auto') {
+    const connected = (state.servers?.servers || []).find((s) => s.status === 'connected');
+    if (!connected) {
+      toast('Pick a slot first — none are connected right now', true);
+      return;
+    }
+    slotId = connected.slotId;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = 'reconnecting…'; }
+  try {
+    const d = await jpost('/api/servers/restart', { slotId });
+    toast(`${String(slotId).toUpperCase()} reconnecting — commands should answer within a few seconds`);
+    if (d.cluster?.servers) {
+      state.servers = { ...state.servers, ...d.cluster };
+      renderPairGrid(d.cluster.servers);
+      fillPairSlots(d.cluster.servers);
+    }
+    setTimeout(loadPairing, 2500);
+  } catch (e) {
+    toast('Reconnect failed — ' + e.message, true);
+    if (/dashboard key/i.test(e.message)) {
+      const row = $('#keyRow');
+      if (row) row.hidden = false;
+      $('#dashKeyInput')?.focus();
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
+}
+
 async function copyPairCode() {
   const code = ($('#pairCodeDisplay')?.textContent || '').trim();
   if (!code || code === '----') return;
@@ -1635,6 +1674,7 @@ function wirePairing() {
   $('#localPhoneInput')?.addEventListener('input', paintE164);
   $('#reqPairCodeBtn')?.addEventListener('click', requestPairCode);
   $('#reqQrBtn')?.addEventListener('click', requestPairQr);
+  $('#reconnectSlotBtn')?.addEventListener('click', reconnectSelectedSlot);
   $('#copyPairCodeBtn')?.addEventListener('click', copyPairCode);
 
   const keyInput = $('#dashKeyInput');
