@@ -10,3 +10,9 @@ config.env
 *.log
 .DS_Store
 npm-debug.log*
+
+# Bulky unused assets (removed from tracking)
+preview-*.png
+public/bot-dp.*
+public/texmex-md-qr.png
+assets/anime/*.jpg
