@@ -7,10 +7,10 @@
 <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&duration=2600&pause=800&color=E9DFC9&center=true&vCenter=true&multiline=true&width=900&height=140&lines=%E2%9A%A1+TEXMEX-MD+%2F%2F+CYBER-MD+NEXUS+%E2%9A%A1;MULTI-DEVICE+WHATSAPP+ENGINE" alt="TEXMEX-MD" />
 
 <a href="https://github.com/texmexlite-67/TEMEX-MD">
-  <img src="https://img.shields.io/badge/VERSION-2.2.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
+  <img src="https://img.shields.io/badge/VERSION-2.3.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
 </a>
-<img src="https://img.shields.io/badge/COMMANDS-192-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
-<img src="https://img.shields.io/badge/ALIASES-428-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
+<img src="https://img.shields.io/badge/COMMANDS-197-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
+<img src="https://img.shields.io/badge/ALIASES-443-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
 <img src="https://img.shields.io/badge/NODE-%E2%89%A520-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="node" />
 
 <br><br>
@@ -76,6 +76,113 @@
    - **Owner Matrix, Force-Extended Bold Bio & CD (`plugins/owner.js`):** `.setbio`, `.syncbio`, `.resetbio`, `.autobiolink`, `.cd` (Command Cooldown & Deploy Guide), `.anticall <on|off|reject|block>`, `.setbotdp`, `.fullpp`, `.delbotpp`, `.menuimage`, `.mode <public|private>`, `.setprefix`, `.multiprefix`, `.autostatus`, `.autoreactstatus`, `.antidelete <off|chat|dm>`, `.autoread`, `.autotyping`, `.autorecording`, `.addsudo`, `.delsudo`, `.listsudo`, `.block`, `.unblock`, `.join`, `.leave`, `.getsession`, `.reload`, `.restart`
 4. **Automated GitHub Actions CI/CD (`.github/workflows/ci-cd.yml`)**
    - Automatically runs `npm run doctor` & `npm test`, builds and pushes multi-platform container images (`ghcr.io/texmexlite-67/temex-md:latest`), and triggers optional cloud deploy webhooks (`DEPLOY_WEBHOOK_URL`) on every push to `main`.
+
+---
+
+## ✨ New in v2.3.0
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 📡 Channel auto-react
+
+`.chreact on` makes the bot react to every new post on any
+channel it follows — engagement for a growing channel.
+
+```
+.chreact on | off | status
+.arc grow          # 🔥 💚 ⚡
+.arc 🔥 🙏         # custom pool
+.arc count 2       # reactions per post
+```
+
+Owner-only. Posts are detected by their `@newsletter` JID and
+skipped when `fromMe`, so the bot never reacts to itself.
+
+</td>
+<td width="50%" valign="top">
+
+### 🗑️ `.delete` in groups
+
+Reply to any message and send `.delete` — removed for
+everyone. Open to **all members**, not just admins.
+
+```
+.delete  (.del .rm .purge)
+.botadmin  # is the bot allowed to delete here?
+```
+
+WhatsApp still requires bot-admin rights to revoke someone
+else's message; the failure is reported plainly instead of
+being gated.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🧠 Multi-provider AI chain
+
+Twelve providers in priority order — DeepSeek, Groq, Gemini,
+Cerebras, Mistral, OpenRouter, Together, HuggingFace,
+GitHub Models, OpenAI, Ollama, and keyless Pollinations.
+
+```
+.aimodels   # the live chain
+.ai <ask>
+```
+
+Add any key to move that provider up. Failures are reported,
+never silently swapped.
+
+</td>
+<td width="50%" valign="top">
+
+### 📉 90% less bandwidth
+
+Render's free tier is 100 GB/month. An always-open dashboard
+burned ~11 GB/month on polling alone. Now ~1 GB.
+
+- Polling pauses entirely while the tab is hidden
+- Relaxed cadence after 90s idle
+- ETag/304 on every `GET /api/*`
+- `?lean=1` cuts `/api/status` from 15.4 KB to 1.7 KB
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 📱 Responsive dashboard
+
+Fluid from 320px to ultrawide, with a real mobile drawer.
+
+The sidebar previously could not be opened on a phone at all —
+nothing added the `.open` class. Fixed, plus five instances of
+`all:unset` resetting `box-sizing` to `content-box`, which made
+nav items and buttons overflow their containers.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔢 Branded pairing code
+
+`TEXMEXMD` is requested for every pairing attempt. On phones
+the QR is hidden — you cannot scan a QR with the phone you are
+pairing — and the 8-digit code is shown large instead.
+
+```
+POST /api/pair { phone, useCustom: true }
+→ { "code": "TEXM-EXMD" }
+```
+
+Custom codes only apply to numbers that have never linked this
+bot; WhatsApp issues random codes otherwise.
+
+</td>
+</tr>
+</table>
 
 ---
 

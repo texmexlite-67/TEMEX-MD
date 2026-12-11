@@ -1,83 +1,143 @@
-# TEXMEX-MD v2.2.0
+# TEXMEX-MD v2.3.0
 
-Released 2026-11-20 · 192 commands / 428 aliases / 19 plugin modules
+Released 2026-11-20 · 197 commands / 443 aliases / 20 plugin modules
 
-## What's new since v2.1.0
+## What's new since v2.2.0
 
-### Greetings without a prefix
-Bare `hi` or `hello` now replies `poa` and sends a **one-tap action sheet**
-(`.menu`, `.alive`, `.ping`, `.sticker`, `.ai`, `.help`). Tapping a row runs
-the real prefixed command — the user never types a prefix.
+### `.chreact` — channel auto-react
 
-- 10-minute per-chat cooldown so it stays quiet.
-- Groups only answer when the bot is mentioned or quoted.
-- Owner toggle: `.greet on | off | status`.
-
-Files: `lib/greetings_quick.js`, `plugins/greet.js`, hook in `lib/handler.js`.
-
-### Anti-View-Once
-View-once media is captured to the **owner's own DM** before it expires.
-
-Binding semantics — no notification in the chat, no visible change for the
-sender. Global owner toggle plus a per-group `inherit | on | off` override.
-Groups excluded from the freeze path (frozen DMs get a single grey tick).
-
-File: `plugins/antiviewonce.js`.
-
-### Nodewave — server-backed invite
-The *Open invite* section carries a WhatsApp **channel** link stored on the
-server, so every visitor sees the same one rather than a per-browser value.
+Reacts to every new post on any WhatsApp channel the bot follows.
 
 ```
-GET  /api/invite   → { ok, url }
-POST /api/invite   → normalise and save
+.chreact on | off | status
+.arc grow            # preset: 🔥 💚 ⚡
+.arc fire | love | hype | clean
+.arc 🔥              # custom single emoji
+.arc 🔥 💚 ⚡        # custom pool
+.arc count 1..3      # reactions per post
 ```
 
-Accepts a channel (`whatsapp.com/channel/…`), a group invite
-(`chat.whatsapp.com/…`), or a bare code. All normalise to one canonical form.
-Saves are optimistic and roll back if the server rejects them.
+Channel posts are identified by their `@newsletter` JID, handled in
+`handleMessagesUpsert` before command parsing. Messages with `fromMe` are
+skipped so the bot never reacts to its own posts. Stats (posts seen, reacted)
+are tracked in `settings.channelStats`.
 
-### Nodewave Channels + reactions
-A **Channels** section lists broadcast channels, each with a five-emoji
-reaction bar (`👍 🔥 ❤️ 😂 😮`) backed by a server-side tally.
+Files: `plugins/chreact.js`, hook in `lib/handler.js`.
 
-```
-GET    /api/channels           → { channels, reactions, canCreate }
-POST   /api/channels           → add     (auth-gated)
-DELETE /api/channels/:id       → remove  (auth-gated)
-POST   /api/channels/:id/react → react   (emoji allowlisted)
-```
-
-## ⚠️ Set DASHBOARD_KEY
-
-Channel creation and deletion are gated by `checkDashboardAuth`. **When
-`DASHBOARD_KEY` is unset, that check is a no-op** — `if (!config.dashboardKey)
-return next()` — so those write routes are effectively open to anyone who can
-reach the port. Set it in `.env` before exposing the dashboard:
+### `.delete` — group message removal
 
 ```
-DASHBOARD_KEY=some-long-random-string
+.delete     (.del .rm .purge)   reply to the message
+.botadmin   (.delstatus)        can the bot delete here?
 ```
 
-Reads stay public, which is intended: the page renders the invite link and
-channel list for every visitor.
+Open to **every member** by request, not just admins. The bot performs the
+revoke, so its own admin status decides what WhatsApp will honour — `.botadmin`
+reports that before anyone needs it. No `.delete N` for bulk removal: the bot
+keeps no message cache.
 
-## Upgrade notes
+Files: `plugins/group.js`.
 
-- `data/texmex-db.json` is **not** included in this archive. The app creates it
-  on first run (`lib/store.js`). This also stops real contact and group data
-  from being published with the source.
-- `session/` is excluded for the same reason — pair with `.pair` after installing.
-- Nodewave is prebuilt in `public/nodewave/`; rebuild with
-  `cd nodewave-app && npm install && npm run build`, then copy `dist/` over
-  `public/nodewave/` and rebase absolute `/assets/` paths to `./assets/`.
+### Multi-provider AI chain
+
+Twelve providers, tried in order, first success wins:
+
+| # | Provider | Env var |
+|---|---|---|
+| 1 | DeepSeek | `DEEPSEEK_API_KEY` |
+| 2 | Groq | `GROQ_API_KEY` |
+| 3 | Gemini | `GEMINI_API_KEY` |
+| 4 | Cerebras | `CEREBRAS_API_KEY` |
+| 5 | Mistral | `MISTRAL_API_KEY` |
+| 6 | OpenRouter | `OPENROUTER_API_KEY` |
+| 7 | Together | `TOGETHER_API_KEY` |
+| 8 | Hugging Face | `HF_TOKEN` |
+| 9 | GitHub Models | `GITHUB_TOKEN` |
+| 10 | OpenAI | `OPENAI_API_KEY` |
+| 11 | Ollama | `OLLAMA_URL` |
+| 12 | **Pollinations** | *none* |
+
+`.aimodels` shows the live chain. `askTexmexAi()` keeps its string contract and
+returns a `⚠️` notice on total failure; `askTexmexAiDetailed()` exposes
+`{ text, provider, tried, errors }`.
+
+**Pollinations free tier allows 1 reply / 45 s per IP.** It is keyless and
+always available but not suitable for a busy group — add `GROQ_API_KEY`
+(free, no card) to make `.ai` usable.
+
+Files: `lib/ai.js`.
+
+### 90% bandwidth reduction
+
+Render's free tier is 100 GB/month. An always-open dashboard tab cost
+~11.4 GB/month on polling alone; it is now ~1.1 GB.
+
+| Change | Effect |
+|---|---|
+| Timers paused while `document.hidden` | background tabs cost nothing |
+| Relaxed cadence after 90 s idle | status 5s→30s, telemetry 3s→20s |
+| ETag/304 on every `GET /api/*` | unchanged payloads ≈ 200 B |
+| `?lean=1` on `/api/status` | 15 363 B → 1 729 B (−89%) |
+
+Measured: 0 requests during 9 s hidden, resume on return, UI unchanged.
+
+Files: `public/index.html`, `lib/server.js`.
+
+### Responsive dashboard
+
+Fluid from 320px to ultrawide.
+
+Two real bugs fixed:
+
+1. **The sidebar could not be opened on a phone.** The CSS supported
+   `.side.open` but nothing ever added the class. Added a hamburger button,
+   scrim, tap-outside/Escape close, and a resize guard.
+2. **`all:unset` resets `box-sizing` to `content-box`.** `.nav button`
+   overflowed its drawer by 38px; `.pf-go` ran past the screen edge. Five
+   instances found and fixed, plus a global catch-all.
+
+Breakpoints at 1180 / 1024 / 820 / 640 / 480, landscape rule, and 16px inputs
+under 480px so iOS does not zoom on focus.
+
+### Branded pairing code
+
+`CUSTOM_PAIRING_CODE=TEXMEXMD` was already configured but inert —
+`USE_CUSTOM_PAIRING_CODE` defaulted to `false`, the client never sent
+`useCustom`, and the server ignored it. All three fixed; `TEXMEXMD` is now the
+default for every pairing request.
+
+On phones the QR is hidden (you cannot scan a QR with the phone you are
+pairing) and the 8-digit code is shown large.
+
+```
+POST /api/pair {"phone":"254700000001","useCustom":true}
+→ {"ok":true,"slotId":"srv-2","code":"TEXM-EXMD"}
+```
+
+**Limitation:** Baileys can only supply a custom code for a number that has
+never linked this bot. WhatsApp issues a random code otherwise — server-side,
+not fixable here. The code is also the same for every user, so it is guessable;
+acceptable for a personal bot, not for public pairing.
+
+## Breaking changes
+
+- `lib/ai.js` no longer falls back to OpenAI/Groq/Gemini implicitly — they are
+  positions in the chain, and a provider is only used if its key is set.
+- `.ai` errors now come back as `⚠️ …` text rather than an empty string.
+
+## Deployment
+
+See `deploy/DEPLOY.md`. The bot needs a real Node host with a persistent
+filesystem (Koyeb or Railway); the static webapp can go to Wasmer Edge.
+The repo root **cannot** deploy to Wasmer — `npm start` requires an npm binary
+that WASIX does not provide.
 
 ## Verified
 
-- Greeting harness: 29/29 assertions.
-- Invite API: channel, group, `www.`/trailing-slash, bare code normalise;
-  junk host → 400.
-- Channels API: create → 200, duplicate → 409, non-channel URL → 400,
-  bad emoji → 400, delete → 200.
-- Fresh browser profile with empty `localStorage` still shows the invite link —
-  confirming it is server-side, not per-browser.
+- 197 commands / 443 aliases / 20 modules load cleanly
+- `.chreact` / `.arc` — 8/8 assertions
+- channel-reaction hook — targets `@newsletter`, references the post id
+- `.delete` — 4/4 mock-socket assertions
+- pairing — real code `TEXM-EXMD` issued by WhatsApp
+- egress — 0 requests while hidden, resumed on return, 90% cut
+- responsive — 7 widths, zero horizontal overflow

@@ -28,7 +28,7 @@ export const config = {
     .split(',')
     .map((n) => cleanPhoneNumber(n))
     .filter(Boolean),
-  version: '2.2.0',
+  version: '2.3.0',
 
   // Sticker & Bot Avatar Metadata
   packname: (process.env.STICKER_PACKNAME || 'TEXMEX-MD').trim(),

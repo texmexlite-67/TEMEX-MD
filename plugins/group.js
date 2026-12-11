@@ -1,4 +1,5 @@
 import { jidNormalizedUser } from '@whiskeysockets/baileys';
+import config from '../config.js';
 import {
   getGroupConfig,
   updateGroupConfig,
@@ -26,6 +27,104 @@ function resolveTargetJid(m, args) {
 }
 
 export default [
+  {
+    name: 'delete',
+    aliases: ['del', 'rm', 'purge'],
+    category: 'group',
+    desc: "Delete a message in the group by replying to it (any member)",
+    usage: '.delete  (reply to the message)',
+    groupOnly: true,
+    // Open to every member by request. The bot still needs admin rights to
+    // have WhatsApp honour the delete, so that failure is explained at runtime
+    // rather than gating the command.
+    react: '🗑️',
+    async execute({ sock, m }) {
+      // ── No reply → explain the one way this can work ──
+      const target = m.quoted;
+      if (!target || !target.key?.id) {
+        return m.reply(
+          sciFiCard('DELETE', [
+            '🗑️ *Reply to the message you want gone.*',
+            '',
+            `Reply to any message and send  *${m.prefix || '.'}delete*`,
+            'It is removed from the chat for everyone.',
+            '',
+            '_WhatsApp only lets a bot delete a message it can',
+            'point at directly — it cannot search back through',
+            'the chat history. So the reply is required._'
+          ])
+        );
+      }
+
+      // Guard: refuse to delete the bot's own command card if replying to itself
+      if (target.key.id === m.key?.id) {
+        return m.reply('⚠️ That is the command message itself.');
+      }
+
+      try {
+        await sock.sendMessage(m.chat, { delete: target.key });
+      } catch (err) {
+        const msg = String(err?.message || '');
+        const hint = /not-authorized|forbidden|401|403/i.test(msg)
+          ? 'WhatsApp refused — the message may be too old, or I may have lost admin rights.'
+          : 'Could not delete it.';
+        return m.reply(`⚠️ ${hint}\n\n_${msg.slice(0, 120)}_`);
+      }
+
+      // Remove the command message too, so the chat is left clean.
+      if (m.key?.id) {
+        await sock.sendMessage(m.chat, { delete: m.key }).catch(() => {});
+      }
+
+      // Brief confirmation that clears itself.
+      try {
+        const note = await sock.sendMessage(m.chat, {
+          text: '🗑️ Deleted.'
+        });
+        if (note?.key) {
+          setTimeout(() => {
+            sock.sendMessage(m.chat, { delete: note.key }).catch(() => {});
+          }, 4000);
+        }
+      } catch {
+        /* the deletion already succeeded; the note is cosmetic */
+      }
+    }
+  },
+  {
+    name: 'botadmin',
+    aliases: ['delstatus', 'canidelete', 'purgecheck'],
+    category: 'group',
+    desc: "Check whether the bot can delete messages in this group right now",
+    usage: '.botadmin',
+    groupOnly: true,
+    react: '🛡️',
+    async execute({ sock, m, groupMeta }) {
+      const meta = groupMeta || (await getGroupMetaSafe(sock, m.chat, true));
+      const botNum = String((sock.user?.id || '').split(':')[0].split('@')[0]);
+
+      const me = (meta?.participants || []).find((p) => {
+        const pn = String((p.id || p.jid || '') ).split('@')[0].split(':')[0];
+        return pn === botNum;
+      });
+      const isBotAdmin = Boolean(me?.admin);
+
+      return m.reply(
+        sciFiCard('DELETE RIGHTS', [
+          `🤖 *Bot:* ${config.botName}`,
+          `🛡️ *Bot admin:* ${isBotAdmin ? 'YES' : 'NO'}`,
+          '',
+          isBotAdmin
+            ? '✅ Every member can use *.delete* — I can remove messages for everyone.'
+            : '⚠️ I am NOT an admin here. WhatsApp will refuse deletions.',
+          '',
+          isBotAdmin
+            ? '_Members reply to any message and send_ *.delete*'
+            : `_Ask a group admin to promote ${config.botName}, then everyone can delete._`
+        ])
+      );
+    }
+  },
   {
     name: 'gclink',
     aliases: ['invite', 'link', 'glink'],
