@@ -16,3 +16,6 @@ preview-*.png
 public/bot-dp.*
 public/texmex-md-qr.png
 assets/anime/*.jpg
+
+# QR codes exported from the Pairing Hub (session artifacts, expire fast)
+*-qr.png
