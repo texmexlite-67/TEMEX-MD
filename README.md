@@ -706,6 +706,40 @@ moment it scrolls out of view.
 ---
 
 
+## 📱 TEXMEX BOT (mobile control app)
+
+An installable PWA that starts, stops and restarts the bot from your phone.
+
+```bash
+# runs on its own port, its own PM2 process
+pm2 startOrReload ecosystem.config.cjs --only texmex-bot
+# then open (same Wi-Fi as the PC):
+#   http://<pc-ip>:20242
+```
+
+| | |
+|---|---|
+| **Port** | `20242` (independent of the bot's `20241`) |
+| **Controls** | START · STOP · RESTART |
+| **Install** | Android/Chrome → ⋮ → *Add to Home screen* · iOS/Safari → Share → *Add to Home Screen* |
+| **Lock it down** | set `TEXMEX_BOT_KEY` to require a key on every button press |
+
+**Why it is a separate process** — if the app were served by the bot itself,
+pressing STOP would kill the server hosting the app and you could never press
+START again. `texmex-bot` controls the bot *through PM2*, so it outlives it:
+
+```
+phone ──:20242──▶ texmex-bot ──pm2──▶ texmex-md ──:20241──▶ WhatsApp
+                  (always up)          (start/stop/restart)
+```
+
+A **restart bounces the process, not the session** — `session/` stays on disk,
+so nobody is logged out and no QR rescan is needed. The status strip reports the
+real PM2 state, WhatsApp link, uptime, restart count, version and memory, plus
+every LAN address the phone can reach.
+
+---
+
 ## 🎧 Soundtrack
 
 A player docks bottom-left after a couple of seconds. Two moods, plus your own files.
