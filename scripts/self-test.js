@@ -157,8 +157,9 @@ async function runSelfTests() {
     assert.equal(health.bot, 'TEXMEX-MD');
     assert.equal(health.owner, 'TEXMEX-MD');
     assert.equal(health.developer, 'Developed by TEXMEX with ❤️ · https://github.com/texmexlite-67/TEMEX-MD');
-    // The public dashboard now lives on Vercel; the repo is tracked separately.
-    assert.equal(health.links.websiteUrl.replace(/\/+$/, ''), 'https://texmex-md.vercel.app');
+    // The dashboard is served by the bot itself; the repo is tracked separately.
+    assert.equal(health.links.websiteUrl.replace(/\/+$/, ''), 'http://127.0.0.1:20241');
+    assert.equal(health.links.healthUrl, 'http://127.0.0.1:20241/health');
     assert.equal(health.repository, 'https://github.com/texmexlite-67/TEMEX-MD.git');
     // The bio must not leak the internal port.
     for (const tier of health.links.bioTiers || [health.links.defaultBio]) {

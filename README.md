@@ -627,26 +627,22 @@ with the USSD. That is honest, not broken.
 
 ---
 
-## 🖥️ Hosted Dashboard (Vercel)
+## 🖥️ Hosted Dashboard
 
-The dashboard can be served two ways: by the bot itself, or hosted on Vercel.
-
-```bash
-npm run deploy            # publishes public/ to Vercel
-```
-
-Then connect the hosted page to your bot **once**:
+The dashboard is served **by the bot itself** — no third-party host, no
+project to keep in sync:
 
 ```
-https://texmex-md.vercel.app/?api=https://your-bot-host
+http://127.0.0.1:20241
 ```
 
-The page saves it to `localStorage` and shows a green **Connected** banner.
-Later visits work without the query string. A red banner means the bot is not
-reachable — it tells you exactly what to fix instead of failing silently.
+It calls itself on the same origin, so there is nothing to configure.
+`.pair` prints every address the bot answers on (loopback + LAN) when a
+member needs it.
 
-> The bot's own dashboard at `http://localhost:<port>` needs no configuration —
-> it calls itself on the same origin.
+`npm run deploy` still targets Vercel, but that deployment has been retired —
+every previous URL now returns **404**. Keep it disabled unless you
+re-create the project deliberately.
 
 ---
 
@@ -724,7 +720,9 @@ takes an optional ISO country. Kenya has limited catalogue coverage; `US`, `GB`,
 
 ## 🖥️ Pairing Dashboard
 
-`https://texmex-md.vercel.app/` — the page where a new user actually links their number.
+`http://127.0.0.1:20241/` — the page where a new user actually links their
+number. Send `.pair` in chat to get every address it answers on, or
+`.pair <number>` to have the 8-digit code handed to you directly.
 
 <table>
 <tr><td width="50%" valign="top">

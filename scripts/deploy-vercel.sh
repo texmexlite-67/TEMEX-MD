@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-# TEXMEX-MD — deploy the dashboard to Vercel
+# TEXMEX-MD — deploy the dashboard to Vercel   ⚠️ RETIRED
 # ─────────────────────────────────────────────────────────────────────────────
-# The bot runs on your own server; this publishes the *dashboard* (public/ +
-# vercel.json) so you get https://texmex-md.vercel.app.
+# This deployment was switched off on purpose: every URL it produced now
+# returns 404, and the dashboard is served by the bot itself at
+#     http://127.0.0.1:20241
+# The Vercel domain below is kept only as the record of where it used to
+# live — do not run this unless you deliberately re-create the project.
 #
-# Once deployed, open it once with your bot's address attached:
-#     https://texmex-md.vercel.app/?api=https://your-bot-host
-# The page remembers it, so later visits just work.
-#
-# Usage:
-#   ./scripts/deploy-vercel.sh                 # interactive
-#   ./scripts/deploy-vercel.sh --prod          # straight to production
-#
-# Requires: a Vercel account. Either `npm i -g vercel` or npx will be used.
+# The bot runs on your own server; this script published the *dashboard*
+# (public/ + vercel.json).
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
