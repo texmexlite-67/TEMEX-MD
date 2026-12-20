@@ -53,7 +53,7 @@ async function runSelfTests() {
     'pushstatus', 'tostatus', 'pushbible', 'pushprayer', 'pushmotivate', 'pushpsych', 'pushquote', 'autostatuspush',
     'bio', 'web', 'ports', 'setbio', 'autobio', 'tunnel',
     'selffreeze', 'userfreeze', 'unfreeze', 'freezelist',
-    'settings', 'theme', 'tostatusvideo', 'speedtest', 'music', 'hypertext',
+    'settings', 'theme', 'tostatusvideo', 'speedtest', 'hypertext',
     'bundles', 'buy', 'airtime', 'wifi', 'myorders', 'networks', 'movie'
   ]) {
     assert.ok(findCommand(requiredCmd), `${requiredCmd} command must exist`);

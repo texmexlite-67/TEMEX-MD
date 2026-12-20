@@ -7,7 +7,6 @@
  *   .theme [name]        WhatsApp chat theme presets (colour/tone of replies)
  *   .tostatusvideo       push a video (reply / link / caption) to WhatsApp Status
  *   .speedtest           live WiFi / network speed test
- *   .music <query>       search + fetch music tracks
  */
 
 import os from 'node:os';
@@ -18,10 +17,18 @@ import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
 
 import { getSettings, updateSettings, incrementStat } from '../lib/store.js';
+import { isRealOwner } from '../lib/access.js';
 import { toCyberCaps, sciFiCard, sciFiHeader, DEV_SIGNATURE } from '../lib/style.js';
 import config from '../config.js';
 
 const execAsync = promisify(exec);
+
+/**
+ * Switches that decide what a *paired client* may do. They default to OFF and
+ * only OWNER_NUMBER can move them — otherwise anyone who pairs this bot to
+ * their own WhatsApp would be `m.isOwner` and could open them themselves.
+ */
+const OWNER_ONLY_KEYS = new Set(['allowDpChange', 'allowSessionExport', 'promptAccess']);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // THEME PRESETS — applied to how the bot renders its own replies
@@ -98,7 +105,14 @@ const SETTING_ROWS = [
   { key: 'autoVoice', label: 'Auto Voice Replies', type: 'bool', group: 'AI' },
   { key: 'ttsVoice', label: 'TTS Voice', type: 'string', group: 'AI', hint: '.setvoice andrew' },
   { key: 'cooldownSeconds', label: 'Command Cooldown (s)', type: 'number', group: 'Limits' },
-  { key: 'multiPrefix', label: 'Multi Prefix', type: 'bool', group: 'Limits' }
+  { key: 'multiPrefix', label: 'Multi Prefix', type: 'bool', group: 'Limits' },
+  // ── Terms of service — these start CLOSED and only OWNER_NUMBER may open
+  // them. A client who pairs the bot to their own WhatsApp is `isOwner`, so
+  // these are additionally checked against config.ownerNumber (lib/access.js).
+  { key: 'allowDpChange', label: 'Allow DP Changes', type: 'bool', group: 'Terms' },
+  { key: 'allowSessionExport', label: 'Allow Session Export', type: 'bool', group: 'Terms' },
+  { key: 'promptAccess', label: 'Prompt Commands (gate)', type: 'bool', group: 'Terms' },
+  { key: 'interlinked', label: 'Interlinked Commands', type: 'bool', group: 'Terms' }
 ];
 
 const bool = (v) => (v ? 'ON' : 'OFF');
@@ -175,29 +189,6 @@ async function measureUpload(bytes = 1_500_000) {
 }
 
 const mbps = (n) => (Number.isFinite(n) ? `${n.toFixed(2)} Mbps` : 'unavailable');
-
-// ─────────────────────────────────────────────────────────────────────────────
-// MUSIC — SnapTube-style search (InnerTube) + yt-dlp fetch
-// ─────────────────────────────────────────────────────────────────────────────
-async function searchMusic(query, limit = 6) {
-  const { searchYouTube } = await import('../lib/snaptube.js');
-  const hits = await searchYouTube(query, limit);
-  return hits.map((v) => ({
-    title: v.title,
-    author: v.author || '',
-    url: v.url,
-    id: v.id,
-    seconds: v.seconds,
-    timestamp: v.duration,
-    thumbnail: v.thumb
-  }));
-}
-
-const dur = (s) => {
-  const m = Math.floor((s || 0) / 60);
-  const r = (s || 0) % 60;
-  return `${m}:${String(r).padStart(2, '0')}`;
-};
 
 export default [
   // ───────────────────────────────────────────────────────────────────────────
@@ -279,6 +270,22 @@ export default [
         parsed = v;
       } else {
         parsed = value;
+      }
+
+      // Terms-of-service switches: only the real owner may move them —
+      // in either direction, so a client cannot flip your switches off again.
+      if (OWNER_ONLY_KEYS.has(row.key) && !isRealOwner(m)) {
+        await m.reply(
+          sciFiCard('SETTING // OWNER ONLY 🔒', [
+            `*${row.key}* can only be opened by the bot owner.`,
+            '',
+            `Paired clients are treated as owner for ordinary commands,`,
+            `but never for these.`,
+            '',
+            `Owner  ${config.ownerNumber ? '+' + config.ownerNumber : 'OWNER_NUMBER not set'}`
+          ])
+        );
+        return;
       }
 
       updateSettings({ [row.key]: parsed });
@@ -554,109 +561,6 @@ export default [
           '_Measured against speed.cloudflare.com_'
         ])
       );
-    }
-  },
-
-  // ───────────────────────────────────────────────────────────────────────────
-  {
-    name: 'music',
-    aliases: ['song', 'play', 'track', 'spotify'],
-    category: 'download',
-    desc: 'Search and download music (audio) by name or link',
-    usage: '.music <song name | artist>  ·  .music 2 (pick result)',
-    react: '🎵',
-    async execute({ sock, m, args, prefix }) {
-      const query = args.join(' ').trim();
-      if (!query) {
-        await m.reply(
-          sciFiCard('MUSIC HUB 🎵', [
-            `Search   *${prefix}music <song or artist>*`,
-            `Pick     *${prefix}music 2*  (choose result #2)`,
-            `Link     *${prefix}music https://youtu.be/…*`,
-            '',
-            `Related  *${prefix}ytmp3* · *${prefix}ytmp4* · *${prefix}voice*`
-          ])
-        );
-        return;
-      }
-
-      const cacheKey = `music:${m.chat}`;
-      const cache = globalThis.__texmexMusicCache;
-
-      // ── Numeric pick → download that result from the cached list ──────────
-      const pick = Number.parseInt(query, 10);
-      if (Number.isFinite(pick) && cache?.has(cacheKey)) {
-        const list = cache.get(cacheKey);
-        const target = list[pick - 1];
-        if (!target) {
-          await m.reply(`⚠️ Pick a number between 1 and ${list.length}.`);
-          return;
-        }
-        await m.reply(`🎵 Downloading *${target.title}*…`);
-        let dlFile = null;
-        try {
-          const { downloadAudio, cleanup, fmtBytes } = await import('../lib/snaptube.js');
-          const dl = await downloadAudio(target.url, { maxBytes: 100 * 1048576 });
-          dlFile = dl.file;
-          const buf = await fsp.readFile(dl.file);
-
-          if (!buf || buf.byteLength < 20000) {
-            await m.reply(
-              `⚠️ Could not fetch audio for *${target.title}*.\nTry *${prefix}ytmp3 ${target.url}*`
-            );
-            return;
-          }
-
-          const safeName = target.title.replace(/[^\w\s-]/g, '').trim().slice(0, 60) || 'track';
-          const isWebm = /webm|opus/i.test(dl.ext || '') || /webm|opus/i.test(String(buf.subarray?.(0, 64)));
-
-          await sock.sendMessage(
-            m.chat,
-            {
-              audio: buf,
-              mimetype: isWebm ? 'audio/webm' : 'audio/mp4',
-              ptt: false,
-              fileName: `${safeName}.${isWebm ? 'webm' : 'm4a'}`
-            },
-            { quoted: m.raw }
-          );
-
-          await m.reply(`✅ Sent *${safeName}* · ${fmtBytes(dl.bytes)}`);
-          return;
-        } catch (err) {
-          await m.reply(
-            `⚠️ Download failed: ${String(err.message).slice(0, 120)}\nTry *${prefix}ytmp3 ${target.url}*`
-          );
-          return;
-        } finally {
-          if (dlFile) {
-            const { cleanup } = await import('../lib/snaptube.js').catch(() => ({}));
-            await cleanup?.(dlFile);
-          }
-        }
-      }
-
-      try {
-        const results = await searchMusic(query, 6);
-        if (!results.length) {
-          await m.reply(`🔍 No music found for *${query}*`);
-          return;
-        }
-
-        // Cache the list so ".music 2" can resolve on the next message
-        globalThis.__texmexMusicCache = globalThis.__texmexMusicCache || new Map();
-        globalThis.__texmexMusicCache.set(cacheKey, results);
-
-        const lines = results.map(
-          (r, i) =>
-            `*${i + 1}.* ${r.title}\n    ${r.author} · ${r.timestamp} · ${r.views?.toLocaleString?.() || 0} views`
-        );
-        lines.push('', `Download  *${prefix}music <number>*  e.g. *${prefix}music 1*`);
-
-        await m.reply(sciFiCard(`MUSIC // ${query.toUpperCase()} 🎵`, lines));
-      } catch (err) {
-        await m.reply(`⚠️ Music search failed: ${err.message}`);
-      }
     }
   },
 

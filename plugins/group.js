@@ -6,11 +6,13 @@ import {
   addWarning,
   resetWarnings,
   getWarnings,
-  groupCache
+  groupCache,
+  getSettings
 } from '../lib/store.js';
 import { extractNumber, getGroupMetaSafe } from '../lib/serialize.js';
 import { cleanPhoneNumber } from '../lib/env.js';
 import { updateWhatsAppDp } from '../lib/avatar.js';
+import { gateOpen } from '../lib/access.js';
 import {
   sciFiCard,
   sciFiHeader,
@@ -561,6 +563,19 @@ export default [
 
       // Update Group DP if replying to an image
       if (imgSrc) {
+        // TERMS OF SERVICE — every DP change is OFF by default, so a client
+        // who paired this bot cannot restyle a group just because they are
+        // an admin there. Only the bot owner can open the switch.
+        if (!gateOpen('allowDpChange')) {
+          return m.reply(
+            sciFiCard('DP CHANGE // LOCKED 🔒', [
+              'Changing a profile picture is *OFF* by default (terms of service).',
+              '',
+              `Open it  *${getSettings().prefix || '.'}settings allowDpChange on*`,
+              '_Only the bot owner can change that switch._'
+            ])
+          );
+        }
         if (!isAdmin && !m.isOwner) {
           return m.reply('🛡️ Only Group Admins can change the group profile picture.');
         }

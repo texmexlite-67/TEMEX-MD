@@ -1,4 +1,5 @@
 import { sendSelectable, resolveSelection } from '../lib/interactive.js';
+import { findCommand } from '../lib/plugins.js';
 import { sciFiCard } from '../lib/style.js';
 
 /**
@@ -62,7 +63,7 @@ export default [
     category: 'core',
     description: 'Run the item you picked from a menu list.',
 
-    async execute({ sock, m, args, prefix, cmdName }) {
+    async execute({ sock, m, args, prefix, settings, config, groupMeta, isAdmin, isBotAdmin, botRuntime }) {
       const st = stateStore().get(m.chat);
       if (!st?.items?.length) {
         await m.reply(
@@ -84,6 +85,42 @@ export default [
       }
 
       const item = st.items.find((i) => i.id === chosen);
+      if (!item) {
+        await m.reply(`⚠️ That pick is no longer on the sheet. Open one with *${prefix}menu*`);
+        return;
+      }
+
+      // Run it for real. `.pick` used to only tell you what to type, which made
+      // the numbered fallback a dead end — now one reply actually dispatches.
+      const target = findCommand(item.command);
+      const cat = String(item.id || '').startsWith('cat:') ? String(item.id).slice(4) : '';
+      if (target && target.name !== 'pick') {
+        if (target.ownerOnly && !m.isOwner) {
+          return m.reply(`🔒 *${prefix}${target.name}* is restricted to the bot owner.`);
+        }
+        if (target.groupOnly && !m.isGroup) {
+          return m.reply(`👥 *${prefix}${target.name}* only works inside a group.`);
+        }
+        if (target.adminOnly && m.isGroup && !isAdmin && !m.isOwner) {
+          return m.reply(`🛡️ *${prefix}${target.name}* needs group admin rights.`);
+        }
+        await target.execute({
+          sock,
+          m,
+          args: cat ? [cat] : [],
+          text: cat,
+          prefix,
+          cmdName: target.name,
+          settings,
+          config,
+          groupMeta,
+          isAdmin,
+          isBotAdmin,
+          botRuntime
+        });
+        return;
+      }
+
       await m.reply(
         sciFiCard('RUNNING ⚡', [
           `You picked *${item.label}*`,

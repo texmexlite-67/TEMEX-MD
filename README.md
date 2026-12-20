@@ -7,10 +7,10 @@
 <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&duration=2600&pause=800&color=E9DFC9&center=true&vCenter=true&multiline=true&width=900&height=140&lines=%E2%9A%A1+TEXMEX-MD+%2F%2F+CYBER-MD+NEXUS+%E2%9A%A1;MULTI-DEVICE+WHATSAPP+ENGINE" alt="TEXMEX-MD" />
 
 <a href="https://github.com/texmexlite-67/TEMEX-MD">
-  <img src="https://img.shields.io/badge/VERSION-2.3.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
+  <img src="https://img.shields.io/badge/VERSION-2.4.0-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="version" />
 </a>
-<img src="https://img.shields.io/badge/COMMANDS-196-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
-<img src="https://img.shields.io/badge/ALIASES-440-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
+<img src="https://img.shields.io/badge/COMMANDS-200-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="commands" />
+<img src="https://img.shields.io/badge/ALIASES-448-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="aliases" />
 <img src="https://img.shields.io/badge/NODE-%E2%89%A520-E9DFC9?style=for-the-badge&labelColor=0C0C0B" alt="node" />
 
 <br><br>
@@ -76,6 +76,70 @@
    - **Owner Matrix, Force-Extended Bold Bio & CD (`plugins/owner.js`):** `.setbio`, `.syncbio`, `.resetbio`, `.autobiolink`, `.cd` (Command Cooldown & Deploy Guide), `.anticall <on|off|reject|block>`, `.setbotdp`, `.fullpp`, `.delbotpp`, `.menuimage`, `.mode <public|private>`, `.setprefix`, `.multiprefix`, `.autostatus`, `.autoreactstatus`, `.antidelete <off|chat|dm>`, `.autoread`, `.autotyping`, `.autorecording`, `.addsudo`, `.delsudo`, `.listsudo`, `.block`, `.unblock`, `.join`, `.leave`, `.getsession`, `.reload`, `.restart`
 4. **Automated GitHub Actions CI/CD (`.github/workflows/ci-cd.yml`)**
    - Automatically runs `npm run doctor` & `npm test`, builds and pushes multi-platform container images (`ghcr.io/texmexlite-67/temex-md:latest`), and triggers optional cloud deploy webhooks (`DEPLOY_WEBHOOK_URL`) on every push to `main`.
+
+---
+
+## ✨ New in v2.4.0
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🔗 Interlinked command module
+
+Every command now hands you the ones next to it as a tappable
+sheet — walk the graph instead of retyping. `.menu` is the only
+command excluded; it *is* the hub.
+
+```
+.settings interlinked off   # opt out
+```
+
+</td>
+<td width="50%" valign="top">
+
+### 📋 `.menu` is a link hub
+
+The matrix is delivered as a batch of messages, and a native
+list is pinned to the bottom — **OWNER · PAIR · MENU · WEBSITE ·
+PLUGINS**. One tap runs it, no `[.]` to type.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🔑 `.pair` — pairing code in chat
+
+```
+.pair                     # bot link on PM2 port 20241
+.pair 254712345678        # 8-digit code, free slot auto-picked
+```
+
+Members get their own code without touching the dashboard.
+
+</td>
+<td width="50%" valign="top">
+
+### 🚦 Terms-of-service gates (all **OFF** by default)
+
+```
+.settings allowDpChange on
+.settings allowSessionExport on
+.settings promptAccess on
+.approve 254712345678      # owner adds a member
+.pending                   # who is waiting
+```
+
+Checked against `OWNER_NUMBER`, so a client who pairs the bot to
+their own WhatsApp is never treated as the real owner.
+
+</td>
+</tr>
+</table>
+
+`.music` is gone — `.ytmp3` owns audio now, and `.song` / `.play`
+no longer collide with it.
 
 ---
 
@@ -323,12 +387,12 @@ Cloudflare's speed endpoint, with a grade.
 </td>
 <td width="50%" valign="top">
 
-### 🎵 Music Hub
+### 🎧 Audio Downloader
 ```bash
-.music lofi beats
-.music 2              # download result #2
+.ytmp3 lofi beats
+.ytmp3 https://youtu.be/…    # direct link
 ```
-Search, preview and download audio tracks
+Search or paste a link, download audio
 straight to the chat.
 
 </td>
@@ -371,13 +435,13 @@ The web control room now has an **interlinked command explorer** — every comma
 links to its relatives, so you can walk the graph instead of reading a list.
 
 <div align="center">
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=15&duration=2800&pause=900&color=E9DFC9&center=true&vCenter=true&width=720&lines=.settings+%E2%9F%B6+.theme+%E2%9F%B6+.menu;.music+%E2%9F%B6+.ytmp3+%E2%9F%B6+.voice;.selffreeze+%E2%9F%B6+.userfreeze+%E2%9F%B6+.freezelist" alt="interlinked" />
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=15&duration=2800&pause=900&color=E9DFC9&center=true&vCenter=true&width=720&lines=.settings+%E2%9F%B6+.theme+%E2%9F%B6+.menu;.pair+%E2%9F%B6+.ytmp3+%E2%9F%B6+.voice;.selffreeze+%E2%9F%B6+.userfreeze+%E2%9F%B6+.freezelist" alt="interlinked" />
 </div>
 
 | Category | What's inside | Start here |
 |---|---|---|
 | **Core** | menu, ping, settings, theme, hypertext, servers | `.settings` |
-| **Downloader** | music, ytmp3, ytmp4, tiktok, instagram, facebook | `.music` |
+| **Downloader** | ytmp3, ytmp4, tiktok, instagram, facebook | `.ytmp3` |
 | **Status** | tostatusvideo, pushstatus, statusaudience, autostatuspush | `.tostatusvideo` |
 | **Group** | antilink, antispam, kick, add, tag, pin, welcome | `.gsettings` |
 | **Media** | movie, sticker, emoji, viewonce | `.movie` |
@@ -404,8 +468,6 @@ and `yt-search` crashes outright on the new `lockupViewModel` layout.
 ```
 .ytmp3 Burna Boy Last Last
 .ytmp4 <youtube-url>
-.music Sauti Sol
-.music 2
 ```
 
 **Why it works now**

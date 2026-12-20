@@ -1,9 +1,15 @@
 import os from 'node:os';
-import { getCommandsByCategory, findCommand, getAllCommands } from '../lib/plugins.js';
+import {
+  getCommandsByCategory,
+  findCommand,
+  getAllCommands,
+  getPluginSummary
+} from '../lib/plugins.js';
 import { getStats } from '../lib/store.js';
 import { hasFfmpeg, getSharp } from '../lib/env.js';
 import { getBotDpBuffer } from '../lib/avatar.js';
 import { getPublicTunnelUrl, startPublicTunnel } from '../lib/tunnel.js';
+import { sendSelectable } from '../lib/interactive.js';
 import {
   toSciFiBold,
   toCyberCaps,
@@ -39,6 +45,28 @@ const CATEGORY_TITLES = {
   owner: `👑 ${toSciFiBold('OWNER MATRIX')}`
 };
 
+/**
+ * Every address this bot answers on, for the given port — loopback first, then
+ * every IPv4 the host owns. `.pair` prints these so a member on the same
+ * network can open the dashboard and pair without being told a URL by hand.
+ */
+function localEndpoints(port) {
+  const urls = [`http://127.0.0.1:${port}`];
+  try {
+    const nets = os.networkInterfaces();
+    for (const name of Object.keys(nets || {})) {
+      for (const net of nets[name] || []) {
+        if (net.family !== 'IPv4' && net.family !== 4) continue;
+        if (net.address === '127.0.0.1') continue;
+        urls.push(`http://${net.address}:${port}`);
+      }
+    }
+  } catch {
+    /* adapters can vanish mid-read — loopback alone is still useful */
+  }
+  return [...new Set(urls)];
+}
+
 export default [
   {
     name: 'menu',
@@ -50,27 +78,6 @@ export default [
     async execute({ sock, m, args, prefix, settings, config }) {
       const query = (args[0] || '').toLowerCase();
       const grouped = getCommandsByCategory();
-
-      // Bare .menu → offer the tap-to-pick list first. If the client refuses
-      // native lists, sendSelectable falls back to numbered text and we then
-      // show the full classic matrix below, so nothing is lost either way.
-      if (!query) {
-        let landed = null;
-        try {
-          const { sendCommandPicker } = await import('./menu_select.js');
-          landed = await sendCommandPicker(
-            sock,
-            m,
-            Object.values(grouped).flat(),
-            prefix
-          );
-        } catch {
-          landed = null;
-        }
-        if (landed?.method === 'list' || landed?.method === 'buttons') {
-          return; // native sheet already delivered
-        }
-      }
 
       // Specific category or command lookup
       if (query) {
@@ -138,32 +145,192 @@ export default [
         `\n_💡 Send *${prefix}help <cmd>* for command specs._\n` +
         `_${DEV_SIGNATURE}_`;
 
-      const fullMenu = header + '\n' + sections.join('\n\n') + footer;
-
-      if (settings.menuImage !== false) {
-        const dpBuf = await getBotDpBuffer('standard');
-        const thumbBuf = await getBotDpBuffer('thumb');
-        if (dpBuf) {
-          return sock.sendMessage(
-            m.chat,
-            {
-              image: dpBuf,
-              caption: fullMenu,
-              contextInfo: {
-                externalAdReply: {
-                  title: `⟁ ${toSciFiBold(config.botName)} // CYBER MD ⟁`,
-                  body: config.developerTag,
-                  mediaType: 1,
-                  ...(thumbBuf ? { thumbnail: thumbBuf } : {}),
-                  sourceUrl: config.links.websiteUrl || config.repoWebUrl
-                }
-              }
-            },
-            { quoted: m.raw }
-          );
+      // ── BATCH OF INTERLINKED MESSAGES ────────────────────────────────────
+      // The matrix is far longer than one WhatsApp bubble, so it is cut at
+      // section boundaries and delivered as a run: header + image first,
+      // categories in the middle, the link batch last.
+      const chunks = [];
+      let buf = header;
+      for (const section of sections) {
+        if (buf && (buf + '\n\n' + section).length > 3000) {
+          chunks.push(buf);
+          buf = section;
+        } else {
+          buf = buf ? `${buf}\n\n${section}` : section;
         }
       }
-      await m.reply(fullMenu);
+      if (buf) chunks.push(buf);
+      chunks[chunks.length - 1] += footer;
+
+      let sentImage = false;
+      for (let i = 0; i < chunks.length; i++) {
+        const chunk = chunks[i];
+        if (i === 0 && !sentImage && settings.menuImage !== false) {
+          const dpBuf = await getBotDpBuffer('standard');
+          const thumbBuf = await getBotDpBuffer('thumb');
+          if (dpBuf) {
+            sentImage = true;
+            await sock.sendMessage(
+              m.chat,
+              {
+                image: dpBuf,
+                caption: chunk,
+                contextInfo: {
+                  externalAdReply: {
+                    title: `⟁ ${toSciFiBold(config.botName)} // CYBER MD ⟁`,
+                    body: config.developerTag,
+                    mediaType: 1,
+                    ...(thumbBuf ? { thumbnail: thumbBuf } : {}),
+                    sourceUrl: config.links.websiteUrl || config.repoWebUrl
+                  }
+                }
+              },
+              { quoted: m.raw }
+            );
+            continue;
+          }
+        }
+        if (i === 0) await m.reply(chunk);
+        else await sock.sendMessage(m.chat, { text: chunk });
+      }
+
+      // ── LINK BATCH, PINNED TO THE BOTTOM ────────────────────────────────
+      // Five tappable rows. No prefix to type: a tap dispatches the command
+      // straight through lib/handler.js via its "cmd:<name>" row id.
+      if (!query) {
+        const hubRows = [
+          { id: 'cmd:owner', title: 'OWNER', description: 'creator contact card' },
+          { id: 'cmd:pair', title: 'PAIR', description: 'bot link + pairing code' },
+          { id: 'cmd:menu', title: 'MENU', description: 'back to the full matrix' },
+          { id: 'cmd:website', title: 'WEBSITE', description: 'GitHub repository' },
+          { id: 'cmd:plugins', title: 'PLUGINS', description: 'loaded modules' }
+        ];
+
+        const res = await sendSelectable(
+          sock,
+          m.chat,
+          {
+            title: `${config.botName} // LINKS`,
+            body: 'Interlinked links — tap one. No [.] needed.',
+            footer: `${totalCmds} commands · ${prefix}menu`,
+            buttonText: 'Open',
+            sections: [{ title: 'Quick links', rows: hubRows }]
+          },
+          { quoted: m.raw, prefix }
+        );
+
+        // Native list refused → keep the numbered path usable via .pick
+        if (res.method === 'text') {
+          if (!globalThis.__texmexMenuState) globalThis.__texmexMenuState = new Map();
+          globalThis.__texmexMenuState.set(m.chat, {
+            items: hubRows.map((r) => ({
+              id: r.id,
+              label: r.title,
+              command: r.id.slice(4),
+              description: r.description
+            })),
+            at: Date.now(),
+            kind: 'command'
+          });
+        }
+      }
+    }
+  },
+  {
+    name: 'pair',
+    aliases: ['paircode', 'pairing', 'linkcode'],
+    category: 'core',
+    desc: 'Bot link on our PM2 port + your 8-digit WhatsApp pairing code',
+    usage: '.pair [international-number]',
+    react: '🔗',
+    async execute({ sock, m, args, prefix, config }) {
+      const endpoints = localEndpoints(config.port);
+      const phone = String(args[0] || '').replace(/\D/g, '');
+
+      // No number → the link itself. This is the "significant link to the bot
+      // containing our PM2 port": members open it and pair from the dashboard.
+      if (!phone) {
+        return m.reply(
+          sciFiCard('PAIRING HUB // BOT LINK', [
+            `🌐 *Open this on your phone (PM2 port ${config.port}):*`,
+            ...endpoints.map((u) => `   ${u}`),
+            '',
+            `📱 *Then:* WhatsApp → Settings → Linked devices`,
+            `         → *Link a device* → *Link with phone number*`,
+            '',
+            `🔢 *Or* send *${prefix}pair <your number>* and I will`,
+            `         issue the 8-digit code right here in chat.`,
+            '',
+            `🐙 *Source:* ${config.repoWebUrl}`
+          ])
+        );
+      }
+
+      if (phone.length < 8 || phone.length > 16) {
+        return m.reply(
+          `⚠️ That does not look like an international number.\n\n` +
+            `Usage: *${prefix}pair 254712345678*`
+        );
+      }
+
+      await m.reply(`⏳ Requesting a pairing code for *+${phone}* …`);
+      try {
+        // Dynamic import: the plugin registry must never depend on bot.js at
+        // module-evaluation time, or the loader order becomes load-bearing.
+        const { botCluster } = await import('../lib/bot.js');
+        const res = await botCluster.requestPairingSmart({
+          slotId: 'auto',
+          phone,
+          autoAssignFree: true
+        });
+
+        await m.reply(
+          sciFiCard('PAIRING CODE // ISSUED', [
+            `📱 *Number:* +${res.phone}`,
+            `🔢 *Code:*   *${res.code}*`,
+            `🖥️ *Slot:*   ${String(res.slotLabel || res.slotId || '').toUpperCase()}`,
+            res.autoAssigned ? '_Routed to a free server slot._' : '',
+            '',
+            `1. WhatsApp → Settings → Linked devices`,
+            `2. → *Link a device* → *Link with phone number*`,
+            `3. Type the code above`,
+            '',
+            `_Codes lapse after a few minutes — send ${prefix}pair again if so._`
+          ].filter(Boolean))
+        );
+      } catch (err) {
+        await m.reply(
+          sciFiCard('PAIRING CODE // FAILED', [
+            `⚠️ ${err.message}`,
+            '',
+            `You can still pair from the dashboard:`,
+            ...endpoints.map((u) => `   ${u}`)
+          ])
+        );
+      }
+    }
+  },
+  {
+    name: 'plugins',
+    aliases: ['plugin', 'modules', 'modlist'],
+    category: 'core',
+    desc: 'Every loaded plugin module and the commands it registers',
+    usage: '.plugins',
+    react: '🧩',
+    async execute({ m, prefix, config }) {
+      const sum = getPluginSummary();
+      const lines = [
+        `📦 *${sum.totalCommands}* commands  ·  🔀 *${sum.totalAliases}* aliases`,
+        `🧵 *${sum.categories.length}* categories`,
+        '',
+        ...sum.categories.map((c) => {
+          const names = c.commands.slice(0, 6).map((x) => x.name).join(', ');
+          return `▸ *${c.category}* — ${c.count}  _(${names}${c.commands.length > 6 ? ', …' : ''})_`;
+        }),
+        '',
+        `Full matrix: *${prefix}menu*`
+      ];
+      await m.reply(sciFiCard(`${config.botName} // PLUGINS`, lines));
     }
   },
   {

@@ -1,5 +1,6 @@
 import {
   updateSettings,
+  getSettings,
   getSudoList,
   addSudo,
   removeSudo,
@@ -21,6 +22,14 @@ import {
   updateWhatsAppDp,
   generateAiImageBuffer
 } from '../lib/avatar.js';
+import {
+  checkGate,
+  approveUser,
+  rejectUser,
+  getApprovedUsers,
+  getPendingUsers,
+  clearPendingUser
+} from '../lib/access.js';
 
 function parseOnOff(arg) {
   const v = String(arg || '').toLowerCase();
@@ -422,6 +431,91 @@ export default [
     }
   },
   {
+    name: 'approve',
+    aliases: ['allowuser'],
+    category: 'owner',
+    desc: 'Add a member to the access list (unlocks prompted commands)',
+    usage: '.approve <number>  ·  .approve (reply/mention)',
+    ownerOnly: true,
+    async execute({ sock, m, args }) {
+      const target =
+        m.quoted?.senderNumber ||
+        extractNumber(m.mentionedJid[0]) ||
+        cleanPhoneNumber(args[0]);
+      if (!target) {
+        return m.reply(
+          '⚙️ Reply to the requester, @mention them, or pass a number: *.approve 2547XXXXXXXX*'
+        );
+      }
+      const added = approveUser(target);
+      clearPendingUser(target);
+      await m.reply(
+        added
+          ? `✅ *+${target}* now has full access.`
+          : `ℹ️ *+${target}* was already on the access list.`
+      );
+      try {
+        await sock.sendMessage(`${target}@s.whatsapp.net`, {
+          text: `✅ *ACCESS GRANTED*\n\nEvery command on this bot is open to you now.\nStart with *.menu*.`
+        });
+      } catch {
+        /* the DM is a courtesy — never fail the approval over it */
+      }
+    }
+  },
+  {
+    name: 'unapprove',
+    aliases: ['denyuser'],
+    category: 'owner',
+    desc: 'Remove a member from the access list',
+    usage: '.unapprove <number>  ·  .unapprove (reply/mention)',
+    ownerOnly: true,
+    async execute({ m, args }) {
+      const target =
+        m.quoted?.senderNumber ||
+        extractNumber(m.mentionedJid[0]) ||
+        cleanPhoneNumber(args[0]);
+      if (!target) {
+        return m.reply('⚙️ Reply to a user, @mention them, or pass a number.');
+      }
+      const removed = rejectUser(target);
+      await m.reply(
+        removed
+          ? `🗑️ *+${target}* removed from the access list.`
+          : `ℹ️ *+${target}* was not on the access list.`
+      );
+    }
+  },
+  {
+    name: 'pending',
+    aliases: ['requests', 'accesslist'],
+    category: 'owner',
+    desc: 'Show members waiting for access while prompted mode is ON',
+    usage: '.pending',
+    ownerOnly: true,
+    async execute({ m, settings, prefix }) {
+      const waiting = getPendingUsers();
+      const approved = getApprovedUsers();
+      await m.reply(
+        sciFiCard('ACCESS // QUEUE', [
+          `🚦 *Prompted mode:* ${settings?.promptAccess ? 'ON' : 'OFF'}`,
+          `⏳ *Waiting:* ${waiting.length}`,
+          ...(waiting.length
+            ? waiting.map((n, i) => `   ${i + 1}. +${n}`)
+            : ['   none']),
+          '',
+          `✅ *Approved:* ${approved.length}`,
+          ...(approved.length
+            ? approved.slice(0, 20).map((n) => `   • +${n}`)
+            : ['   none']),
+          '',
+          `Add one:  *${prefix}approve <number>*`,
+          `Turn on:  *${prefix}settings promptAccess on*`
+        ])
+      );
+    }
+  },
+  {
     name: 'block',
     aliases: [],
     category: 'owner',
@@ -486,10 +580,30 @@ export default [
     name: 'getsession',
     aliases: ['session', 'exportsession'],
     category: 'owner',
-    desc: 'Export portable TEXMEX-MD~ SESSION_ID privately to your DM',
+    desc: 'Export portable TEXMEX-MD~ SESSION_ID to your DM (OFF by default)',
     usage: '.getsession',
     ownerOnly: true,
     async execute({ sock, m, config }) {
+      // TERMS OF SERVICE — switched OFF (negative) by default.
+      //
+      // Whoever pairs this bot to their own WhatsApp becomes `botNum`, so
+      // they pass `ownerOnly` and could otherwise walk off with the session
+      // string and take the whole account with it. Export therefore requires
+      // BOTH the owner's switch (`allowSessionExport`) and OWNER_NUMBER.
+      const gate = checkGate(m, 'allowSessionExport', 'Session export');
+      if (!gate.allowed) {
+        return m.reply(
+          sciFiCard('SESSION EXPORT // DISABLED 🔒', [
+            gate.reason,
+            '',
+            `Current state  *${getSettings().allowSessionExport ? 'ON' : 'OFF'}*`,
+            `Owner number   *${config.ownerNumber ? '+' + config.ownerNumber : 'not set'}*`,
+            '',
+            '_The session string is the keys to the account._'
+          ])
+        );
+      }
+
       const sessionStr = exportSessionId(config.sessionDir);
       if (!sessionStr) {
         return m.reply('⚠️ No active session credentials found on disk.');
@@ -541,7 +655,21 @@ export default [
     usage: '.setbotdp [default | anime <prompt>]',
     ownerOnly: true,
     react: '🖼️',
-    async execute({ sock, m, args, config }) {
+    async execute({ sock, m, args, config, settings }) {
+      // TERMS OF SERVICE — DP changes are OFF by default for everyone,
+      // including a client who paired this bot to their own WhatsApp.
+      const gate = checkGate(m, 'allowDpChange', 'Bot DP change');
+      if (!gate.allowed) {
+        return m.reply(
+          sciFiCard('DP CHANGE // LOCKED 🔒', [
+            gate.reason,
+            '',
+            'Nobody may change the profile picture while this is OFF.',
+            `Open it  *${settings?.prefix || '.'}settings allowDpChange on*`
+          ])
+        );
+      }
+
       const targetMedia = m.quoted?.mtype === 'imageMessage' ? m.quoted : m.mtype === 'imageMessage' ? m : null;
       const sub = (args[0] || '').toLowerCase();
 
