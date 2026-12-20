@@ -106,13 +106,13 @@ const SETTING_ROWS = [
   { key: 'ttsVoice', label: 'TTS Voice', type: 'string', group: 'AI', hint: '.setvoice andrew' },
   { key: 'cooldownSeconds', label: 'Command Cooldown (s)', type: 'number', group: 'Limits' },
   { key: 'multiPrefix', label: 'Multi Prefix', type: 'bool', group: 'Limits' },
+  { key: 'selectNext', label: 'Next-Command Selection', type: 'bool', group: 'Limits' },
   // ── Terms of service — these start CLOSED and only OWNER_NUMBER may open
   // them. A client who pairs the bot to their own WhatsApp is `isOwner`, so
   // these are additionally checked against config.ownerNumber (lib/access.js).
   { key: 'allowDpChange', label: 'Allow DP Changes', type: 'bool', group: 'Terms' },
   { key: 'allowSessionExport', label: 'Allow Session Export', type: 'bool', group: 'Terms' },
-  { key: 'promptAccess', label: 'Prompt Commands (gate)', type: 'bool', group: 'Terms' },
-  { key: 'interlinked', label: 'Interlinked Commands', type: 'bool', group: 'Terms' }
+  { key: 'promptAccess', label: 'Prompt Commands (gate)', type: 'bool', group: 'Terms' }
 ];
 
 const bool = (v) => (v ? 'ON' : 'OFF');

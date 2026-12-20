@@ -14,7 +14,7 @@ import { createWebServer } from '../lib/server.js';
 import { botEngine } from '../lib/bot.js';
 import { getSharp } from '../lib/env.js';
 import { getBotDpBuffer } from '../lib/avatar.js';
-import { handleMessagesUpsert } from '../lib/handler.js';
+import { handleMessagesUpsert, resolveCommandCall } from '../lib/handler.js';
 import {
   setSelfFreeze,
   addFrozenUser,
@@ -58,6 +58,36 @@ async function runSelfTests() {
   ]) {
     assert.ok(findCommand(requiredCmd), `${requiredCmd} command must exist`);
   }
+
+  // Non-prefix style: a bare command word parses for private chats only.
+  // Groups and status broadcasts always keep the prefix.
+  const st = { prefix: '.', multiPrefix: false };
+  assert.equal(resolveCommandCall('.menu', st)?.cmdName, 'menu');
+  assert.equal(resolveCommandCall('.menu', st)?.prefix, '.');
+  assert.equal(
+    resolveCommandCall('menu', st, { prefixless: true })?.cmdName,
+    'menu',
+    'DMs must accept a bare command word'
+  );
+  assert.equal(
+    resolveCommandCall('menu', st, { prefixless: true })?.prefix,
+    '',
+    'a prefixless call reports an empty prefix'
+  );
+  assert.equal(
+    resolveCommandCall('menu', st),
+    null,
+    'without the opt-in, a bare word must not parse'
+  );
+  assert.equal(
+    resolveCommandCall('random chatter', st, { prefixless: true }),
+    null,
+    'an unknown bare word must never parse'
+  );
+  const bareCall = resolveCommandCall('ytmp3 lofi beats', st, { prefixless: true });
+  assert.equal(bareCall?.args.join(' '), 'lofi beats');
+  assert.equal(bareCall?.text, 'lofi beats');
+
   const dpBuf = await getBotDpBuffer('standard');
   assert.ok(dpBuf && dpBuf.length > 1000, 'Built-in Anime AI Bot DP must exist');
   console.log(`✅ [1/6] Plugin architecture, Group Controller & Downloader Hub verified (${summary.totalCommands} commands, ${summary.totalAliases} aliases)`);

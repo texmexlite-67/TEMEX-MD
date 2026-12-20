@@ -10,6 +10,7 @@ import { hasFfmpeg, getSharp } from '../lib/env.js';
 import { getBotDpBuffer } from '../lib/avatar.js';
 import { getPublicTunnelUrl, startPublicTunnel } from '../lib/tunnel.js';
 import { sendSelectable } from '../lib/interactive.js';
+import { CATEGORY_LABELS } from './menu_select.js';
 import {
   toSciFiBold,
   toCyberCaps,
@@ -67,6 +68,24 @@ function localEndpoints(port) {
   return [...new Set(urls)];
 }
 
+/** Split rows into WhatsApp-safe sections of 10, with a numbered continuation. */
+function chunkRows(rows, title = 'More') {
+  const out = [];
+  for (let i = 0; i < rows.length; i += 10) {
+    out.push({
+      title: i === 0 ? title : `${title} (${i / 10 + 1})`,
+      rows: rows.slice(i, i + 10)
+    });
+  }
+  return out;
+}
+
+/** Remember a sheet's rows so `.pick <n>` can still run one from text. */
+function storePickItems(chat, items) {
+  if (!globalThis.__texmexMenuState) globalThis.__texmexMenuState = new Map();
+  globalThis.__texmexMenuState.set(chat, { items, at: Date.now(), kind: 'command' });
+}
+
 export default [
   {
     name: 'menu',
@@ -82,10 +101,44 @@ export default [
       // Specific category or command lookup
       if (query) {
         if (grouped[query]) {
-          const lines = grouped[query].map(
-            (c) => `▸ *${prefix}${c.name}* — ${c.desc}`
+          const list = grouped[query];
+          const rows = list.map((c) => ({
+            id: `cmd:${c.name}`,
+            title: `${prefix}${c.name}`,
+            description: c.desc
+          }));
+
+          // SELECTION FIRST — tap a command to run it. The text list only
+          // appears if the client refuses native sheets.
+          const res = await sendSelectable(
+            sock,
+            m.chat,
+            {
+              title: `${config.botName} // ${query.toUpperCase()}`,
+              body: `${list.length} command${list.length === 1 ? '' : 's'} — tap one to run it.`,
+              footer: `${prefix}menu for everything`,
+              buttonText: 'Run',
+              sections: chunkRows(rows, CATEGORY_LABELS[query] || query)
+            },
+            { quoted: m.raw, prefix }
           );
-          return m.reply(sciFiCard(`${config.botName} // ${query}`, lines));
+          if (res.method === 'list' || res.method === 'buttons') return;
+
+          storePickItems(
+            m.chat,
+            rows.map((r) => ({
+              id: r.id,
+              label: r.title,
+              command: r.id.slice(4),
+              description: r.description
+            }))
+          );
+          return m.reply(
+            sciFiCard(
+              `${config.botName} // ${query}`,
+              list.map((c) => `▸ *${prefix}${c.name}* — ${c.desc}`)
+            )
+          );
         }
 
         const single = findCommand(query);
@@ -145,12 +198,96 @@ export default [
         `\n_💡 Send *${prefix}help <cmd>* for command specs._\n` +
         `_${DEV_SIGNATURE}_`;
 
-      // ── BATCH OF INTERLINKED MESSAGES ────────────────────────────────────
-      // The matrix is far longer than one WhatsApp bubble, so it is cut at
-      // section boundaries and delivered as a run: header + image first,
-      // categories in the middle, the link batch last.
+      // ── 1. HEADER ─────────────────────────────────────────────────────────
+      // One short message carrying the DP banner and the live stats. The
+      // selection sheet below is what the user actually reads, so the full
+      // 200-command matrix is no longer printed up front.
+      let headerSent = false;
+      if (settings.menuImage !== false) {
+        const dpBuf = await getBotDpBuffer('standard');
+        const thumbBuf = await getBotDpBuffer('thumb');
+        if (dpBuf) {
+          headerSent = true;
+          await sock.sendMessage(
+            m.chat,
+            {
+              image: dpBuf,
+              caption: header,
+              contextInfo: {
+                externalAdReply: {
+                  title: `⟁ ${toSciFiBold(config.botName)} // CYBER MD ⟁`,
+                  body: config.developerTag,
+                  mediaType: 1,
+                  ...(thumbBuf ? { thumbnail: thumbBuf } : {}),
+                  sourceUrl: config.links.websiteUrl || config.repoWebUrl
+                }
+              }
+            },
+            { quoted: m.raw }
+          );
+        }
+      }
+      if (!headerSent) await m.reply(header);
+
+      // ── 2. SELECTION ─────────────────────────────────────────────────────
+      // Quick links first, then every category. Tapping a category opens that
+      // category's own command sheet; tapping a quick link runs it outright.
+      // Nothing here needs a prefix typed.
+      const quickLinks = [
+        { id: 'cmd:owner', title: 'OWNER', description: 'creator contact card' },
+        { id: 'cmd:pair', title: 'PAIR', description: 'bot link + pairing code' },
+        { id: 'cmd:menu', title: 'MENU', description: 'reopen this picker' },
+        { id: 'cmd:website', title: 'WEBSITE', description: 'GitHub repository' },
+        { id: 'cmd:plugins', title: 'PLUGINS', description: 'loaded modules' }
+      ];
+
+      const catRows = allCats
+        .filter((cat) => grouped[cat]?.length)
+        .map((cat) => ({
+          id: `cat:${cat}`,
+          title: CATEGORY_LABELS[cat] || cat,
+          description: `${grouped[cat].length} commands`
+        }));
+
+      const pickItems = [
+        ...quickLinks.map((r) => ({
+          id: r.id,
+          label: r.title,
+          command: r.id.slice(4),
+          description: r.description
+        })),
+        ...catRows.map((r) => ({
+          id: r.id,
+          label: r.title,
+          command: 'menu',
+          description: r.description
+        }))
+      ];
+
+      const picked = await sendSelectable(
+        sock,
+        m.chat,
+        {
+          title: `${config.botName} // SELECT`,
+          body: 'Select a category or a quick link — tap, no typing.',
+          footer: `${totalCmds} commands · ${prefix}menu`,
+          buttonText: 'Open',
+          sections: [
+            { title: 'Quick links', rows: quickLinks },
+            ...chunkRows(catRows, 'Categories')
+          ]
+        },
+        { quoted: m.raw, prefix }
+      );
+      if (picked.method === 'list' || picked.method === 'buttons') return;
+
+      // ── 3. FALLBACK — full text matrix ───────────────────────────────────
+      // The client refuses native sheets: print the matrix in batches and
+      // remember the rows so `.pick <n>` still runs one.
+      storePickItems(m.chat, pickItems);
+
       const chunks = [];
-      let buf = header;
+      let buf = '';
       for (const section of sections) {
         if (buf && (buf + '\n\n' + section).length > 3000) {
           chunks.push(buf);
@@ -160,79 +297,10 @@ export default [
         }
       }
       if (buf) chunks.push(buf);
-      chunks[chunks.length - 1] += footer;
+      if (chunks.length) chunks[chunks.length - 1] += footer;
 
-      let sentImage = false;
-      for (let i = 0; i < chunks.length; i++) {
-        const chunk = chunks[i];
-        if (i === 0 && !sentImage && settings.menuImage !== false) {
-          const dpBuf = await getBotDpBuffer('standard');
-          const thumbBuf = await getBotDpBuffer('thumb');
-          if (dpBuf) {
-            sentImage = true;
-            await sock.sendMessage(
-              m.chat,
-              {
-                image: dpBuf,
-                caption: chunk,
-                contextInfo: {
-                  externalAdReply: {
-                    title: `⟁ ${toSciFiBold(config.botName)} // CYBER MD ⟁`,
-                    body: config.developerTag,
-                    mediaType: 1,
-                    ...(thumbBuf ? { thumbnail: thumbBuf } : {}),
-                    sourceUrl: config.links.websiteUrl || config.repoWebUrl
-                  }
-                }
-              },
-              { quoted: m.raw }
-            );
-            continue;
-          }
-        }
-        if (i === 0) await m.reply(chunk);
-        else await sock.sendMessage(m.chat, { text: chunk });
-      }
-
-      // ── LINK BATCH, PINNED TO THE BOTTOM ────────────────────────────────
-      // Five tappable rows. No prefix to type: a tap dispatches the command
-      // straight through lib/handler.js via its "cmd:<name>" row id.
-      if (!query) {
-        const hubRows = [
-          { id: 'cmd:owner', title: 'OWNER', description: 'creator contact card' },
-          { id: 'cmd:pair', title: 'PAIR', description: 'bot link + pairing code' },
-          { id: 'cmd:menu', title: 'MENU', description: 'back to the full matrix' },
-          { id: 'cmd:website', title: 'WEBSITE', description: 'GitHub repository' },
-          { id: 'cmd:plugins', title: 'PLUGINS', description: 'loaded modules' }
-        ];
-
-        const res = await sendSelectable(
-          sock,
-          m.chat,
-          {
-            title: `${config.botName} // LINKS`,
-            body: 'Interlinked links — tap one. No [.] needed.',
-            footer: `${totalCmds} commands · ${prefix}menu`,
-            buttonText: 'Open',
-            sections: [{ title: 'Quick links', rows: hubRows }]
-          },
-          { quoted: m.raw, prefix }
-        );
-
-        // Native list refused → keep the numbered path usable via .pick
-        if (res.method === 'text') {
-          if (!globalThis.__texmexMenuState) globalThis.__texmexMenuState = new Map();
-          globalThis.__texmexMenuState.set(m.chat, {
-            items: hubRows.map((r) => ({
-              id: r.id,
-              label: r.title,
-              command: r.id.slice(4),
-              description: r.description
-            })),
-            at: Date.now(),
-            kind: 'command'
-          });
-        }
+      for (const chunk of chunks) {
+        await sock.sendMessage(m.chat, { text: chunk });
       }
     }
   },

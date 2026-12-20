@@ -13,7 +13,7 @@ import { sciFiCard } from '../lib/style.js';
  * replacement, so nothing breaks if a client refuses native lists.
  */
 
-const CATEGORY_LABELS = {
+export const CATEGORY_LABELS = {
   core: 'Core & Telemetry',
   download: 'Downloader',
   group: 'Group Control',

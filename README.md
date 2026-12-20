@@ -85,24 +85,33 @@
 <tr>
 <td width="50%" valign="top">
 
-### 🔗 Interlinked command module
+### 🔓 Non-prefix style (DMs only)
 
-Every command now hands you the ones next to it as a tappable
-sheet — walk the graph instead of retyping. `.menu` is the only
-command excluded; it *is* the hub.
+In a private chat the dot is optional — type `menu`, `ytmp3`,
+`pair` and they run as written. Groups and Status always keep
+the prefix, and greetings are left to `autoGreet`, so "hi"
+still opens its shortcut sheet.
 
 ```
-.settings interlinked off   # opt out
+menu         # same as .menu, in a DM only
+ytmp3 lofi   # arguments work the same way
 ```
 
 </td>
 <td width="50%" valign="top">
 
-### 📋 `.menu` is a link hub
+### 📋 `.menu` is a picker
 
-The matrix is delivered as a batch of messages, and a native
-list is pinned to the bottom — **OWNER · PAIR · MENU · WEBSITE ·
-PLUGINS**. One tap runs it, no `[.]` to type.
+Opens a sheet instead of a wall of text — **OWNER · PAIR · MENU ·
+WEBSITE · PLUGINS** first, then every category. Tap a category to
+see its commands, tap a command to run it. Nothing to type.
+
+Every other command also ends with a small *Next* selection, so
+continuing never means typing the next command.
+
+```
+.settings selectNext off    # stop the Next sheets
+```
 
 </td>
 </tr>
