@@ -100,11 +100,13 @@ ytmp3 lofi   # arguments work the same way
 </td>
 <td width="50%" valign="top">
 
-### 📋 `.menu` is a picker
+### 📋 `.menu` — boxed list + section sheet
 
-Opens a sheet instead of a wall of text — **OWNER · PAIR · MENU ·
-WEBSITE · PLUGINS** first, then every category. Tap a category to
-see its commands, tap a command to run it. Nothing to type.
+The whole menu prints as one monospace block — every command on
+its own line as `| □ \`.cmd\`` with its emoji, closed by a rule,
+the signature and the live count. Underneath sits a tappable
+sheet: **🌐 Website · 💻 GitHub · 👑 Owner · 🔗 Pair · 🧩 Plugins ·
+📋 All Menu**. Nothing to type.
 
 Every other command also ends with a small *Next* selection, so
 continuing never means typing the next command.

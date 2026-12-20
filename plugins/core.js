@@ -2,7 +2,6 @@ import os from 'node:os';
 import {
   getCommandsByCategory,
   findCommand,
-  getAllCommands,
   getPluginSummary
 } from '../lib/plugins.js';
 import { getStats } from '../lib/store.js';
@@ -14,9 +13,7 @@ import { CATEGORY_LABELS } from './menu_select.js';
 import {
   toSciFiBold,
   toCyberCaps,
-  sciFiCard,
-  sciFiHeader,
-  DEV_SIGNATURE
+  sciFiCard
 } from '../lib/style.js';
 
 export function formatDuration(ms) {
@@ -32,19 +29,6 @@ export function formatDuration(ms) {
   parts.push(`${s}s`);
   return parts.join(' ');
 }
-
-const CATEGORY_TITLES = {
-  core: `⚡ ${toSciFiBold('CORE & TELEMETRY')}`,
-  download: `📥 ${toSciFiBold('DOWNLOADER HUB')}`,
-  group: `🛡️ ${toSciFiBold('GROUP CONTROLLER')}`,
-  mind: `🧠 ${toSciFiBold('MIND, SPIRIT & BIBLE')}`,
-  voice: `🎙️ ${toSciFiBold('AI VOICE & TTS HUB')}`,
-  status: `📡 ${toSciFiBold('PUSH TO STATUS HUB')}`,
-  media: `🎨 ${toSciFiBold('STICKERS & MEDIA')}`,
-  tools: `🧰 ${toSciFiBold('CYBER UTILITIES')}`,
-  ai: `🤖 ${toSciFiBold('AI & ANIME NEXUS')}`,
-  owner: `👑 ${toSciFiBold('OWNER MATRIX')}`
-};
 
 /**
  * Every address this bot answers on, for the given port — loopback first, then
@@ -91,7 +75,7 @@ export default [
     name: 'menu',
     aliases: ['help', 'list', 'commands'],
     category: 'core',
-    desc: 'Display the Sci-Fi TEXMEX-MD command matrix with Anime AI Bot DP banner',
+    desc: 'Print every command in the boxed □ .cmd list, then the tappable section sheet',
     usage: '.menu [category | command]',
     react: '⚡',
     async execute({ sock, m, args, prefix, settings, config }) {
@@ -163,145 +147,70 @@ export default [
         }
       }
 
-      const uptime = formatDuration(process.uptime() * 1000);
-      const memMb = (process.memoryUsage().rss / 1024 / 1024).toFixed(1);
-      const totalCmds = getAllCommands().length;
-
-      const header =
-        `┏━━⟪ ⚡ ${toSciFiBold(`${config.botName} // CYBER NEXUS`)} ⟫━━┓\n` +
-        `┃ 👑 *${toCyberCaps('owner')}:* ${config.ownerName}\n` +
-        `┃ 👤 *${toCyberCaps('operator')}:* ${m.pushName}\n` +
-        `┃ 🔑 *${toCyberCaps('prefix')}:* [ ${settings.multiPrefix ? 'MULTI' : prefix} ]\n` +
-        `┃ 🚦 *${toCyberCaps('mode')}:* ${toSciFiBold(settings.mode.toUpperCase())}\n` +
-        `┃ ☁️ *${toCyberCaps('node')}:* ${config.platform.name}\n` +
-        `┃ ⏱️ *${toCyberCaps('uptime')}:* ${uptime}\n` +
-        `┃ 💾 *${toCyberCaps('memory')}:* ${memMb} MB\n` +
-        `┃ 📦 *${toCyberCaps('modules')}:* ${totalCmds} Commands\n` +
-        `┃ 🌐 *${toCyberCaps('web')}:* ${config.links.websiteUrl}\n` +
-        `┃ 🔌 *${toCyberCaps('port')}:* ${config.port} (/health · /api/status)\n` +
-        `┃ 🔗 *${toCyberCaps('repo')}:* github.com/texmexlite-67/TEMEX-MD\n` +
-        `┗━━━━━━━━━━━━━━━━━━━━━━━━━━┛\n`;
-
       const order = ['core', 'download', 'group', 'mind', 'voice', 'status', 'ai', 'media', 'tools', 'owner'];
       const allCats = [...new Set([...order, ...Object.keys(grouped)])];
 
-      const sections = [];
+      // ── 1. BOXED COMMAND LIST ────────────────────────────────────────────
+      // One monospace block carrying every command on its own line as
+      // "| □ `.cmd`" plus its emoji, closed by a rule, the signature and
+      // the live command count. This is the whole menu text — the sheet
+      // underneath is what drives the next tap.
+      const flat = [];
       for (const cat of allCats) {
-        const list = grouped[cat];
-        if (!list?.length) continue;
-        const title = CATEGORY_TITLES[cat] || `◈ ${toSciFiBold(cat.toUpperCase())}`;
-        const items = list.map((c) => `┃ ⟁ ${prefix}${c.name}`).join('\n');
-        sections.push(`┏━⟪ ${title} ⟫━┓\n${items}\n┗━━━━━━━━━━━━━━━━━━━━┛`);
+        for (const c of grouped[cat] || []) flat.push(c);
       }
+      const totalCmds = flat.length;
 
-      const footer =
-        `\n_💡 Send *${prefix}help <cmd>* for command specs._\n` +
-        `_${DEV_SIGNATURE}_`;
+      const block =
+        '```\n' +
+        flat.map((c) => `| □ \`.${c.name}\` ${c.react || '▸'}`).join('\n') +
+        '\n────────────────────────────────────\n' +
+        '──────────────────\n' +
+        `◇💎👑 - TEXMEX - × - ${config.botName} -\n` +
+        `👑 ${config.botName} • ${totalCmds} Commands\n` +
+        '```';
 
-      // ── 1. HEADER ─────────────────────────────────────────────────────────
-      // One short message carrying the DP banner and the live stats. The
-      // selection sheet below is what the user actually reads, so the full
-      // 200-command matrix is no longer printed up front.
-      let headerSent = false;
-      if (settings.menuImage !== false) {
-        const dpBuf = await getBotDpBuffer('standard');
-        const thumbBuf = await getBotDpBuffer('thumb');
-        if (dpBuf) {
-          headerSent = true;
-          await sock.sendMessage(
-            m.chat,
-            {
-              image: dpBuf,
-              caption: header,
-              contextInfo: {
-                externalAdReply: {
-                  title: `⟁ ${toSciFiBold(config.botName)} // CYBER MD ⟁`,
-                  body: config.developerTag,
-                  mediaType: 1,
-                  ...(thumbBuf ? { thumbnail: thumbBuf } : {}),
-                  sourceUrl: config.links.websiteUrl || config.repoWebUrl
-                }
-              }
-            },
-            { quoted: m.raw }
-          );
-        }
-      }
-      if (!headerSent) await m.reply(header);
+      await sock.sendMessage(m.chat, { text: block }, { quoted: m.raw });
 
-      // ── 2. SELECTION ─────────────────────────────────────────────────────
-      // Quick links first, then every category. Tapping a category opens that
-      // category's own command sheet; tapping a quick link runs it outright.
-      // Nothing here needs a prefix typed.
+      // ── 2. SELECTION SHEET ───────────────────────────────────────────────
+      // Emoji rows only, exactly like the reference: Website, GitHub, Owner,
+      // Pair, Plugins and the way back to the full list. No [.] to type — a
+      // tap dispatches straight through lib/handler.js via its "cmd:<name>"
+      // row id.
       const quickLinks = [
-        { id: 'cmd:owner', title: 'OWNER', description: 'creator contact card' },
-        { id: 'cmd:pair', title: 'PAIR', description: 'bot link + pairing code' },
-        { id: 'cmd:menu', title: 'MENU', description: 'reopen this picker' },
-        { id: 'cmd:website', title: 'WEBSITE', description: 'GitHub repository' },
-        { id: 'cmd:plugins', title: 'PLUGINS', description: 'loaded modules' }
-      ];
-
-      const catRows = allCats
-        .filter((cat) => grouped[cat]?.length)
-        .map((cat) => ({
-          id: `cat:${cat}`,
-          title: CATEGORY_LABELS[cat] || cat,
-          description: `${grouped[cat].length} commands`
-        }));
-
-      const pickItems = [
-        ...quickLinks.map((r) => ({
-          id: r.id,
-          label: r.title,
-          command: r.id.slice(4),
-          description: r.description
-        })),
-        ...catRows.map((r) => ({
-          id: r.id,
-          label: r.title,
-          command: 'menu',
-          description: r.description
-        }))
+        { id: 'cmd:website', title: '↗ 🌐 Website', description: 'bio, website & live ports' },
+        { id: 'cmd:github', title: '↗ 💻 GitHub', description: 'source repository' },
+        { id: 'cmd:owner', title: '↗ 👑 Owner', description: 'creator contact card' },
+        { id: 'cmd:pair', title: '↗ 🔗 Pair', description: 'pairing code + links' },
+        { id: 'cmd:plugins', title: '↗ 🧩 Plugins', description: 'loaded modules' },
+        { id: 'cmd:menu', title: '← 📋 All Menu', description: 'back to the full list' }
       ];
 
       const picked = await sendSelectable(
         sock,
         m.chat,
         {
-          title: `${config.botName} // SELECT`,
-          body: 'Select a category or a quick link — tap, no typing.',
+          title: `${config.botName} // MENU`,
+          body: 'Select a section — tap, no typing.',
           footer: `${totalCmds} commands · ${prefix}menu`,
-          buttonText: 'Open',
-          sections: [
-            { title: 'Quick links', rows: quickLinks },
-            ...chunkRows(catRows, 'Categories')
-          ]
+          buttonText: '📋 📁 Select Menu',
+          sections: [{ title: 'Quick links', rows: quickLinks }]
         },
         { quoted: m.raw, prefix }
       );
       if (picked.method === 'list' || picked.method === 'buttons') return;
 
-      // ── 3. FALLBACK — full text matrix ───────────────────────────────────
-      // The client refuses native sheets: print the matrix in batches and
-      // remember the rows so `.pick <n>` still runs one.
-      storePickItems(m.chat, pickItems);
-
-      const chunks = [];
-      let buf = '';
-      for (const section of sections) {
-        if (buf && (buf + '\n\n' + section).length > 3000) {
-          chunks.push(buf);
-          buf = section;
-        } else {
-          buf = buf ? `${buf}\n\n${section}` : section;
-        }
-      }
-      if (buf) chunks.push(buf);
-      if (chunks.length) chunks[chunks.length - 1] += footer;
-
-      for (const chunk of chunks) {
-        await sock.sendMessage(m.chat, { text: chunk });
-      }
+      // Native sheets refused — sendSelectable has already printed the
+      // numbered list, so only remember the rows for `.pick <n>`.
+      storePickItems(
+        m.chat,
+        quickLinks.map((r) => ({
+          id: r.id,
+          label: r.title,
+          command: r.id.slice(4),
+          description: r.description
+        }))
+      );
     }
   },
   {
