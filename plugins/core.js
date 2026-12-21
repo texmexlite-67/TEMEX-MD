@@ -92,6 +92,18 @@ export default [
             description: c.desc
           }));
 
+          // Remember the rows BEFORE sending — `.pick` / `.select` must work
+          // whether the native sheet opens or the numbered fallback prints.
+          storePickItems(
+            m.chat,
+            rows.map((r) => ({
+              id: r.id,
+              label: r.title,
+              command: r.id.slice(4),
+              description: r.description
+            }))
+          );
+
           // SELECTION FIRST — tap a command to run it. The text list only
           // appears if the client refuses native sheets.
           const res = await sendSelectable(
@@ -108,15 +120,6 @@ export default [
           );
           if (res.method === 'list' || res.method === 'buttons') return;
 
-          storePickItems(
-            m.chat,
-            rows.map((r) => ({
-              id: r.id,
-              label: r.title,
-              command: r.id.slice(4),
-              description: r.description
-            }))
-          );
           return m.reply(
             sciFiCard(
               `${config.botName} // ${query}`,
@@ -186,7 +189,19 @@ export default [
         { id: 'cmd:menu', title: '← 📋 All Menu', description: 'back to the full list' }
       ];
 
-      const picked = await sendSelectable(
+      // Remember the rows BEFORE sending — `.pick` / `.select` must work
+      // whether the native sheet opens or the numbered fallback prints.
+      storePickItems(
+        m.chat,
+        quickLinks.map((r) => ({
+          id: r.id,
+          label: r.title,
+          command: r.id.slice(4),
+          description: r.description
+        }))
+      );
+
+      await sendSelectable(
         sock,
         m.chat,
         {
@@ -197,19 +212,6 @@ export default [
           sections: [{ title: 'Quick links', rows: quickLinks }]
         },
         { quoted: m.raw, prefix }
-      );
-      if (picked.method === 'list' || picked.method === 'buttons') return;
-
-      // Native sheets refused — sendSelectable has already printed the
-      // numbered list, so only remember the rows for `.pick <n>`.
-      storePickItems(
-        m.chat,
-        quickLinks.map((r) => ({
-          id: r.id,
-          label: r.title,
-          command: r.id.slice(4),
-          description: r.description
-        }))
       );
     }
   },

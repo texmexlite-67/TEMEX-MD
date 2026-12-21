@@ -61,7 +61,7 @@ export default [
     name: 'pick',
     aliases: ['select', 'choose'],
     category: 'core',
-    description: 'Run the item you picked from a menu list.',
+    desc: 'Run the item you picked from a menu list.',
 
     async execute({ sock, m, args, prefix, settings, config, groupMeta, isAdmin, isBotAdmin, botRuntime }) {
       const st = stateStore().get(m.chat);
@@ -72,10 +72,17 @@ export default [
         return;
       }
 
-      const chosen = resolveSelection(
-        m.message?.conversation ? m.message : { message: { conversation: args[0] || '' } },
-        st.items.map((i) => i.id)
-      ) || (args[0] && st.items.find((i) => i.id.endsWith(args[0]))?.id);
+      // Resolve the choice. The typed argument comes FIRST and is parsed on
+      // its own: passing the whole ".pick 1" line to resolveSelection made
+      // Number.parseInt return NaN, so every number fell through to the
+      // endsWith() check, which never matches a bare "1". That is why
+      // `.pick 1` always answered "Pick a number between 1 and N".
+      const ids = st.items.map((i) => i.id);
+      const typed = args.join(' ').trim();
+      const chosen =
+        (typed && ids[Number.parseInt(typed, 10) - 1]) ||
+        (typed && st.items.find((i) => i.id.endsWith(typed))?.id) ||
+        resolveSelection(m.message, ids);
 
       if (!chosen) {
         await m.reply(
@@ -136,7 +143,7 @@ export default [
     name: 'categories',
     aliases: ['menucats', 'explore'],
     category: 'core',
-    description: 'Tap-through category picker for the command menu.',
+    desc: 'Tap-through category picker for the command menu.',
 
     async execute({ sock, m, prefix, cached }) {
       const commands = cached?.commands || [];

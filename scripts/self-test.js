@@ -405,6 +405,96 @@ async function runSelfTests() {
     removeFrozenUser(testSlot, 'all');
     console.log('✅ [7/7] 0.01s Turbo .ping & Single-Grey-Tick <self freeze> / <user freeze> DM Engine verified');
 
+    // ── 7B. Sheet selection: a tapped row must beat the section heading ────
+    // WhatsApp fills ListResponseMessage.title with the SECTION HEADING of the
+    // sheet that was tapped. Non-prefix parsing used to run on that heading
+    // first, so tapping a row on the "Owner" sheet executed `.owner` instead
+    // of the chosen row. A structured reply must be resolved before any text.
+    const sheetSent = [];
+    const sheetSock = {
+      user: { id: '254715442684:99@s.whatsapp.net' },
+      sendMessage: async (jid, content) => {
+        sheetSent.push({ jid, content });
+        return { key: { remoteJid: jid, id: 'OUT_SHEET', fromMe: true } };
+      },
+      sendPresenceUpdate: async () => {},
+      readMessages: async () => {}
+    };
+    const sheetEngine = { slotId: 'srv-1' };
+    const sheetJid = '254700000001@s.whatsapp.net';
+    let sheetSeq = 0;
+
+    const sendRaw = async (message) => {
+      sheetSent.length = 0;
+      sheetSeq += 1;
+      await handleMessagesUpsert(
+        sheetSock,
+        {
+          type: 'notify',
+          messages: [
+            {
+              key: { remoteJid: sheetJid, fromMe: false, id: `SHEET_${sheetSeq}` },
+              messageTimestamp: Math.floor(Date.now() / 1000),
+              message
+            }
+          ]
+        },
+        sheetEngine
+      );
+      return sheetSent;
+    };
+    const textsOf = (out) => out.filter((p) => p.content?.text).map((p) => p.content.text);
+    const rowsOf = (out) =>
+      out.flatMap((p) => p.content?.listMessage?.sections || []).flatMap((s) => s.rows).map((r) => r.rowId);
+
+    // Tapping a row whose sheet is headed "Owner" must run that row, not .owner
+    const tapPair = await sendRaw({
+      listResponseMessage: {
+        title: 'Owner',
+        buttonText: '📋 📁 Select Menu',
+        singleSelectReply: { selectedRowId: 'cmd:pair' }
+      }
+    });
+    const tapPairText = textsOf(tapPair).join('\n');
+    assert.ok(tapPairText.includes('20241'), `Tapping cmd:pair must run .pair, got: ${tapPairText.slice(0, 200)}`);
+    assert.ok(
+      !tapPairText.includes('*Owner:*'),
+      'Tapping a row on the "Owner" sheet must NOT execute .owner — the section heading is not typed text'
+    );
+
+    // A category row opens that category's sheet
+    const tapCat = await sendRaw({
+      listResponseMessage: {
+        title: 'Categories',
+        buttonText: '📋 📁 Select Menu',
+        singleSelectReply: { selectedRowId: 'cat:download' }
+      }
+    });
+    assert.ok(
+      rowsOf(tapCat).includes('cmd:ytmp3'),
+      `Tapping cat:download must open the Downloader sheet, got: ${rowsOf(tapCat).join(',') || 'none'}`
+    );
+
+    // The sheet's rows are remembered whether or not the native list renders,
+    // so `.pick` / `.select` / `.choose` are never a dead end.
+    await sendRaw({ conversation: '.menu' });
+    const menuState = globalThis.__texmexMenuState?.get(sheetJid);
+    assert.ok(menuState?.items?.length >= 6, '.menu must remember its rows for .pick');
+    assert.equal(menuState.items[0].id, 'cmd:website', 'The first row of .menu must be cmd:website');
+
+    const pickOne = textsOf(await sendRaw({ conversation: '.pick 1' })).join('\n');
+    assert.ok(
+      pickOne.includes('Extended Name'),
+      `.pick 1 must run the first stored row (cmd:website -> .bio), got: ${pickOne.slice(0, 200)}`
+    );
+
+    const pickByName = textsOf(await sendRaw({ conversation: '.select owner' })).join('\n');
+    assert.ok(
+      pickByName.includes('*Owner:*'),
+      `.select owner must resolve the row by name, got: ${pickByName.slice(0, 200)}`
+    );
+    console.log('✅ [7B] Tapped sheet rows beat the section heading; .pick / .select dispatch for real');
+
     // ── 8. Media engines: SnapTube-style downloader, theme engine, text FX ──
     const snaptube = await import('../lib/snaptube.js');
     assert.ok(typeof snaptube.searchYouTube === 'function', 'SnapTube engine must export searchYouTube');
