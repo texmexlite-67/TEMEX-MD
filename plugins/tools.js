@@ -147,19 +147,57 @@ const WMO_CODES = {
   95: '⛈️ Thunderstorm'
 };
 
+/**
+ * ISO 639-1 codes recognised as a trailing language argument.
+ * `.translate <text> <lang>` needs to tell "translate this to Spanish"
+ * apart from a sentence that merely ends in a short word, so the trailing
+ * token is only treated as a language when it is a real code.
+ */
+const LANG_CODES = new Set([
+  'af', 'am', 'ar', 'az', 'be', 'bg', 'bn', 'bs', 'ca', 'cs', 'cy', 'da',
+  'de', 'el', 'en', 'es', 'et', 'eu', 'fa', 'fi', 'fil', 'fr', 'gl', 'gu',
+  'ha', 'he', 'hi', 'hr', 'hu', 'hy', 'id', 'ig', 'is', 'it', 'ja', 'ka',
+  'kk', 'km', 'kn', 'ko', 'lo', 'lt', 'lv', 'mk', 'ml', 'mn', 'mr', 'ms',
+  'my', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'si', 'sk', 'sl',
+  'so', 'sq', 'sr', 'sv', 'sw', 'ta', 'te', 'th', 'tr', 'uk', 'ur', 'uz',
+  'vi', 'wo', 'xh', 'yo', 'zh', 'zu'
+]);
+
 export default [
   {
     name: 'tr',
     aliases: ['translate', 'tl'],
     category: 'tools',
     desc: 'Translate text or a replied message into any language code (en, sw, es, fr, ar, etc.)',
-    usage: '.tr <lang> [text]',
+    usage: '.translate <text> [lang] · .tr <lang> [text]',
     react: '🌐',
-    async execute({ m, args }) {
+    async execute({ m, args, cmdName }) {
+      // Two argument orders coexist on purpose:
+      //   .translate Hello friend es   (text first — the NEXUS spelling)
+      //   .tr es Hello friend          (language first — legacy, unchanged)
+      // Branching on the typed trigger keeps every existing `.tr` / `.tl`
+      // call behaving exactly as it did before.
+      const textFirst = cmdName === 'translate';
+
       let targetLang = 'en';
       let content = '';
 
-      if (m.quoted?.text && args.length <= 1) {
+      const last = args.length ? String(args[args.length - 1]).toLowerCase() : '';
+      const lastIsLang = Boolean(last) && LANG_CODES.has(last);
+
+      if (textFirst) {
+        if (args.length >= 2 && lastIsLang) {
+          targetLang = last;
+          content = args.slice(0, -1).join(' ');
+        } else if (args.length === 1 && lastIsLang) {
+          // A lone language code: translate the quoted message, or ask for
+          // text rather than translating the code itself.
+          targetLang = last;
+          content = m.quoted?.text || '';
+        } else {
+          content = args.join(' ') || m.quoted?.text || '';
+        }
+      } else if (m.quoted?.text && args.length <= 1) {
         targetLang = (args[0] || 'en').toLowerCase();
         content = m.quoted.text;
       } else if (args.length >= 2) {
@@ -170,7 +208,11 @@ export default [
       }
 
       if (!content) {
-        return m.reply('⚙️ Usage: *.tr es Hello friend* or reply to a message with *.tr sw*');
+        return m.reply(
+          textFirst
+            ? '⚙️ Usage: *.translate Hello friend es* or reply with *.translate sw*'
+            : '⚙️ Usage: *.tr es Hello friend* or reply to a message with *.tr sw*'
+        );
       }
 
       const { data } = await axios.get(

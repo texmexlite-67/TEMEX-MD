@@ -14,7 +14,7 @@ import { exportSessionId } from '../lib/session.js';
 import { loadPlugins } from '../lib/plugins.js';
 import { cleanPhoneNumber } from '../lib/env.js';
 import { extractNumber } from '../lib/serialize.js';
-import { sciFiCard, toCyberCaps } from '../lib/style.js';
+import { sciFiCard, toCyberCaps, nexusCard, nexusOutput } from '../lib/style.js';
 import {
   getBotDpBuffer,
   saveCustomBotDp,
@@ -124,23 +124,64 @@ export default [
     name: 'mode',
     aliases: ['self', 'public'],
     category: 'owner',
-    desc: 'Switch TEXMEX-MD between public and private (owner-only) mode',
-    usage: '.mode <public | private>',
-    ownerOnly: true,
-    async execute({ m, args, cmdName }) {
-      let target = (args[0] || '').toLowerCase();
-      if (cmdName === 'self') target = 'private';
-      if (cmdName === 'public') target = 'public';
+    desc: 'Owner: switch public/private · Anyone: switch NEXUS reply style scifi/plain',
+    usage: '.mode <public | private> (owner) · .mode <scifi | plain> (anyone)',
+    react: '🎛️',
+    async execute({ m, args, cmdName, settings }) {
+      const target = (args[0] || '').toLowerCase();
 
-      if (!['public', 'private'].includes(target)) {
-        return m.reply('⚙️ Usage: *.mode public* or *.mode private*');
+      // ── Owner scope: bot visibility ──────────────────────────────
+      // `.self` / `.public` are aliases of this command, so they route
+      // here too — and they are still owner-gated, exactly as before.
+      if (target === 'public' || target === 'private' || cmdName === 'self' || cmdName === 'public') {
+        if (!m.isOwner) {
+          return m.reply(
+            nexusCard('MODE // OWNER ONLY', [
+              '🔒 Changing bot visibility is owner-only.',
+              '✅ You can still use: *.mode scifi* or *.mode plain*'
+            ])
+          );
+        }
+        const next = cmdName === 'self' ? 'private' : cmdName === 'public' ? 'public' : target;
+        updateSettings({ mode: next });
+        return m.reply(
+          `✅ *TEXMEX-MD Mode Updated:* *${next.toUpperCase()}*\n` +
+          (next === 'private'
+            ? '🔒 Only TEXMEX-MD Owner & Sudo users can run commands now.'
+            : '🌍 Everyone can now use public commands.')
+        );
       }
-      updateSettings({ mode: target });
-      await m.reply(
-        `✅ *TEXMEX-MD Mode Updated:* *${target.toUpperCase()}*\n` +
-        (target === 'private'
-          ? '🔒 Only TEXMEX-MD Owner & Sudo users can run commands now.'
-          : '🌍 Everyone can now use public commands.')
+
+      // ── Everyone scope: NEXUS reply style ────────────────────────
+      if (target === 'scifi' || target === 'plain') {
+        updateSettings({ nexusStyle: target });
+        return m.reply(
+          nexusOutput(
+            'MODE // REPLY STYLE',
+            [
+              `🎨 Style set to *${target.toUpperCase()}*`,
+              target === 'scifi'
+                ? '▸ .ai, .code, .brief, .mission, .scan and .remind render the NEXUS card.'
+                : '▸ Those commands now answer in plain text with no border.',
+              '_(Bot visibility is unchanged — owner sets that with .mode public|private.)_'
+            ],
+            target
+          )
+        );
+      }
+
+      // ── Help ─────────────────────────────────────────────────────
+      return m.reply(
+        nexusOutput(
+          'MODE // HELP',
+          [
+            '▸ *.mode scifi* — NEXUS card replies (everyone)',
+            '▸ *.mode plain* — plain text replies (everyone)',
+            '▸ *.mode public* / *.mode private* — bot visibility (owner only)',
+            m.isOwner ? '' : '_Visibility switches are hidden from you._'
+          ].filter(Boolean),
+          settings?.nexusStyle
+        )
       );
     }
   },

@@ -495,6 +495,82 @@ async function runSelfTests() {
     );
     console.log('✅ [7B] Tapped sheet rows beat the section heading; .pick / .select dispatch for real');
 
+    // ── 7C. NEXUS: the five missing commands, the style switch, .scan ────
+    const { nexusHeader, nexusCard, nexusOutput } = await import('../lib/style.js');
+
+    for (const name of ['scan', 'brief', 'mission', 'remind', 'forget']) {
+      assert.ok(findCommand(name), `NEXUS command .${name} must exist`);
+    }
+    assert.equal(findCommand('status')?.name, 'alive', '.status must resolve to .alive');
+    assert.equal(findCommand('translate')?.name, 'tr', '.translate must resolve to .tr');
+
+    const hdr = nexusHeader('BRIEF');
+    assert.ok(
+      hdr.startsWith('╭──〔 NEXUS // BRIEF'),
+      `nexusHeader must use the ╭──〔 NEXUS // … form, got: ${hdr}`
+    );
+    const nexusBox = nexusCard('BRIEF', ['one', 'two'], false);
+    assert.ok(
+      nexusBox.includes('│ one\n│ two'),
+      `nexusCard must rule every body line, got: ${JSON.stringify(nexusBox)}`
+    );
+    assert.ok(nexusBox.trimEnd().endsWith('╯'), 'nexusCard must close the box');
+
+    // `.mode plain` must actually remove the border, and an unset style must
+    // keep rendering exactly as it did before this feature existed.
+    const plainOut = nexusOutput('AI', ['hello'], 'plain');
+    assert.ok(
+      !plainOut.includes('│') && !plainOut.includes('╭'),
+      `plain style must be borderless, got: ${JSON.stringify(plainOut)}`
+    );
+    assert.ok(plainOut.startsWith('NEXUS // AI'), `plain header: ${plainOut}`);
+    assert.ok(nexusOutput('AI', ['hello'], 'scifi').includes('╭'), 'scifi style keeps the card');
+    assert.ok(
+      nexusOutput('AI', ['hello'], undefined).includes('╭'),
+      'an unset nexusStyle must default to the card'
+    );
+
+    // If .mode stayed ownerOnly, nobody but the owner could ever switch reply
+    // style — the public half of the command would be unreachable.
+    assert.equal(
+      findCommand('mode').ownerOnly,
+      false,
+      '.mode must not be ownerOnly, or .mode scifi|plain can never be used'
+    );
+    const modeDenied = textsOf(await sendRaw({ conversation: '.mode public' })).join('\n');
+    assert.ok(
+      modeDenied.includes('OWNER ONLY'),
+      `.mode public must still be refused to non-owners, got: ${modeDenied.slice(0, 240)}`
+    );
+
+    // .scan scores URLs locally — no network, no AI — so it is safe to assert
+    // on a deterministic verdict rather than on a live provider's wording.
+    const dirtyScan = textsOf(
+      await sendRaw({ conversation: '.scan http://192.168.1.1/login.php?verify=1' })
+    ).join('\n');
+    assert.ok(
+      dirtyScan.includes('DANGEROUS'),
+      `an obvious phishing URL must be flagged DANGEROUS, got: ${dirtyScan.slice(0, 300)}`
+    );
+    const cleanScan = textsOf(
+      await sendRaw({ conversation: '.scan https://github.com/texmexlite-67/TEMEX-MD' })
+    ).join('\n');
+    assert.ok(
+      cleanScan.includes('CLEAN') && !cleanScan.includes('DANGEROUS'),
+      `a benign URL must scan CLEAN, got: ${cleanScan.slice(0, 300)}`
+    );
+
+    // .remind with no arguments must fall through to its help card rather
+    // than throwing or silently doing nothing.
+    const remindHelp = textsOf(await sendRaw({ conversation: '.remind' })).join('\n');
+    assert.ok(
+      remindHelp.includes('REMIND // HELP'),
+      `.remind with no args must show its help card, got: ${remindHelp.slice(0, 300)}`
+    );
+    assert.ok(remindHelp.includes('24h'), 'The remind help must state the 24h ceiling');
+
+    console.log('✅ [7C] NEXUS commands, scifi|plain style switch, .translate order & local URL scan verified');
+
     // ── 8. Media engines: SnapTube-style downloader, theme engine, text FX ──
     const snaptube = await import('../lib/snaptube.js');
     assert.ok(typeof snaptube.searchYouTube === 'function', 'SnapTube engine must export searchYouTube');

@@ -4,7 +4,7 @@ import axios from 'axios';
 import { askTexmexAi, clearUserAiMemory } from '../lib/ai.js';
 import { generateAiImageBuffer } from '../lib/avatar.js';
 import { updateSettings } from '../lib/store.js';
-import { sciFiCard } from '../lib/style.js';
+import { sciFiCard, nexusOutput } from '../lib/style.js';
 
 
 /* ══════════════════════════════════════════════════════════════════
@@ -107,7 +107,7 @@ export default [
     desc: 'Chat with TEXMEX-MD Conversational AI (remembers context across follow-ups)',
     usage: '.ai <question or prompt>',
     react: '🤖',
-    async execute({ m, text, config }) {
+    async execute({ m, text, config, settings }) {
       const prompt = text || m.quoted?.text;
       if (!prompt) {
         return m.reply(`⚙️ Ask anything: *.ai Explain quantum entanglement simply*`);
@@ -117,9 +117,9 @@ export default [
         useMemory: true
       });
       await m.reply(
-        sciFiCard(`${config.botName} // AI`, [
+        nexusOutput(`${config.botName} // AI`, [
           answer || '⚠️ No response received from AI provider.'
-        ])
+        ], settings?.nexusStyle)
       );
     }
   },
@@ -204,14 +204,14 @@ export default [
     desc: 'Generate clean, working code snippets in any programming language',
     usage: '.code <task description>',
     react: '💻',
-    async execute({ m, text }) {
+    async execute({ m, text, settings }) {
       const task = text || m.quoted?.text;
       if (!task) return m.reply('⚙️ Usage: *.code Python script to merge PDF files*');
       const res = await askTexmexAi(
         `Write clean, concise, well-commented code for: ${task}`,
         { systemPrompt: 'You are a senior software architect. Return clean code and brief usage notes.' }
       );
-      await m.reply(sciFiCard('AI CODE ARCHITECT', [res]));
+      await m.reply(nexusOutput('CODE ARCHITECT', [res], settings?.nexusStyle));
     }
   },
   {
