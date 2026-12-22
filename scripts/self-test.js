@@ -490,6 +490,27 @@ async function runSelfTests() {
       );
     }
 
+    // An ordinary command must answer once and then stop. Before the sheet was
+    // deleted, every command appended a "Next" list whose numbered fallback
+    // read "Reply with a number, or send .pick <number>" — a prompt naming a
+    // command that no longer existed, pushed after every single command.
+    sheetSent.length = 0;
+    await sendRaw({ conversation: '.alive' });
+    const plainRun = sheetSent.slice();
+    assert.ok(plainRun.length >= 1, '.alive must reply at all');
+    assert.equal(
+      plainRun.filter((p) => p.content?.listMessage || p.content?.buttonsMessage).length,
+      0,
+      'an ordinary command must not push a selection sheet'
+    );
+    assert.equal(
+      plainRun.filter(
+        (p) => typeof p.content?.text === 'string' && /reply with a number/i.test(p.content.text)
+      ).length,
+      0,
+      'an ordinary command must never ask the user to "pick 1"'
+    );
+
     // The two unsolicited-message switches must be off: no reply to a bare
     // "hi", and no tappable sheet pushed after every command. A fresh clone
     // has no data/ DB, so this holds for both the shipped defaults and the
@@ -501,10 +522,27 @@ async function runSelfTests() {
       false,
       'autoGreet must default to false — "hi" replies flooded DMs'
     );
-    assert.equal(
-      liveSettings.selectNext,
-      false,
-      'selectNext must default to false — the "next" sheet flooded DMs'
+    assert.ok(
+      liveSettings.selectNext !== true,
+      'selectNext must never be on — the "next" sheet flooded DMs'
+    );
+
+    // The whole next-command sheet is deleted, not merely switched off: the
+    // module is gone and the handler no longer imports it. Anything that
+    // renders a numbered "pick 1" list after an ordinary command is a bug.
+    const fsMod = await import('node:fs');
+    const pathMod = await import('node:path');
+    assert.ok(
+      !fsMod.existsSync(pathMod.join(process.cwd(), 'lib', 'selection.js')),
+      'lib/selection.js must stay deleted — it only produced the "pick 1" sheet'
+    );
+    const handlerSrc = fsMod.readFileSync(
+      pathMod.join(process.cwd(), 'lib', 'handler.js'),
+      'utf8'
+    );
+    assert.ok(
+      !/sendNextSelection/.test(handlerSrc),
+      'lib/handler.js must not wire the next-command sheet back in'
     );
 
     console.log('✅ [7B] Tapped sheet rows beat the section heading; .pick / .select stay removed');

@@ -108,12 +108,12 @@ the signature and the live count. Underneath sits a tappable
 sheet: **🌐 Website · 💻 GitHub · 👑 Owner · 🔗 Pair · 🧩 Plugins ·
 📋 All Menu**. Nothing to type.
 
-Every other command also ends with a small *Next* selection, so
-continuing never means typing the next command.
-
-```
-.settings selectNext off    # stop the Next sheets
-```
+Every other command answers and nothing else follows it. The
+*Next* selection sheet that used to push a `pick 1` prompt after
+every single command has been deleted outright — the rows pointed
+at `.pick`, a command that no longer existed, so the sheet was
+both pure noise and impossible to act on. `.menu` keeps its own
+native picker; that is the only sheet the bot sends.
 
 </td>
 </tr>
