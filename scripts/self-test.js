@@ -475,25 +475,39 @@ async function runSelfTests() {
       `Tapping cat:download must open the Downloader sheet, got: ${rowsOf(tapCat).join(',') || 'none'}`
     );
 
-    // The sheet's rows are remembered whether or not the native list renders,
-    // so `.pick` / `.select` / `.choose` are never a dead end.
+    // The sheet's rows are still remembered so `.menu` can render its native
+    // list, but `.pick` / `.select` / `.choose` are gone: they turned every
+    // menu open into a second message and a typing chore for no benefit.
     await sendRaw({ conversation: '.menu' });
     const menuState = globalThis.__texmexMenuState?.get(sheetJid);
-    assert.ok(menuState?.items?.length >= 6, '.menu must remember its rows for .pick');
+    assert.ok(menuState?.items?.length >= 6, '.menu must remember its rows for the native sheet');
     assert.equal(menuState.items[0].id, 'cmd:website', 'The first row of .menu must be cmd:website');
 
-    const pickOne = textsOf(await sendRaw({ conversation: '.pick 1' })).join('\n');
-    assert.ok(
-      pickOne.includes('Extended Name'),
-      `.pick 1 must run the first stored row (cmd:website -> .bio), got: ${pickOne.slice(0, 200)}`
+    for (const gone of ['pick', 'select', 'choose']) {
+      assert.ok(
+        !findCommand(gone),
+        `.${gone} must stay removed — it only added clutter to DMs`
+      );
+    }
+
+    // The two unsolicited-message switches must be off: no reply to a bare
+    // "hi", and no tappable sheet pushed after every command. A fresh clone
+    // has no data/ DB, so this holds for both the shipped defaults and the
+    // live database this machine runs from.
+    const { getSettings } = await import('../lib/store.js');
+    const liveSettings = getSettings();
+    assert.equal(
+      liveSettings.autoGreet,
+      false,
+      'autoGreet must default to false — "hi" replies flooded DMs'
+    );
+    assert.equal(
+      liveSettings.selectNext,
+      false,
+      'selectNext must default to false — the "next" sheet flooded DMs'
     );
 
-    const pickByName = textsOf(await sendRaw({ conversation: '.select owner' })).join('\n');
-    assert.ok(
-      pickByName.includes('*Owner:*'),
-      `.select owner must resolve the row by name, got: ${pickByName.slice(0, 200)}`
-    );
-    console.log('✅ [7B] Tapped sheet rows beat the section heading; .pick / .select dispatch for real');
+    console.log('✅ [7B] Tapped sheet rows beat the section heading; .pick / .select stay removed');
 
     // ── 7C. NEXUS: the five missing commands, the style switch, .scan ────
     const { nexusHeader, nexusCard, nexusOutput } = await import('../lib/style.js');
